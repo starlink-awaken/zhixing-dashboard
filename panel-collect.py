@@ -570,7 +570,12 @@ def collect_value_evidence(root: Path | None = None, now: float | None = None,
     journey_runs = sum(daily_runs.values())
 
     scene_cards = context.get("scene_cards") or {}
-    active_scenes = scene_cards.get("active_total")
+    # collect_scene_cards() (panorama-collect.py) has never emitted an
+    # "active_total" key -- the real field is "active" (v3 scene lifecycle
+    # count, active+completed split). This stage read the wrong key and
+    # always fell through to the "scenes" list fallback (also never emitted),
+    # landing on NO_DATA regardless of how many scenes were actually active.
+    active_scenes = scene_cards.get("active")
     if active_scenes is None:
         active_scenes = len(scene_cards.get("scenes") or []) or None
     signal_poller = context.get("signal_poller") or {}
@@ -582,7 +587,7 @@ def collect_value_evidence(root: Path | None = None, now: float | None = None,
     stages = [
         stage("signal", "信号感知", signal_poller.get("poll_count") or signal_poller.get("total_signals") or 0,
               "signal_poller"),
-        stage("intent", "意图分流", active_scenes or 0, "scene_cards.active_total"),
+        stage("intent", "意图分流", active_scenes or 0, "scene_cards.active"),
         stage("journey", "旅程执行", journey_runs, "scene-history/execution-daily.json"),
         stage("record", "价值记录", qualifying, "value-evidence.jsonl (qualifying)"),
         stage("feedback", "进化反馈", reflections or shadow_trials, "scene-reflections.jsonl"),
