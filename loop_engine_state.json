@@ -3,120 +3,50 @@
   "initialized_at": "2026-09-12T23:49:06Z",
   "last_step_event": {
     "loop_id": "loop_strategic",
-    "stepped_at": "2026-09-13T08:00:45Z",
-    "cycle_number": 391,
+    "stepped_at": "2026-09-19T13:43:38Z",
+    "cycle_number": 392,
     "trajectory": [
       {
         "phase": "SENSOR",
-        "detail": "扫描 3Y-BET-LEDGER: 发现 22 个待认领战役候选",
-        "ts": "2026-09-13T08:00:45Z"
+        "detail": "扫描 3Y-BET-LEDGER: 发现 0 个待认领战役候选",
+        "ts": "2026-09-19T13:43:38Z"
       },
       {
         "phase": "CONTROLLER",
-        "detail": "战略评估控制器: 选定高契合度候选战役 [BET-Y2Q1-T2-01] 语音随想/口头指示多模态实时转录、结构化润色与待办入库",
-        "ts": "2026-09-13T08:00:45Z"
+        "detail": "战略评估控制器: 选定高契合度候选战役 [BET-Y2Q1-H2-01] 主动健康场景卡",
+        "ts": "2026-09-19T13:43:38Z"
       },
       {
         "phase": "ACTUATOR",
-        "detail": "起草认领建议草案: uv run python bin/agent-workflow.py start BET-Y2Q1-T2-01",
-        "ts": "2026-09-13T08:00:45Z"
+        "detail": "起草认领建议草案: uv run python bin/agent-workflow.py start BET-Y2Q1-H2-01",
+        "ts": "2026-09-19T13:43:38Z"
       },
       {
         "phase": "FEEDBACK",
         "detail": "闭环反馈: 战略周转速率刷新，新增 1 次战略闭环演练凭证",
-        "ts": "2026-09-13T08:00:45Z"
+        "ts": "2026-09-19T13:43:38Z"
       }
     ],
     "result_payload": {
       "recommended_bet": {
-        "id": "BET-Y2Q1-T2-01",
-        "title": "语音随想/口头指示多模态实时转录、结构化润色与待办入库",
-        "category": "engineering",
-        "horizon": "H2"
+        "id": "BET-Y2Q1-H2-01",
+        "title": "主动健康场景卡"
       }
     }
   },
   "cycle_counts": {
-    "loop_strategic": 391,
+    "loop_strategic": 392,
     "loop_ooda": 1420,
-    "loop_knowledge": 88,
+    "loop_knowledge": 89,
     "loop_breaker": 7721
   },
   "last_cycles": {
-    "loop_strategic": "2026-09-13T08:00:45Z",
+    "loop_strategic": "2026-09-19T13:43:38Z",
     "loop_ooda": "2026-09-12T23:49:06Z",
-    "loop_knowledge": "2026-09-13T02:57:05Z",
+    "loop_knowledge": "2026-09-19T13:43:37Z",
     "loop_breaker": "2026-09-13T08:00:43Z"
   },
   "step_history": [
-    {
-      "loop_id": "loop_knowledge",
-      "stepped_at": "2026-09-12T23:55:07Z",
-      "cycle_number": 76,
-      "trajectory": [
-        {
-          "phase": "SENSOR",
-          "detail": "Health Radar 扫描: 检索未自愈的系统漂移项",
-          "ts": "2026-09-12T23:55:07Z"
-        },
-        {
-          "phase": "CONTROLLER",
-          "detail": "AutoHealer 决策器: 匹配 SSOT 自愈策略，生成沙箱修复草案",
-          "ts": "2026-09-12T23:55:07Z"
-        },
-        {
-          "phase": "ACTUATOR",
-          "detail": "执行自愈起草: 所有当前检测到的漂移均已有在途自愈提案或已被处置 (创建 0 项提案)",
-          "ts": "2026-09-12T23:55:07Z"
-        },
-        {
-          "phase": "FEEDBACK",
-          "detail": "闭环反馈: 提案已推入智能体审议台等待Principal主权裁决",
-          "ts": "2026-09-12T23:55:07Z"
-        }
-      ],
-      "result_payload": {
-        "status": "noop",
-        "message": "所有当前检测到的漂移均已有在途自愈提案或已被处置",
-        "created_count": 0,
-        "proposals": []
-      }
-    },
-    {
-      "loop_id": "loop_strategic",
-      "stepped_at": "2026-09-12T23:55:26Z",
-      "cycle_number": 386,
-      "trajectory": [
-        {
-          "phase": "SENSOR",
-          "detail": "扫描 3Y-BET-LEDGER: 发现 25 个待认领战役候选",
-          "ts": "2026-09-12T23:55:26Z"
-        },
-        {
-          "phase": "CONTROLLER",
-          "detail": "战略评估控制器: 选定高契合度候选战役 [BET-Y2Q1-T2-01] 语音随想/口头指示多模态实时转录、结构化润色与待办入库",
-          "ts": "2026-09-12T23:55:26Z"
-        },
-        {
-          "phase": "ACTUATOR",
-          "detail": "起草认领建议草案: uv run python bin/agent-workflow.py start BET-Y2Q1-T2-01",
-          "ts": "2026-09-12T23:55:26Z"
-        },
-        {
-          "phase": "FEEDBACK",
-          "detail": "闭环反馈: 战略周转速率刷新，新增 1 次战略闭环演练凭证",
-          "ts": "2026-09-12T23:55:26Z"
-        }
-      ],
-      "result_payload": {
-        "recommended_bet": {
-          "id": "BET-Y2Q1-T2-01",
-          "title": "语音随想/口头指示多模态实时转录、结构化润色与待办入库",
-          "category": "engineering",
-          "horizon": "H2"
-        }
-      }
-    },
     {
       "loop_id": "loop_knowledge",
       "stepped_at": "2026-09-12T23:55:27Z",
@@ -716,6 +646,72 @@
           "title": "语音随想/口头指示多模态实时转录、结构化润色与待办入库",
           "category": "engineering",
           "horizon": "H2"
+        }
+      }
+    },
+    {
+      "loop_id": "loop_knowledge",
+      "stepped_at": "2026-09-19T13:43:37Z",
+      "cycle_number": 89,
+      "trajectory": [
+        {
+          "phase": "SENSOR",
+          "detail": "Health Radar 扫描: 检索未自愈的系统漂移项",
+          "ts": "2026-09-19T13:43:37Z"
+        },
+        {
+          "phase": "CONTROLLER",
+          "detail": "AutoHealer 决策器: 匹配 SSOT 自愈策略，生成沙箱修复草案",
+          "ts": "2026-09-19T13:43:37Z"
+        },
+        {
+          "phase": "ACTUATOR",
+          "detail": "执行自愈起草: 所有当前检测到的漂移均已有在途自愈提案或已被处置 (创建 0 项提案)",
+          "ts": "2026-09-19T13:43:37Z"
+        },
+        {
+          "phase": "FEEDBACK",
+          "detail": "闭环反馈: 提案已推入智能体审议台等待Principal主权裁决",
+          "ts": "2026-09-19T13:43:37Z"
+        }
+      ],
+      "result_payload": {
+        "status": "noop",
+        "message": "所有当前检测到的漂移均已有在途自愈提案或已被处置",
+        "created_count": 0,
+        "proposals": []
+      }
+    },
+    {
+      "loop_id": "loop_strategic",
+      "stepped_at": "2026-09-19T13:43:38Z",
+      "cycle_number": 392,
+      "trajectory": [
+        {
+          "phase": "SENSOR",
+          "detail": "扫描 3Y-BET-LEDGER: 发现 0 个待认领战役候选",
+          "ts": "2026-09-19T13:43:38Z"
+        },
+        {
+          "phase": "CONTROLLER",
+          "detail": "战略评估控制器: 选定高契合度候选战役 [BET-Y2Q1-H2-01] 主动健康场景卡",
+          "ts": "2026-09-19T13:43:38Z"
+        },
+        {
+          "phase": "ACTUATOR",
+          "detail": "起草认领建议草案: uv run python bin/agent-workflow.py start BET-Y2Q1-H2-01",
+          "ts": "2026-09-19T13:43:38Z"
+        },
+        {
+          "phase": "FEEDBACK",
+          "detail": "闭环反馈: 战略周转速率刷新，新增 1 次战略闭环演练凭证",
+          "ts": "2026-09-19T13:43:38Z"
+        }
+      ],
+      "result_payload": {
+        "recommended_bet": {
+          "id": "BET-Y2Q1-H2-01",
+          "title": "主动健康场景卡"
         }
       }
     }
