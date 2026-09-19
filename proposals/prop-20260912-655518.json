@@ -1,0 +1,30 @@
+{
+  "id": "prop-20260912-655518",
+  "agent_id": "Resident-AutoHealer[business]",
+  "proposal_type": "self_healing",
+  "title": "[自愈] 修复业务面：场景卡 admin-classify 处于 shadow 阶段",
+  "description": "【自动检出漂移】业务面：场景卡 admin-classify 处于 shadow 阶段\n\n【影响分析】满足影子运行，需评估 30-sample 校准数据以提报 assisted 晋级\n\n【建议措施】通过 Agent 审议台提报 scene_card_promotion 提案\n【自愈修复命令】`mcp: zhixing_submit_proposal(proposal_type='scene_card_promotion', scene_id='admin-classify')`",
+  "payload": {
+    "impact_summary": "消除 business 面漂移，预计提升健康度评分至 100%",
+    "diff_summary": "--- a/.omo/standards/scene-cards-v3.yaml\n+++ b/.omo/standards/scene-cards-v3.yaml\n@@ -82,2 +82,3 @@\n-  lifecycle_stage: shadow\n+  lifecycle_stage: assisted\n+  calibrated_samples: 30\n",
+    "actions": [
+      "pre_flight_check: health_radar --verify-drift drift-scene-shadow-admin-classify",
+      "execute_remediation: mcp: zhixing_submit_proposal(proposal_type='scene_card_promotion', scene_id='admin-classify')",
+      "post_verification: make ssot-guardian && make ssot-sync"
+    ],
+    "tags": [
+      "#autonomous-healing",
+      "#active-drift",
+      "#drift:drift-scene-shadow-admin-classify",
+      "#business"
+    ],
+    "drift_id": "drift-scene-shadow-admin-classify",
+    "remediation_cmd": "mcp: zhixing_submit_proposal(proposal_type='scene_card_promotion', scene_id='admin-classify')"
+  },
+  "status": "approved",
+  "created_at": "2026-09-12T23:33:56.869609+00:00",
+  "adjudicated_at": "2026-09-15T07:08:04.331075+00:00",
+  "adjudicator": "夏明星",
+  "reviewer_note": "Approved by Sovereign Owner 夏明星 (符合治理准入规范，准予固化)",
+  "audit_digest": "sha256:16a3cc5f97a898dcfe5d5e16a52fb99352e3035a4a0aa55f825939008c5229c6"
+}

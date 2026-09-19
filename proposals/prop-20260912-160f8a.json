@@ -1,0 +1,16 @@
+{
+  "id": "prop-20260912-160f8a",
+  "agent_id": "test-agent",
+  "proposal_type": "scene_card_promotion",
+  "title": "测试场景卡提议",
+  "description": "测试依据",
+  "payload": {
+    "scene_id": "test"
+  },
+  "status": "approved",
+  "created_at": "2026-09-12T13:31:11.172307+00:00",
+  "adjudicated_at": "2026-09-15T07:08:42.222956+00:00",
+  "adjudicator": "夏明星",
+  "reviewer_note": "Approved by Sovereign Owner 夏明星 (符合治理准入规范，准予固化)",
+  "audit_digest": "sha256:d3a19c51f9dddbfc7801fdd0676256e676dedb3d0e97083eda0360cdc2344fd7"
+}

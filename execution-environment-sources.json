@@ -1,0 +1,26 @@
+{
+  "schema": "execution-environment-source-registry/v1",
+  "sources": [
+    {
+      "id": "a1-managed-clone-r0-20260909-01",
+      "gate_id": "A1",
+      "summary_path": "/Users/xiamingxing/agents/codex-agent-os-recovery/attempts/managed-python-binding-successor-20260909-01/evidence/a1-managed-clone-r0/summary.json",
+      "expected_sha256": "c1e875766fed79468b4511f80def28e40f238687566bf18e7360cbc00541922e",
+      "stale_after_seconds": 86400
+    },
+    {
+      "id": "a2-status-side-effect-20260909-01",
+      "gate_id": "A2",
+      "summary_path": "/Users/xiamingxing/agents/codex-agent-os-recovery/attempts/managed-python-binding-successor-20260909-01/evidence/a2-status-side-effect-current/summary.json",
+      "expected_sha256": "4772294f71dcd16bbb0c8475f98454b000bb90a9851947b4fb2876e463fece29",
+      "stale_after_seconds": 86400
+    },
+    {
+      "id": "a3-test-only-delivery-20260909-01",
+      "gate_id": "A3",
+      "summary_path": "/Users/xiamingxing/agents/codex-agent-os-recovery/attempts/a3-managed-python-test-20260909-01/evidence/a3-test-only-delivery-current/summary.json",
+      "expected_sha256": "1ae7924c10bfb8f611e56b13c3dc0b6b4e94a35322d0cab52780509769432d3e",
+      "stale_after_seconds": 86400
+    }
+  ]
+}

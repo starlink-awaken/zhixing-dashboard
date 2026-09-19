@@ -1,0 +1,19 @@
+{
+  "type": "local-publication-transition",
+  "created_date": "2026-09-08",
+  "user_requests_verbatim": ["网站的数据，做到定时更新", "ruflo 也纳入到agent协作体系中去吧。"],
+  "automation_id": "automation",
+  "scheduled_interval_seconds": 300,
+  "page_reload_seconds": 60,
+  "prior_document_id": "ZX-DOC-AGENT-OS-PANEL-001",
+  "prior_bytes_sha256": "56d22032704c8b995fbfc236a7f6290584756ad5bc6165d9a0790792ca5fecbf",
+  "prior_bytes_preserved_at": "/Users/xiamingxing/Documents/学习进化/基建架构/织星主权智能操作系统文档库/40-验收与运营/Agent体系全景静态归档-2026-09-08.html",
+  "new_live_document_id": "ZX-DOC-AGENT-OS-LIVE-001",
+  "stable_page_path": "/Users/xiamingxing/Documents/学习进化/基建架构/织星主权智能操作系统文档库/40-验收与运营/Agent体系全景总览-2026-09-08.html",
+  "prior_qa_resolution": "Historical QA and publication receipts refer to preserved prior bytes; the stable page path is now a mutable generated projection.",
+  "design_acceptance_created": false,
+  "runtime_admission_promoted": false,
+  "ruflo_execution_driver_enabled": false,
+  "source_writes_performed": false,
+  "new_timer_scope": "existing Codex thread heartbeat only"
+}

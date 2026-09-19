@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SovereignAdjudicationV2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "adjudication_id",
+    "principal_id",
+    "scene_id",
+    "verdict",
+    "authority_receipt_digest",
+    "burden_minutes",
+    "net_saved_minutes"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "sovereign-adjudication/v2"
+      ]
+    },
+    "adjudication_id": {
+      "type": "string"
+    },
+    "principal_id": {
+      "type": "string",
+      "const": "principal:xiamingxing"
+    },
+    "scene_id": {
+      "type": "string"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "accepted",
+        "edited",
+        "rejected"
+      ]
+    },
+    "edit_diff": {
+      "type": "string"
+    },
+    "authority_receipt_digest": {
+      "type": "string"
+    },
+    "burden_minutes": {
+      "type": "number"
+    },
+    "net_saved_minutes": {
+      "type": "number"
+    },
+    "feedback_vector": {
+      "type": "object"
+    }
+  }
+}

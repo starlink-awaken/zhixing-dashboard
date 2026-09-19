@@ -1,0 +1,11 @@
+{
+  "observed_at": "2026-09-11T22:47:57.496Z",
+  "url": "http://127.0.0.1:43191/",
+  "checks": [
+    {
+      "name": "11 available navigation panels",
+      "ok": false
+    }
+  ],
+  "error": "Error: 11 available navigation panels\n    at check (/Users/xiamingxing/.local/share/zhixing-dashboard/extended-browser-check.cjs:13:262)\n    at Object.<anonymous> (/Users/xiamingxing/.local/share/zhixing-dashboard/extended-browser-check.cjs:24:3)\n    at Module._compile (node:internal/modules/cjs/loader:1934:14)\n    at Object..js (node:internal/modules/cjs/loader:2074:10)\n    at Module.load (node:internal/modules/cjs/loader:1656:32)\n    at Module._load (node:internal/modules/cjs/loader:1448:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47"
+}

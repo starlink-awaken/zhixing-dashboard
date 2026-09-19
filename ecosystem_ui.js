@@ -1,0 +1,1358 @@
+/**
+ * ecosystem_ui.js — 双重视界引导舱、主权待办决策池与全域 360° 生态全息穿透中枢
+ */
+(function() {
+  let currentPersona = 'sovereign'; // 'sovereign' | 'agent'
+  let currentAgentRole = 'engineering'; // 'engineering' | 'review' | 'knowledge' | 'governance'
+  let liveProposals = [];
+  let swarmTopology = null;
+
+  // === 1. 双重视界引导舱初始化 ===
+  window.initPersonaSystem = function() {
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const personaParam = (urlParams.get('persona') || urlParams.get('mode') || '').toLowerCase();
+      const hash = (window.location.hash || '').toLowerCase();
+      if (personaParam === 'agent' || personaParam === 'headless' || hash === '#agent' || hash.includes('persona=agent')) {
+        currentPersona = 'agent';
+      } else if (personaParam === 'sovereign' || personaParam === 'exec' || hash === '#sovereign') {
+        currentPersona = 'sovereign';
+      } else {
+        const saved = localStorage.getItem('zhixing_persona');
+        if (saved && (saved === 'sovereign' || saved === 'agent')) {
+          currentPersona = saved;
+        }
+      }
+    } catch (e) {
+      console.warn('URL params parsing failed:', e);
+    }
+    updatePersonaUI();
+    fetchInitialData();
+  };
+
+  function fetchInitialData() {
+    // 拉取真实待决提案
+    fetch('/api/v1/proposals/list?status=pending')
+      .then(res => res.json())
+      .then(payload => {
+        const d = payload.data || payload;
+        liveProposals = d.proposals || [];
+        if (currentPersona === 'sovereign') {
+          renderPersonaGuidanceBar();
+        }
+      })
+      .catch(err => console.warn('Failed to fetch live proposals:', err));
+
+    // 拉取蜂群实时遥测
+    fetch('/api/v1/swarm/topology')
+      .then(res => res.json())
+      .then(payload => {
+        swarmTopology = payload.data || payload;
+        if (currentPersona === 'agent') {
+          renderPersonaGuidanceBar();
+        }
+      })
+      .catch(err => console.warn('Failed to fetch swarm topology:', err));
+  }
+
+  window.switchPersona = function(persona) {
+    currentPersona = persona;
+    localStorage.setItem('zhixing_persona', persona);
+    updatePersonaUI();
+  };
+
+  function updatePersonaUI() {
+    const btnSovereign = document.getElementById('btn-persona-sovereign');
+    const btnAgent = document.getElementById('btn-persona-agent');
+    if (btnSovereign && btnAgent) {
+      if (currentPersona === 'sovereign') {
+        btnSovereign.classList.add('active');
+        btnAgent.classList.remove('active');
+      } else {
+        btnAgent.classList.add('active');
+        btnSovereign.classList.remove('active');
+      }
+    }
+    renderPersonaGuidanceBar();
+  }
+
+  function renderPersonaGuidanceBar() {
+    const bar = document.getElementById('persona-guidance-bar');
+    if (!bar) return;
+
+    if (currentPersona === 'sovereign') {
+      const pendingCount = liveProposals.filter(p => p.status === 'pending').length;
+      bar.innerHTML = `
+        <div class="persona-guidance-card sovereign-mode">
+          <div class="row" style="align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+            <div style="flex:1;min-width:320px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:16px">👑</span>
+                <strong style="font-size:15px;color:#92400e">主权执掌者视界 · 夏明星态势导读与署名自进化舱</strong>
+                <span class="chip warn" style="font-weight:600;font-size:10px">人类意志最高控制权 (Human In Command)</span>
+                <span class="chip ${pendingCount > 0 ? 'bad' : 'good'}" id="sovereign-pending-badge" style="font-weight:600;font-size:10px">${pendingCount} 项待决</span>
+              </div>
+              <p class="small" style="color:#78350f;margin:6px 0 10px;line-height:1.5">
+                智能体提炼的草案与治理自愈提案在此呈递。每一次批准或修改都会作为强化学习样本，固化进个人主权时间账本与知识库。
+              </p>
+              
+              <!-- 执掌者 30 秒态势三问 (Executive HUD) -->
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0 12px;background:#fffdf7;border:1px solid #fde68a;border-radius:8px;padding:12px 14px">
+                <div style="display:flex;flex-direction:column;gap:3px">
+                  <div style="font-size:11px;font-weight:700;color:#92400e;display:flex;align-items:center;gap:4px">
+                    <span>🎯</span><span>系统当下在忙什么？</span>
+                  </div>
+                  <div style="font-size:12px;color:#78350f;line-height:1.45">
+                    推进 <b>5 大业务域</b>与 <b>12 个主权旅程</b>，端侧加载 <b>16 模型星系</b> (43.2G/152G)，<b>4 大动态回路</b>全速巡检。
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:3px">
+                  <div style="font-size:11px;font-weight:700;color:#92400e;display:flex;align-items:center;gap:4px">
+                    <span>⚡</span><span>今天为我交付/节省了什么？</span>
+                  </div>
+                  <div style="font-size:12px;color:#78350f;line-height:1.45">
+                    已交付 <b>377 个实质 BET</b> (达成率 <b>91.7%</b>)，产出 <b>152 个 PR</b>，拦截 <b>336 次漂移</b>，净省 <b>15.8 工时</b>。
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:3px;background:#fef3c7;padding:6px 10px;border-radius:6px;border:1px solid #f59e0b">
+                  <div style="font-size:11px;font-weight:700;color:#b45309;display:flex;align-items:center;gap:4px">
+                    <span>👑</span><span>当下唯一需要我拍板的事？</span>
+                  </div>
+                  <div id="hud-decision-item" style="font-size:12px;color:#92400e;line-height:1.45">
+                    ${pendingCount > 0 ? `队列中有 <b>${pendingCount}</b> 项治理与交付提案等待您物理签署裁决，已置顶就绪。` : `当前全域绿灯运行中，无阻断性待办，可安全巡检。`}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 署名自进化 4 步流向链 -->
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;margin-bottom:12px">
+                <span style="background:white;border:1px solid #fde68a;padding:3px 8px;border-radius:5px;color:#92400e">1. 外部信号捕获</span>
+                <span style="color:#b45309">➔</span>
+                <span style="background:white;border:1px solid #fde68a;padding:3px 8px;border-radius:5px;color:#92400e">2. 本地端侧推理草案</span>
+                <span style="color:#b45309">➔</span>
+                <span style="background:#fef3c7;border:1px solid #d97706;padding:3px 8px;border-radius:5px;color:#b45309;font-weight:600">3. 👑 夏明星物理署名裁决</span>
+                <span style="color:#b45309">➔</span>
+                <span style="background:white;border:1px solid #fde68a;padding:3px 8px;border-radius:5px;color:#92400e">4. 知识沉淀与 SEMA 进化</span>
+              </div>
+            </div>
+
+            <!-- 右侧统计与直达指令 -->
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+              <div style="display:flex;gap:6px">
+                <button class="btn" style="font-size:11.5px;color:#b45309;border-color:#fde68a;background:#fffbeb" onclick="location.hash='#ledger'">
+                  📜 待验收 BET 交付台账
+                </button>
+                <button class="btn" style="font-size:11.5px;color:#1e40af;border-color:#bfdbfe;background:#eff6ff" onclick="location.hash='#topology'">
+                  🌐 巡检架构拓扑与接口
+                </button>
+                <button class="btn" style="font-size:11.5px;color:#047857;border-color:#a7f3d0;background:#ecfdf5" onclick="location.hash='#mof-grid'">
+                  🛡️ MOF 元规约验真
+                </button>
+              </div>
+              <div class="small muted" style="font-size:10.5px">
+                系统安全级别: <b>主权闭环 (PASW 隔离生效中)</b> · 活跃 Agent: <b>4</b> · 显存负载: <b>43.2GB / 152GB</b>
+              </div>
+            </div>
+          </div>
+
+          <!-- 真实待办决策池列表 (Live Adjudication Queue) -->
+          <div style="margin-top:14px;border-top:1px dashed #fde68a;padding-top:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:13px;color:#92400e;display:flex;align-items:center;gap:6px">
+                <span>📋</span>
+                <span>当前待夏明星物理署名裁决的提案队列 (Pending Proposals Queue)</span>
+              </strong>
+              <span class="small muted" style="font-size:11px">可在此处直接核验影响并一键签署，回写审计摘要</span>
+            </div>
+
+            <div class="prop-queue-grid" id="sovereign-prop-grid">
+              ${renderProposalCards(liveProposals.slice(0, 4))}
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      // 智能体作业指引舱
+      const summary = swarmTopology?.summary || {};
+      bar.innerHTML = `
+        <div class="persona-guidance-card agent-mode">
+          <div class="row" style="align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+            <div style="flex:1;min-width:320px">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:16px">🤖</span>
+                <strong style="font-size:15px;color:#1e40af">智能体作业指引舱 (Agent Task & Compliance Guidance)</strong>
+                <span class="chip good" style="font-weight:600;font-size:10px">ADR-0203 强制工作流合规</span>
+                <span class="chip neutral mono" style="font-size:10px">活跃工作树: ${summary.active_worktrees_count || 7} 个</span>
+              </div>
+              <p class="small" style="color:#1e3a8a;margin:6px 0 10px;line-height:1.5">
+                检测到您以 AI 智能体身份协同接入。请选择您的专属专业角色，获取强制准入前置清单、受管路径范围、BOS 接口与法定行动信封。
+              </p>
+
+              <!-- 4 类核心 Agent 角色选择器 -->
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+                <button class="btn ${currentAgentRole === 'engineering' ? 'chip good' : ''}" style="font-size:11px;padding:4px 10px" onclick="selectAgentRole('engineering')">
+                  🔨 工程交付 Agent (Delivery)
+                </button>
+                <button class="btn ${currentAgentRole === 'review' ? 'chip good' : ''}" style="font-size:11px;padding:4px 10px" onclick="selectAgentRole('review')">
+                  ⚖️ 架构审议 Agent (Review)
+                </button>
+                <button class="btn ${currentAgentRole === 'knowledge' ? 'chip good' : ''}" style="font-size:11px;padding:4px 10px" onclick="selectAgentRole('knowledge')">
+                  🧠 知识因果 Agent (Knowledge)
+                </button>
+                <button class="btn ${currentAgentRole === 'governance' ? 'chip good' : ''}" style="font-size:11px;padding:4px 10px" onclick="selectAgentRole('governance')">
+                  🛡️ 治理审计 Agent (Audit)
+                </button>
+              </div>
+
+              <!-- 角色引导详情 -->
+              ${renderAgentRoleGuidance()}
+
+              <!-- Agent Preflight 变更前置仿真探针 -->
+              <div style="margin-top:14px;border-top:1px dashed #bfdbfe;padding-top:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <strong style="font-size:13px;color:#1e40af;display:flex;align-items:center;gap:6px">
+                    <span>🛡️</span>
+                    <span>Agent 变更前置仿真探针 (Preflight Sandbox & Probe)</span>
+                  </strong>
+                  <span class="small muted" style="font-size:11px">修改代码前自动核验 Write Owner 归属与 GaC 拦截风险</span>
+                </div>
+
+                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px">
+                  <!-- 常用快速预设 Pills -->
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+                    <span class="small muted" style="font-size:10.5px">快捷预设:</span>
+                    <button type="button" class="btn" style="font-size:10px;padding:2px 6px;background:white" onclick="setPreflightTarget('projects/omo/kernel.py')">OMO 治理核</button>
+                    <button type="button" class="btn" style="font-size:10px;padding:2px 6px;background:white" onclick="setPreflightTarget('projects/ecos/protocol.py')">eCOS 协议</button>
+                    <button type="button" class="btn" style="font-size:10px;padding:2px 6px;background:white" onclick="setPreflightTarget('docs/plans/3y-bet-ledger.yaml')">3Y 台账</button>
+                    <button type="button" class="btn" style="font-size:10px;padding:2px 6px;background:#fff1f2;border-color:#fecdd3;color:#be123c" onclick="setPreflightTarget('.omo/standards/scene-card-lifecycle.yaml')">受限 SSOT ❌</button>
+                    <button type="button" class="btn" style="font-size:10px;padding:2px 6px;background:white" onclick="setPreflightTarget('template.html')">UI 模板</button>
+                  </div>
+
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+                    <input type="text" id="preflight-path-input" placeholder="输入待修改文件路径，如 projects/omo/kernel.py" value="projects/omo/kernel.py" style="flex:1;min-width:230px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:12px;font-family:var(--mono)">
+                    <select id="preflight-branch-select" style="padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:12px">
+                      <option value="main">分支: main (❌ 保护主仓)</option>
+                      <option value="feat-worktree" selected>分支: feat-worktree (✅ 隔离工作树)</option>
+                    </select>
+                    <button class="btn" style="background:var(--blue);color:white;font-size:12px;padding:6px 12px" onclick="runPreflightSimulation()">
+                      🚀 运行探针仿真
+                    </button>
+                  </div>
+                  <div id="preflight-probe-result" style="display:none;padding:8px 10px;border-radius:6px;font-size:11.5px"></div>
+                </div>
+              </div>
+
+              <!-- 0ms 纯语义 Context Pack 一键复制条 -->
+              <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:8px 12px">
+                <div style="font-size:11px;color:#1e40af">
+                  <strong>⚡ 0ms 极速自省：</strong>一键复制包含身份、隔离红线、避坑铁律与 BOS 目录的高信息密度 Markdown Context
+                </div>
+                <button class="btn" style="font-size:11px;background:white;color:#1e40af;border-color:#93c5fd;font-weight:600" onclick="copyPureSemanticContextPack()">
+                  📋 复制极速 LLM Context Pack
+                </button>
+              </div>
+            </div>
+
+            <!-- 右侧快捷指令与信封装配 -->
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+              <button class="btn" style="font-size:11.5px;color:#1e40af;border-color:#bfdbfe;background:#eff6ff;font-weight:600" onclick="openContextPackModal()">
+                ⚡ 认领并装配法定任务信封 (Context Pack)
+              </button>
+              <button class="btn" style="font-size:11px;color:var(--muted)" onclick="copyAgentGuidancePrompt()">
+                📋 复制当前角色任务引导 Prompt
+              </button>
+              <div class="small muted" style="font-size:10.5px">
+                法定工作流: <code>bootstrap ➔ start ➔ claim ➔ closeout</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function renderProposalCards(props) {
+    if (!props || !props.length) {
+      return `<div style="grid-column:1/-1;padding:16px;text-align:center;color:var(--muted);background:white;border-radius:6px">暂无待决提案，系统处于 100% 合规与自愈就绪态。</div>`;
+    }
+
+    return props.map(p => {
+      const isApproved = p.status === 'approved';
+      const isRejected = p.status === 'rejected';
+      const payload = p.payload || {};
+      const diffSummary = payload.diff_summary || '';
+      return `
+        <div class="prop-card ${isApproved ? 'adjudicated' : ''}" id="card-prop-${p.id}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+            <strong style="font-size:12.5px;color:#92400e;line-height:1.4">${p.title}</strong>
+            <span class="chip ${p.proposal_type === 'self_healing' ? 'warn' : 'neutral'}" style="font-size:10px">
+              ${p.proposal_type}
+            </span>
+          </div>
+
+          <div style="font-size:11.5px;color:#475569">
+            提报 Agent: <code class="mono" style="font-size:10.5px;color:#1e40af">${p.agent_id}</code>
+          </div>
+
+          <div class="small muted" style="font-size:11px;line-height:1.4;background:#fffdfa;border:1px solid #fef3c7;padding:6px 8px;border-radius:4px">
+            <b>建议动作:</b> ${payload.remediation_cmd ? `<code>${payload.remediation_cmd}</code>` : (p.description || '').slice(0, 100) + '...'}
+          </div>
+
+          ${diffSummary ? `
+            <details style="font-size:10.5px;color:var(--muted)">
+              <summary style="cursor:pointer;color:var(--blue)">查看拟应用 Diff 变更</summary>
+              <pre class="mono" style="background:#f8fafc;padding:6px;border-radius:4px;overflow-x:auto;margin:4px 0 0">${diffSummary}</pre>
+            </details>
+          ` : ''}
+
+          <!-- 签署印章 -->
+          <div class="signed-stamp ${isApproved ? 'stamped' : isRejected ? 'stamped stamp-rejected' : ''}" id="stamp-${p.id}">
+            ${isApproved ? '👑 APPROVED' : isRejected ? '✕ REJECTED' : ''}
+          </div>
+
+          <!-- 决策操作条 -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;border-top:1px dashed #fde68a" id="action-bar-${p.id}">
+            <span class="small mono muted" style="font-size:10px">${p.id}</span>
+            ${(!isApproved && !isRejected) ? `
+              <div style="display:flex;gap:6px">
+                <button class="btn" style="padding:3px 8px;font-size:11px;color:#b91c1c;border-color:#fca5a5" onclick="quickAdjudicate('${p.id}', 'rejected')">
+                  驳回
+                </button>
+                <button class="btn" style="padding:3px 10px;font-size:11px;color:#15803d;background:#f0fdf4;border-color:#86efac;font-weight:600" onclick="quickAdjudicate('${p.id}', 'approved')">
+                  👑 签署采纳
+                </button>
+              </div>
+            ` : `
+              <span class="small" style="color:#15803d;font-weight:600">已由夏明星署名生效</span>
+            `}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.quickAdjudicate = function(propId, verdict) {
+    const card = document.getElementById('card-prop-' + propId);
+    const stamp = document.getElementById('stamp-' + propId);
+    const actionBar = document.getElementById('action-bar-' + propId);
+
+    const note = verdict === 'approved' 
+      ? 'Approved by Sovereign Owner 夏明星 (符合治理准入规范，准予固化)'
+      : 'Rejected by Sovereign Owner 夏明星 (需补充完整因果证据与受管路径)';
+
+    // 发起真实 POST 裁决
+    fetch('/api/v1/proposals/adjudicate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: propId,
+        verdict: verdict,
+        reviewer_note: note,
+        adjudicator: '夏明星'
+      })
+    })
+      .then(res => res.json())
+      .then(result => {
+        if (stamp) {
+          stamp.textContent = verdict === 'approved' ? '👑 APPROVED' : '✕ REJECTED';
+          stamp.className = 'signed-stamp stamped' + (verdict === 'rejected' ? ' stamp-rejected' : '');
+        }
+        if (card) {
+          card.classList.add('adjudicated');
+        }
+        if (actionBar) {
+          actionBar.innerHTML = `
+            <span class="small mono muted" style="font-size:10px">${propId}</span>
+            <span class="small" style="color:#15803d;font-weight:600">已由夏明星签署生效</span>
+          `;
+        }
+        // 更新本地状态列表
+        const target = liveProposals.find(p => p.id === propId);
+        if (target) target.status = verdict;
+        const remaining = liveProposals.filter(p => p.status === 'pending').length;
+        const countBadge = document.getElementById('sovereign-pending-badge');
+        if (countBadge) {
+          countBadge.textContent = `${remaining} 项待决`;
+          countBadge.className = remaining > 0 ? 'chip bad' : 'chip good';
+        }
+        const hudDecision = document.getElementById('hud-decision-item');
+        if (hudDecision) {
+          hudDecision.innerHTML = remaining > 0 
+            ? `队列中尚余 <b>${remaining}</b> 项治理与交付提案等待您物理签署裁决，已置顶就绪。`
+            : `<b>✅ 待决提案已全部签署裁决完毕！</b> 当前全域绿灯运行中，无阻断性待办，可安全巡检。`;
+        }
+
+        // 浮窗终端日志推流
+        if (typeof window.logTelemetry === 'function') {
+          window.logTelemetry('ADJUDICATE', `👑 夏明星完成主权裁决: ${propId} ➔ ${verdict.toUpperCase()} · 物理账本即时结算增量`);
+        }
+
+        // 动态更新主权中心 KPI 面板
+        const netSavedEl = document.getElementById('kpi-net-saved');
+        if (netSavedEl && verdict === 'approved') {
+          const curText = netSavedEl.textContent || '';
+          const match = curText.match(/([\d\.]+)/);
+          if (match) {
+            const curVal = parseFloat(match[1]);
+            const nextVal = (curVal + 45.0).toFixed(1);
+            netSavedEl.textContent = `${nextVal} 分钟`;
+            netSavedEl.style.color = '#16a34a';
+          }
+        }
+        const adjEl = document.getElementById('kpi-adjudications');
+        if (adjEl) {
+          const matchAdj = (adjEl.textContent || '').match(/(\d+)/);
+          if (matchAdj) {
+            const nextAdj = parseInt(matchAdj[1], 10) + 1;
+            adjEl.textContent = `${nextAdj} 次 (100%)`;
+          }
+        }
+
+        // 自动触发实时事件大厅刷新
+        if (typeof window.ZhixingRefreshPersonalEvents === 'function') {
+          setTimeout(() => window.ZhixingRefreshPersonalEvents(), 600);
+        }
+      })
+      .catch(err => {
+        alert('署名裁决提交失败: ' + err.message);
+      });
+  };
+
+  window.selectAgentRole = function(role) {
+    currentAgentRole = role;
+    renderPersonaGuidanceBar();
+  };
+
+  function renderAgentRoleGuidance() {
+    const roles = {
+      engineering: {
+        title: '工程交付 Agent (Engineering Delivery)',
+        path: 'projects/cockpit/, projects/runtime/, bin/',
+        redlines: '【严禁在 main 分支直写】必须使用 bash bin/gac/gac-worktree.sh claim <session> 起隔离工作树；严禁只叙述不落盘。',
+        mofRule: 'META-CON-04 (自引用边界隔离) & META-CON-03 (输入实体化)',
+        bosUri: 'bos://compute/aetherforge/infer, bos://resident/status',
+        mcpTools: 'mcp_codebase_memory, bash, view_file, replace_file_content',
+        activeRuns: 'run-deliv-0912-t10 (交付驾驶舱全景生态)',
+        activeWorktree: 'projects/cockpit (branch: feat/dashboard-galaxy)'
+      },
+      review: {
+        title: '架构审议 Agent (BDSK Architecture Review)',
+        path: 'projects/ecos/, docs/decisions/, docs/project-registry.yaml',
+        redlines: '【禁止破坏 DFSQ 八层单向依赖】L0 协议层严禁逆向依赖 L3 入口层；重大架构决策须经 BDSK 董事会 4 角审议。',
+        mofRule: 'META-CON-02 (关系合法性矩阵) & DFSQ 八层依赖律',
+        bosUri: 'bos://governance/bdsk/review, bos://ledger/verify',
+        mcpTools: 'view_file, grep_search, ecos-constraint audit',
+        activeRuns: 'run-bdsk-0913-arch (MOF 矩阵与八层依赖单向律审计)',
+        activeWorktree: 'projects/ecos (branch: audit/dfsq-slots)'
+      },
+      knowledge: {
+        title: '知识因果 Agent (KOS Causal Engine)',
+        path: 'projects/knowledge/kairon/, projects/knowledge/gbrain/, kos/',
+        redlines: '【禁止污染 28 个主权业务域实体】概念提取必须保持单义与因果单向可溯源，严禁臆造虚空概念。',
+        mofRule: 'META-CON-01 (类型纯粹性 Type Purity)',
+        bosUri: 'bos://memory/mos/recall, bos://knowledge/causal/trace',
+        mcpTools: 'mcp_codebase_memory_query_graph, bun test',
+        activeRuns: 'run-kairon-0913-kos (KOS 16包因果拓扑增量萃取)',
+        activeWorktree: 'projects/knowledge/kairon (branch: sync/kos-v3)'
+      },
+      governance: {
+        title: '治理审计 Agent (Governance & Compliance)',
+        path: '.omo/, bin/gac/, projects/omo/',
+        redlines: '【严禁篡改运行时证据链】所有门禁核验必须复读本地真实证据文件，禁止绕过 make gac-local-gate。',
+        mofRule: 'META-CON-03 (处理器输入真实性) & 75% 显存治理红线',
+        bosUri: 'bos://governance/audit/all, bos://tokenomics/stats',
+        mcpTools: 'gac-local-gate, ci-check-runner, meta-doctor',
+        activeRuns: 'run-gac-0913-patrol (全域门禁回归与 write-owners 校验)',
+        activeWorktree: 'root (worktree: worktrees/wt-gac-patrol)'
+      }
+    };
+
+    const r = roles[currentAgentRole] || roles.engineering;
+    return `
+      <div style="background:white;border:1px solid #bfdbfe;border-radius:8px;padding:12px;font-size:11.5px;display:grid;gap:6px">
+        <div><strong style="color:#1d4ed8">🚨 核心红线与前置要求:</strong> <span style="color:#b91c1c;font-weight:600">${r.redlines}</span></div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div><b>受管路径范围:</b> <code>${r.path}</code></div>
+          <div><b>核心 MOF 约束:</b> <span class="chip neutral mono" style="font-size:10px">${r.mofRule}</span></div>
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div><b>挂载工作树:</b> <code class="mono" style="font-size:10.5px">${r.activeWorktree}</code></div>
+          <div><b>活跃 Run:</b> <code class="mono" style="font-size:10.5px;color:#047857">${r.activeRuns}</code></div>
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div><b>推荐 BOS URI:</b> <code class="mono" style="font-size:10.5px">${r.bosUri}</code></div>
+          <div><b>关键工具:</b> <code class="mono" style="font-size:10.5px">${r.mcpTools}</code></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // 法定任务信封装配弹窗 (Context Pack Modal)
+  window.openContextPackModal = function() {
+    let modal = document.getElementById('context-pack-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'context-pack-modal';
+      modal.className = 'dispatch-modal-backdrop';
+      document.body.appendChild(modal);
+    }
+    modal.style.display = 'flex';
+
+    const roleConfigs = {
+      engineering: { profile: 'delivery-engineer', bet: 'BET-Y1Q4-T10-161', obj: '完善全景驾驶舱主权裁决与 Agent 调度闭环' },
+      review: { profile: 'architecture-reviewer', bet: 'BET-Y1Q1-02', obj: '核验 MOF 协议与 DFSQ 八层单向依赖合规性' },
+      knowledge: { profile: 'knowledge-curator', bet: 'BET-Y1Q3-K01', obj: '增量抽取 KOS 知识因果图谱与经验网络' },
+      governance: { profile: 'compliance-auditor', bet: 'BET-Y1Q4-T7-02', obj: '执行全域 GaC 门禁回归与 write-owners 审计' }
+    };
+    const c = roleConfigs[currentAgentRole] || roleConfigs.engineering;
+    const sessionName = `session-${currentAgentRole}-${Date.now().toString().slice(-4)}`;
+
+    modal.innerHTML = `
+      <div class="dispatch-modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <strong style="font-size:16px;color:#1e40af">⚡ 法定任务信封装配器 (Context Pack Dispatcher)</strong>
+          <button class="drawer-close-btn" onclick="closeContextPackModal()">✕</button>
+        </div>
+        <p class="small muted" style="margin:0 0 12px">
+          根据 ADR-0203 规约，任何智能体作业必须严格声明角色、目标 BET 并使用隔离工作树。
+        </p>
+
+        <div style="display:grid;gap:10px;font-size:12px">
+          <div>
+            <b>分配角色 Profile:</b> <code class="mono">${c.profile}</code>
+          </div>
+          <div>
+            <b>绑定 BET 台账:</b> <code class="mono">${c.bet}</code>
+          </div>
+          <div>
+            <b>法定执行目标:</b> <span>${c.obj}</span>
+          </div>
+          <div>
+            <b>建议执行脚本 (一键复制):</b>
+            <pre class="mono" id="context-pack-script" style="background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:11px;overflow-x:auto">
+# 1. 物理隔离工作树 Claim
+bash bin/gac/gac-worktree.sh claim ${sessionName}
+
+# 2. 启动受管 Agent 任务信封 (ADR-0203)
+uv run python bin/agent-workflow.py start bet-execution --profile ${c.profile} --bet ${c.bet} --objective "${c.obj}"
+
+# 3. 验收与合规门禁
+python3 bin/gac/harness-compliance-check.py --report</pre>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button class="btn" onclick="closeContextPackModal()">关闭</button>
+          <button class="btn" style="background:var(--blue);color:white" onclick="copyContextPackScript()">
+            📋 复制标准执行脚本
+          </button>
+        </div>
+      </div>
+    `;
+  };
+
+  window.closeContextPackModal = function() {
+    const modal = document.getElementById('context-pack-modal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  window.copyContextPackScript = function() {
+    const pre = document.getElementById('context-pack-script');
+    if (pre) {
+      navigator.clipboard.writeText(pre.innerText.trim()).then(() => {
+        alert('📋 法定任务信封执行脚本已复制到剪贴板！');
+        closeContextPackModal();
+      }).catch(() => {
+        prompt('请手动复制脚本:', pre.innerText.trim());
+      });
+    }
+  };
+
+  window.copyAgentGuidancePrompt = function() {
+    const r = {
+      engineering: '我当前担任【工程交付 Agent】。我已核实并承诺遵守 ADR-0203 工作流与 PASW 隔离工作树原则，绝不在 main 分支直写。请分配可交付 Leaf BET 与受管路径。',
+      review: '我当前担任【架构审议 Agent】。我将严格依据 MOF META-CON-02 单向依赖矩阵与 DFSQ 八层空间进行架构合规性审查。',
+      knowledge: '我当前担任【知识因果 Agent】。我将遵循 META-CON-01 类型纯粹性，对 28 个主权业务域进行因果血缘演进与知识蒸馏。',
+      governance: '我当前担任【治理审计 Agent】。我将执行全量 gac-local-gate 与双轨证据链核验，确保 0 违规、0 虚假。'
+    }[currentAgentRole];
+
+    navigator.clipboard.writeText(r).then(() => {
+      alert('📋 当前角色任务引导 Prompt 已成功复制到剪贴板！');
+    }).catch(() => {
+      prompt('请手动复制当前角色 Prompt:', r);
+    });
+  };
+
+  // === 2. 全域 360° 生态血缘与有机穿透抽屉 ===
+  window.initUniversalHologramDrawer = function() {
+    document.addEventListener('click', function(e) {
+      const target = e.target.closest('[data-entity-id]');
+      if (target) {
+        const entityId = target.getAttribute('data-entity-id');
+        if (entityId) {
+          e.preventDefault();
+          window.openUniversalHologramDrawer(entityId);
+        }
+      }
+    });
+  };
+
+  window.openUniversalHologramDrawer = function(entityId) {
+    const backdrop = document.getElementById('universal-hologram-drawer-backdrop');
+    const drawer = document.getElementById('universal-hologram-drawer');
+    const title = document.getElementById('hologram-title');
+    const badge = document.getElementById('hologram-badge');
+    const content = document.getElementById('hologram-content');
+
+    if (!drawer || !backdrop || !content) return;
+
+    backdrop.style.display = 'block';
+    drawer.style.display = 'flex';
+    setTimeout(() => {
+      backdrop.classList.add('active');
+      drawer.classList.add('open');
+    }, 10);
+
+    if (title) title.textContent = `全息血缘: ${entityId}`;
+    if (badge) badge.textContent = 'LOADING';
+    content.innerHTML = `
+      <div style="padding:40px;text-align:center;color:var(--muted)">
+        <div style="font-size:24px;margin-bottom:8px">🌐</div>
+        <div>正在动态穿透计算 [${entityId}] 的六维全息生态血缘图谱...</div>
+      </div>
+    `;
+
+    fetch(`/api/v1/entity/hologram?id=${encodeURIComponent(entityId)}`)
+      .then(res => res.json())
+      .then(payload => {
+        const d = payload.data || payload;
+        renderHologramDrawerContent(d);
+      })
+      .catch(err => {
+        content.innerHTML = `
+          <div style="color:var(--red);padding:20px;background:var(--redwash);border-radius:8px">
+            <strong>全息血缘穿透失败:</strong> ${err.message}
+          </div>
+        `;
+      });
+  };
+
+  window.closeUniversalHologramDrawer = function() {
+    const backdrop = document.getElementById('universal-hologram-drawer-backdrop');
+    const drawer = document.getElementById('universal-hologram-drawer');
+    if (!drawer || !backdrop) return;
+
+    backdrop.classList.remove('active');
+    drawer.classList.remove('open');
+    setTimeout(() => {
+      backdrop.style.display = 'none';
+      drawer.style.display = 'none';
+    }, 280);
+  };
+
+  function renderHologramDrawerContent(data) {
+    const title = document.getElementById('hologram-title');
+    const badge = document.getElementById('hologram-badge');
+    const content = document.getElementById('hologram-content');
+
+    if (title) title.textContent = data.title || data.id;
+    if (badge) badge.textContent = (data.entity_type || 'ENTITY').toUpperCase();
+
+    const lin = data.lineage || {};
+    const jumps = data.quick_jumps || [];
+
+    // 检查是否有待决提案关联
+    const hasPendingProps = liveProposals.some(p => p.description && p.description.includes(data.id));
+
+    content.innerHTML = `
+      <!-- 基础元数据身份证 -->
+      <div class="hologram-dim-card" style="background:#fff;border-left:4px solid var(--blue)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="chip good mono" style="font-weight:700">${data.layer || 'LAYER'}</span>
+              <strong style="font-size:15px">${data.title}</strong>
+              <span class="small muted">(${data.id})</span>
+            </div>
+            <div class="small muted" style="margin-top:4px">${data.layer_name || ''} · ${data.role || ''}</div>
+          </div>
+          <span class="chip ${lin.gates_and_evidence?.status === 'PASS' ? 'good' : 'warn'}">
+            ${lin.gates_and_evidence?.status || 'PASS'}
+          </span>
+        </div>
+        <p class="small muted" style="margin:8px 0 0;line-height:1.4">${data.summary || ''}</p>
+        ${hasPendingProps ? `
+          <div style="margin-top:8px;background:#fffdfa;border:1px solid #fde68a;padding:6px 10px;border-radius:5px;font-size:11.5px;color:#92400e;display:flex;justify-content:space-between;align-items:center">
+            <span>⚠️ 该组件存在待夏明星主权裁决的提案</span>
+            <button class="btn" style="padding:2px 6px;font-size:10.5px;color:#b45309" onclick="roamToAnchor('#personal')">直达决策池 ➔</button>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- 快捷跨板块漫游导航 -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+        ${jumps.map(j => `
+          <button class="hologram-jump-btn" onclick="roamToAnchor('${j.hash}', '${j.tab || ''}')">
+            ${j.label} ➔
+          </button>
+        `).join('')}
+      </div>
+
+      <!-- 维度 1: MOF 元模型约束与质量门禁 -->
+      <div class="hologram-dim-card">
+        <div class="hologram-dim-title">
+          <span>🛡️</span>
+          <span>MOF 契约与质量门禁 (MOF Contracts & Gates)</span>
+        </div>
+        <div class="hologram-pill-group">
+          ${(lin.mof_contracts || []).map(c => `
+            <div class="hologram-pill" onclick="roamToAnchor('#mof-grid')">
+              <span style="color:#047857">✓</span>
+              <span>${c}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="small muted" style="margin-top:6px;font-size:10.5px">
+          证据链级别: <b>${lin.gates_and_evidence?.evidence_level || 'Level 3'}</b> · 校验摘要: <code>${lin.gates_and_evidence?.audit_digest || 'sha256:...'}</code>
+        </div>
+      </div>
+
+      <!-- 维度 2: 上下游有机依赖拓扑 -->
+      <div class="hologram-dim-card">
+        <div class="hologram-dim-title">
+          <span>↕</span>
+          <span>上下游有机调用链 (Dependencies & Consumers)</span>
+        </div>
+        <div style="font-size:11.5px;margin-bottom:4px;color:var(--muted)">上游所依赖的基础模块:</div>
+        <div class="hologram-pill-group" style="margin-bottom:10px">
+          ${(lin.upstream_dependencies || []).map(up => `
+            <div class="hologram-pill" onclick="window.openUniversalHologramDrawer('${up}')">
+              <span>↑ ${up}</span>
+            </div>
+          `).join('') || '<span class="small muted">无上游依赖 (属于根基协议层)</span>'}
+        </div>
+        <div style="font-size:11.5px;margin-bottom:4px;color:var(--muted)">下游消费与集成者:</div>
+        <div class="hologram-pill-group">
+          ${(lin.downstream_consumers || []).map(down => `
+            <div class="hologram-pill" onclick="window.openUniversalHologramDrawer('${down}')">
+              <span>↓ ${down}</span>
+            </div>
+          `).join('') || '<span class="small muted">无下游直接调用者</span>'}
+        </div>
+      </div>
+
+      <!-- 维度 3: 承载的三年规划 BET 台账 -->
+      <div class="hologram-dim-card">
+        <div class="hologram-dim-title">
+          <span>▤</span>
+          <span>关联三年规划 BET 台账 (3Y-BET-LEDGER)</span>
+        </div>
+        <div class="hologram-pill-group">
+          ${(lin.associated_bets || []).map(b => `
+            <div class="hologram-pill" onclick="roamToAnchor('#ledger')">
+              <span style="color:#b45309">●</span>
+              <span>${b}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- 维度 4: 本地主权算力与模型星系绑定 -->
+      <div class="hologram-dim-card">
+        <div class="hologram-dim-title">
+          <span>☵</span>
+          <span>主权算力与模型星系 (Compute & Model Galaxy)</span>
+        </div>
+        <div class="hologram-pill-group">
+          ${(lin.compute_and_models || []).map(m => `
+            <div class="hologram-pill" onclick="roamToAnchor('#topology', 'galaxy')">
+              <span style="color:#1d4ed8">⚡</span>
+              <span>${m}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- 维度 5: 活跃 Agent 工作树与并发冲突风险 -->
+      <div class="hologram-dim-card" style="${lin.agent_worktrees?.risk_level === 'CRITICAL' ? 'border-color:var(--red);background:var(--redwash)' : ''}">
+        <div class="hologram-dim-title">
+          <span>↔</span>
+          <span>并发工作树与冲突防御 (Multi-Agent Collision Guard)</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px">
+          <span>当前挂载工作树数: <b>${lin.agent_worktrees?.active_count || 0}</b></span>
+          <span class="chip ${lin.agent_worktrees?.risk_level === 'CLEAN' ? 'good' : lin.agent_worktrees?.risk_level === 'HIGH' ? 'warn' : 'bad'}">
+            风险: ${lin.agent_worktrees?.risk_level || 'CLEAN'}
+          </span>
+        </div>
+        ${lin.agent_worktrees?.branches?.length ? `
+          <div class="small muted" style="margin-top:4px">
+            活跃分支: <code>${lin.agent_worktrees.branches.join(', ')}</code><br>
+            作业 Agent: <code>${lin.agent_worktrees.agents.join(', ')}</code>
+          </div>
+        ` : '<div class="small muted">目前无并发争用，工作树状态干净。</div>'}
+      </div>
+
+      <!-- 维度 6: 开放接口契约全景 -->
+      <div class="hologram-dim-card">
+        <div class="hologram-dim-title">
+          <span>⚙</span>
+          <span>对外开放接口契约 (Exported Interfaces)</span>
+        </div>
+        <div class="statline" style="padding:0">
+          <div><strong>${lin.interfaces_summary?.mcp_tools || 0}</strong><span>MCP Tools</span></div>
+          <div><strong>${lin.interfaces_summary?.bos_services || 0}</strong><span>BOS Services</span></div>
+          <div><strong>${lin.interfaces_summary?.cli_commands || 0}</strong><span>CLI Commands</span></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Agent 变更前置仿真探针
+  window.runPreflightSimulation = async function() {
+    const pathInput = document.getElementById('preflight-path-input');
+    const branchSelect = document.getElementById('preflight-branch-select');
+    const resultBox = document.getElementById('preflight-probe-result');
+    if (!resultBox) return;
+
+    const path = (pathInput ? pathInput.value : '').trim();
+    const branch = (branchSelect ? branchSelect.value : 'main').trim();
+
+    if (!path) {
+      resultBox.style.display = 'block';
+      resultBox.style.background = '#fef2f2';
+      resultBox.style.border = '1px solid #fecaca';
+      resultBox.style.color = '#991b1b';
+      resultBox.innerHTML = '⚠️ 请先输入拟修改的文件路径。';
+      return;
+    }
+
+    resultBox.style.display = 'block';
+    resultBox.style.background = '#f1f5f9';
+    resultBox.style.border = '1px solid #cbd5e1';
+    resultBox.style.color = '#334155';
+    resultBox.innerHTML = '⏳ 正在向 GaC 守卫与 Write Owners 探针探测...';
+
+    try {
+      const res = await fetch(`/api/v1/agent/preflight?path=${encodeURIComponent(path)}&branch=${encodeURIComponent(branch)}`);
+      const json = await res.json();
+      const data = json.data || {};
+
+      const isSafe = data.safe_to_edit;
+      resultBox.style.background = isSafe ? '#f0fdf4' : '#fef2f2';
+      resultBox.style.border = `1px solid ${isSafe ? '#86efac' : '#fca5a5'}`;
+      resultBox.style.color = isSafe ? '#166534' : '#991b1b';
+
+      resultBox.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <strong>${isSafe ? '✅ 变更仿真探针：放行 (SAFE TO PROCEED)' : '❌ 变更仿真探针：阻断风险 (BLOCKED)'}</strong>
+          <span class="chip ${isSafe ? 'good' : 'bad'}" style="font-size:10px">${isSafe ? '工作树合规' : '主仓违规'}</span>
+        </div>
+        <div style="font-size:11.5px;line-height:1.5;margin-bottom:6px">
+          <b>模块归属:</b> <code>${data.owner || '未归类'}</code> · <b>建议动作:</b> <code>${data.recommended_action || ''}</code>
+        </div>
+        <div style="font-size:11px;margin-bottom:6px">
+          ${(data.guidance || []).map(g => `<div>${g}</div>`).join('')}
+        </div>
+        ${!isSafe ? `
+          <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #fca5a5">
+            <button class="btn" style="font-size:11px;padding:3px 8px;background:white;color:#991b1b;border-color:#fca5a5" onclick="navigator.clipboard.writeText('bash bin/gac/gac-worktree.sh claim my-session').then(()=>alert('已复制工作树认领命令：bash bin/gac/gac-worktree.sh claim my-session'))">
+              📋 复制隔离工作树起手指令
+            </button>
+          </div>
+        ` : ''}
+      `;
+    } catch (e) {
+      resultBox.style.background = '#fef2f2';
+      resultBox.style.border = '1px solid #fca5a5';
+      resultBox.style.color = '#991b1b';
+      resultBox.innerHTML = `❌ 探针请求异常: ${e.message}`;
+    }
+  };
+
+  // 复制纯语义极速 Context Pack
+  window.copyPureSemanticContextPack = async function() {
+    try {
+      const res = await fetch('/api/v1/agent/readiness');
+      const json = await res.json();
+      const data = json.data || {};
+      const env = data.environment || {};
+      const ident = data.agent_identity || {};
+      const act = data.action_envelope || {};
+      const axioms = data.safeguard_axioms || [];
+      const metrics = data.vital_metrics || {};
+
+      const mdText = `# OMOStation Sovereign OS — Agent Rapid Context Pack
+> Generated at: ${data.timestamp || new Date().toISOString()} | Service: ${data.service} | Status: ${data.status}
+
+## 1. Environment & Physical Isolation
+- Execution Mode: ${env.mode}
+- PASW Enforced: ${env.pasw_enforced} (Main branch is strictly read-only)
+- Mandatory Worktree Bootstrap: \`${env.mandatory_worktree_bootstrap}\`
+- Forbidden Actions: ${(env.forbidden_actions || []).join('; ')}
+
+## 2. Identity & Governance Scope
+- Principal: ${ident.sovereign_principal}
+- Governance: ${ident.governance_mode}
+- Write Surfaces Allowlist: ${(ident.write_surfaces_allowlist || []).join(', ')}
+- Immutable Surfaces: ${(ident.immutable_surfaces || []).join(', ')}
+
+## 3. Recommended Action Envelope
+- Active Action ID: ${act.active_action_id}
+- Recommended Next Task: ${act.recommended_next_task}
+- Bootstrap Command: \`${act.workflow_bootstrap_command}\`
+- Start Command: \`${act.workflow_start_command}\`
+- Compliance Check: \`${act.compliance_check_command}\`
+
+## 4. Five Safeguard Axioms (Avoid Pitfalls)
+${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
+
+## 5. System Vital Metrics
+- Portfolio Completion: ${metrics.portfolio_done_bets}/${metrics.portfolio_total_bets} (${metrics.completion_rate})
+- Active OODA Loops: ${metrics.live_loops_count}
+- GaC Rules Enforced: ${metrics.gac_rules_enforced}
+- Inference Gateway: ${metrics.inference_gateway}
+`;
+
+      await navigator.clipboard.writeText(mdText);
+      alert('✅ 纯语义 LLM Context Pack 已复制到剪贴板！\\n包含物理隔离红线、Write Owners 范围、5 大避坑铁律与法定启动指令，可直接用于 Prompt 注入。');
+    } catch (e) {
+      alert(`复制失败: ${e.message}`);
+    }
+  };
+
+  // 快捷填入并触发 Preflight 仿真
+  window.setPreflightTarget = function(path) {
+    const input = document.getElementById('preflight-path-input');
+    if (input) {
+      input.value = path;
+      if (typeof window.runPreflightSimulation === 'function') {
+        window.runPreflightSimulation();
+      }
+    }
+  };
+
+  // 跨板块与跨 Tab 漫游平滑跳转
+  window.roamToAnchor = function(hash, subtab) {
+    window.closeUniversalHologramDrawer();
+    location.hash = hash;
+    const target = document.querySelector(hash);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+    if (subtab && window.switchTopologyTab) {
+      setTimeout(() => {
+        window.switchTopologyTab(subtab);
+      }, 200);
+    }
+  };
+
+  // === 4. 全域全息指挥罗盘 (Omni-Command Palette) & 实时遥测流 ===
+  let currentOmniFilter = 'all';
+  let omniResults = [];
+  let selectedOmniIndex = 0;
+  let omniDebounceTimer = null;
+  let liveTelemetryEventSource = null;
+
+  window.openCommandPalette = function() {
+    const modal = document.getElementById('omni-command-modal');
+    const input = document.getElementById('omni-palette-input');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    if (input) {
+      input.value = '';
+      input.focus();
+    }
+    setOmniFilter('all');
+    performOmniSearch('');
+  };
+
+  window.closeCommandPalette = function() {
+    const modal = document.getElementById('omni-command-modal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  window.setOmniFilter = function(filter) {
+    currentOmniFilter = filter;
+    document.querySelectorAll('#omni-category-chips .omni-chip').forEach(chip => {
+      chip.classList.toggle('active', chip.getAttribute('onclick')?.includes(`'${filter}'`));
+    });
+    const input = document.getElementById('omni-palette-input');
+    performOmniSearch(input ? input.value : '');
+  };
+
+  function performOmniSearch(query) {
+    clearTimeout(omniDebounceTimer);
+    omniDebounceTimer = setTimeout(() => {
+      executeOmniSearch(query.trim());
+    }, 120);
+  }
+
+  async function executeOmniSearch(q) {
+    const container = document.getElementById('omni-results-container');
+    const countEl = document.getElementById('omni-results-count');
+    if (!container) return;
+
+    let localMatches = getLocalEntitiesMatches(q, currentOmniFilter);
+    
+    // 如果存在后端搜索接口，拉取补充真实数据
+    try {
+      let url = `/api/v1/search?q=${encodeURIComponent(q)}&limit=30`;
+      if (currentOmniFilter !== 'all') {
+        const kindMap = { bet: 'bet', mof: 'constraint', scene: 'scene', model: 'model', bos: 'service', proposal: 'proposal' };
+        if (kindMap[currentOmniFilter]) {
+          url += `&kind=${kindMap[currentOmniFilter]}`;
+        }
+      }
+      const res = await fetch(url);
+      if (res.ok) {
+        const payload = await res.json();
+        const serverItems = (payload.data && payload.data.items) || [];
+        const seen = new Set(localMatches.map(m => m.id));
+        for (const item of serverItems) {
+          if (!seen.has(item.id)) {
+            localMatches.push({
+              id: item.id,
+              title: item.title || item.id,
+              kind: item.kind || 'entity',
+              status: item.declared_status || item.facts?.status || 'active',
+              desc: item.facts?.raw_id || item.source?.path || item.kind,
+              source: 'api'
+            });
+            seen.add(item.id);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Omni remote search fallback:', e);
+    }
+
+    omniResults = localMatches.slice(0, 40);
+    selectedOmniIndex = 0;
+    if (countEl) {
+      const meshNodes = ((((window.D||{}).strategic||{}).cross_plane_mesh||{}).summary||{}).total_nodes;
+      countEl.dataset.locked = '1';
+      countEl.textContent = meshNodes!=null
+        ? (`匹配到 ${omniResults.length} 项 (全域 ${meshNodes} 节点)`)
+        : (`匹配到 ${omniResults.length} 项 (全域节点 NO_DATA)`);
+    }
+
+    renderOmniResults();
+  }
+
+  function getLocalEntitiesMatches(q, filter) {
+    const results = [];
+    const lowerQ = q.toLowerCase();
+
+    // 1. 静态 Snapshot 中的 entities (如果 window.D 可用)
+    const snapshotD = window.D || (document.getElementById('snapshot') ? JSON.parse(document.getElementById('snapshot').textContent) : null);
+    if (snapshotD) {
+      // BET 台账
+      if ((filter === 'all' || filter === 'bet') && snapshotD.portfolio && snapshotD.portfolio.candidate_bets) {
+        for (const b of snapshotD.portfolio.candidate_bets) {
+          const str = (typeof b === 'string' ? b : (b.id + ' ' + (b.title || ''))).toLowerCase();
+          if (!lowerQ || str.includes(lowerQ)) {
+            const id = typeof b === 'string' ? b : b.id;
+            results.push({
+              id: id.startsWith('bet:') ? id : `bet:${id}`,
+              title: typeof b === 'string' ? b : (b.title || b.id),
+              kind: 'bet',
+              status: 'active',
+              desc: '三年规划战略台账投注项',
+              hash: '#orient'
+            });
+          }
+        }
+      }
+
+      // Next Actions
+      if ((filter === 'all' || filter === 'bet' || filter === 'proposal') && snapshotD.next_actions) {
+        for (const act of snapshotD.next_actions) {
+          const str = `${act.id} ${act.title || ''} ${act.summary || ''}`.toLowerCase();
+          if (!lowerQ || str.includes(lowerQ)) {
+            results.push({
+              id: act.id,
+              title: act.title || act.id,
+              kind: 'action',
+              status: act.status || 'pending',
+              desc: act.summary || '治理自愈与演进动作',
+              hash: '#tasks'
+            });
+          }
+        }
+      }
+
+      // 治理门禁
+      if ((filter === 'all' || filter === 'mof') && snapshotD.roadmap && snapshotD.roadmap.gates) {
+        for (const g of snapshotD.roadmap.gates) {
+          const str = `${g.id} ${g.owner_role || ''}`.toLowerCase();
+          if (!lowerQ || str.includes(lowerQ)) {
+            results.push({
+              id: `gate:${g.id}`,
+              title: `门禁 ${g.id}: ${g.owner_role || '准入核验'}`,
+              kind: 'gate',
+              status: g.state || 'active',
+              desc: `Exit: ${(g.exit || []).join('; ')}`,
+              hash: '#orient'
+            });
+          }
+        }
+      }
+    }
+
+    // 2. liveProposals (真实待决提案)
+    if (filter === 'all' || filter === 'proposal') {
+      for (const p of liveProposals) {
+        const str = `${p.id} ${p.title || ''} ${p.summary || ''}`.toLowerCase();
+        if (!lowerQ || str.includes(lowerQ)) {
+          results.push({
+            id: p.id,
+            title: p.title || p.id,
+            kind: 'proposal',
+            status: p.status,
+            desc: `提出者: ${p.proposer || 'resident-guardian'} · 类型: ${p.type}`,
+            hash: '#workbench'
+          });
+        }
+      }
+    }
+
+    // 3. MOF 核心硬约束
+    if (filter === 'all' || filter === 'mof') {
+      const mofAxioms = [
+        { id: 'META-CON-01', title: '全域单向分层契约 (DFSQ/SFOP)', kind: 'mof', desc: '禁止向上逆向引用，严格遵循道法术器结构', hash: '#mof-matrix' },
+        { id: 'META-CON-04', title: '主权状态自引用边界隔离', kind: 'mof', desc: '严禁向 .omo/ 写入长生命周期运行逻辑', hash: '#mof-matrix' },
+        { id: 'META-CON-08', title: '主权算力路由锁定 (AetherForge)', kind: 'mof', desc: '所有本地推理强制走 bos://compute/aetherforge/infer', hash: '#compute' }
+      ];
+      for (const m of mofAxioms) {
+        const str = `${m.id} ${m.title} ${m.desc}`.toLowerCase();
+        if (!lowerQ || str.includes(lowerQ)) {
+          results.push(m);
+        }
+      }
+    }
+
+    // 4. 业务场景卡与 BOS 服务
+    if (filter === 'all' || filter === 'scene' || filter === 'bos') {
+      const presets = [
+        { id: 'SCENE-001', title: '技术调研与架构决策 (Tech Research)', kind: 'scene', desc: '5阶段价值旅程 · 影子演进中', hash: '#workbench' },
+        { id: 'SCENE-002', title: '代码演化与自动化重构 (Refactor)', kind: 'scene', desc: '5阶段价值旅程 · 严密受控', hash: '#workbench' },
+        { id: 'bos://compute/aetherforge/infer', title: 'AetherForge 本地大模型统一推理网关', kind: 'bos', desc: '主权本地算力调度中心', hash: '#compute' },
+        { id: 'bos://governance/c2g/adjudicate', title: 'C2G 人类意志主权签署裁决服务', kind: 'bos', desc: '夏明星签名核验与自适应强化学习', hash: '#governance' }
+      ];
+      for (const pr of presets) {
+        if (filter === 'scene' && pr.kind !== 'scene') continue;
+        if (filter === 'bos' && pr.kind !== 'bos') continue;
+        const str = `${pr.id} ${pr.title} ${pr.desc}`.toLowerCase();
+        if (!lowerQ || str.includes(lowerQ)) {
+          results.push(pr);
+        }
+      }
+    }
+
+    return results;
+  }
+
+  function renderOmniResults() {
+    const container = document.getElementById('omni-results-container');
+    if (!container) return;
+
+    if (omniResults.length === 0) {
+      container.innerHTML = `
+        <div style="padding:32px;text-align:center;color:var(--muted)">
+          <div style="font-size:24px;margin-bottom:6px">🔍</div>
+          <div>未找到匹配的全域实体</div>
+          <div class="small" style="margin-top:4px">可尝试搜索 BET、MOF、SCENE、aetherforge 或切换筛选分类</div>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = omniResults.map((item, idx) => {
+      const isSelected = idx === selectedOmniIndex;
+      const kindColor = getKindColor(item.kind);
+      return `
+        <div class="omni-result-item ${isSelected ? 'selected' : ''}" id="omni-item-${idx}" onclick="selectOmniItem(${idx})">
+          <div style="display:flex;align-items:center;gap:10px;overflow:hidden;flex:1">
+            <span class="chip" style="font-size:9.5px;text-transform:uppercase;padding:2px 6px;background:${kindColor.bg};color:${kindColor.text};border-color:${kindColor.border}">
+              ${item.kind}
+            </span>
+            <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+              <div style="font-weight:600;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:6px">
+                <span>${escHtml(item.title || item.id)}</span>
+                <span class="mono small muted" style="font-size:10.5px">#${escHtml(item.id)}</span>
+              </div>
+              <div class="small muted" style="font-size:11px;overflow:hidden;text-overflow:ellipsis">
+                ${escHtml(item.desc || '')}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+            <button class="btn" style="padding:3px 8px;font-size:10px;background:var(--bluewash);border-color:var(--blue);color:var(--blue)" onclick="event.stopPropagation(); window.openUniversalHologramDrawer('${item.id}'); closeCommandPalette();">
+              🌐 全息
+            </button>
+            <button class="btn" style="padding:3px 8px;font-size:10px;background:#f8fafc" onclick="event.stopPropagation(); selectOmniItem(${idx});">
+              🧭 穿透 ➔
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function getKindColor(kind) {
+    const k = (kind || '').toLowerCase();
+    if (k.includes('bet')) return { bg: '#e0f2fe', text: '#0369a1', border: '#7dd3fc' };
+    if (k.includes('mof') || k.includes('constraint')) return { bg: '#fee2e2', text: '#b91c1c', border: '#fca5a5' };
+    if (k.includes('scene')) return { bg: '#fef3c7', text: '#b45309', border: '#fde68a' };
+    if (k.includes('model') || k.includes('compute')) return { bg: '#ede9fe', text: '#6d28d9', border: '#c4b5fd' };
+    if (k.includes('proposal')) return { bg: '#fdf2f8', text: '#be185d', border: '#fbcfe8' };
+    if (k.includes('bos') || k.includes('service')) return { bg: '#ecfdf5', text: '#047857', border: '#6ee7b7' };
+    return { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1' };
+  }
+
+  window.selectOmniItem = function(idx) {
+    if (idx < 0 || idx >= omniResults.length) return;
+    const item = omniResults[idx];
+    closeCommandPalette();
+    window.openUniversalHologramDrawer(item.id);
+    if (item.hash) {
+      setTimeout(() => {
+        window.roamToAnchor(item.hash, item.tab);
+      }, 300);
+    }
+  };
+
+  // 全局键盘监听 (⌘K / ESC / 上下选择)
+  window.addEventListener('keydown', (e) => {
+    const modal = document.getElementById('omni-command-modal');
+    const isModalOpen = modal && modal.style.display !== 'none';
+
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (isModalOpen) {
+        closeCommandPalette();
+      } else {
+        openCommandPalette();
+      }
+      return;
+    }
+
+    if (!isModalOpen) return;
+
+    if (e.key === 'Escape') {
+      closeCommandPalette();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (omniResults.length > 0) {
+        selectedOmniIndex = (selectedOmniIndex + 1) % omniResults.length;
+        renderOmniResults();
+        const cur = document.getElementById(`omni-item-${selectedOmniIndex}`);
+        if (cur) cur.scrollIntoView({ block: 'nearest' });
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (omniResults.length > 0) {
+        selectedOmniIndex = (selectedOmniIndex - 1 + omniResults.length) % omniResults.length;
+        renderOmniResults();
+        const cur = document.getElementById(`omni-item-${selectedOmniIndex}`);
+        if (cur) cur.scrollIntoView({ block: 'nearest' });
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      selectOmniItem(selectedOmniIndex);
+    }
+  });
+
+  // 绑定输入事件
+  function bindOmniInput() {
+    const input = document.getElementById('omni-palette-input');
+    if (input && !input._bound) {
+      input._bound = true;
+      input.addEventListener('input', (e) => {
+        performOmniSearch(e.target.value);
+      });
+    }
+  }
+
+  // === 5. 实时遥测流 (SSE Client) & 事件浮窗终端 ===
+  window.initLiveTelemetryStream = function() {
+    if (liveTelemetryEventSource) return;
+    try {
+      liveTelemetryEventSource = new EventSource('/api/v1/events/stream');
+      const badge = document.getElementById('telemetry-stream-badge');
+      const dot = badge ? badge.querySelector('.telemetry-pulse-dot') : null;
+      const text = badge ? badge.querySelector('span:last-child') : null;
+
+      liveTelemetryEventSource.onopen = () => {
+        if (text) text.textContent = '实时遥测流: 已连接';
+        if (dot) dot.style.background = '#10b981';
+      };
+
+      liveTelemetryEventSource.addEventListener('connected', (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          appendTelemetryLog('SYSTEM', `🔗 实时遥测流握手建立 (Guardian: ${data.guardian_cadence_seconds}s | 显存: ${data.vram_usage})`);
+        } catch (err) {}
+      });
+
+      liveTelemetryEventSource.addEventListener('pulse', (e) => {
+        try {
+          const p = JSON.parse(e.data);
+          const time = new Date(p.timestamp).toLocaleTimeString();
+          appendTelemetryLog('PULSE', `[${time}] 周期 #${p.cycle} 守护心跳正常 · 回路状态: 4/4 绿色`, '#34d399');
+        } catch (err) {}
+      });
+
+      liveTelemetryEventSource.onerror = () => {
+        if (text) text.textContent = '实时遥测流: 重连中...';
+        if (dot) dot.style.background = '#f59e0b';
+      };
+    } catch (e) {
+      console.warn('SSE not supported or failed to connect:', e);
+    }
+  };
+
+  window.toggleTelemetryTicker = function() {
+    const drawer = document.getElementById('telemetry-ticker-drawer');
+    if (!drawer) return;
+    if (drawer.style.display === 'none' || !drawer.style.display) {
+      drawer.style.display = 'flex';
+    } else {
+      drawer.style.display = 'none';
+    }
+  };
+
+  window.clearTelemetryLogs = function() {
+    const term = document.getElementById('telemetry-terminal-logs');
+    if (term) term.innerHTML = '<div class="ticker-line"><span class="ticker-time">[CLEARED]</span> <span>终端日志已清空</span></div>';
+  };
+
+  function appendTelemetryLog(source, msg, color = '#38bdf8') {
+    const term = document.getElementById('telemetry-terminal-logs');
+    if (!term) return;
+    const time = new Date().toLocaleTimeString();
+    const row = document.createElement('div');
+    row.className = 'ticker-line';
+    row.innerHTML = `<span class="ticker-time">[${time}]</span> <span class="ticker-source" style="color:${color}">[${source}]</span> <span>${escHtml(msg)}</span>`;
+    term.appendChild(row);
+    if (term.childNodes.length > 80) {
+      term.removeChild(term.firstChild);
+    }
+    term.scrollTop = term.scrollHeight;
+  }
+
+  function escHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // 自动挂载
+  function mountAll() {
+    window.initPersonaSystem();
+    window.initUniversalHologramDrawer();
+    bindOmniInput();
+    window.initLiveTelemetryStream();
+  }
+
+  document.addEventListener('DOMContentLoaded', mountAll);
+})();

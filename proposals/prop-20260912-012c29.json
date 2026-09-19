@@ -1,0 +1,15 @@
+{
+  "id": "prop-20260912-012c29",
+  "agent_id": "test-sentinel",
+  "proposal_type": "bet_unblock",
+  "title": "测试自动化提交提案",
+  "description": "说明原因",
+  "payload": {
+    "bet_id": "BET-Y1Q4-T7-03"
+  },
+  "status": "approved",
+  "created_at": "2026-09-12T13:37:43.889875+00:00",
+  "adjudicated_at": "2026-09-12T13:37:43.969344+00:00",
+  "adjudicator": "夏明星",
+  "reviewer_note": "测试主权裁决"
+}
