@@ -1381,7 +1381,7 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
     const url = COCKPIT_DEV_ORIGIN + entry.route;
     const wrap = document.createElement('div');
     wrap.className = 'card gap ecosystem-cockpit-link';
-    wrap.style.cssText = 'border:1px dashed #96abc2;background:#f3f7fb';
+    wrap.style.cssText = 'border:1px dashed var(--blue);background:var(--bluewash)';
     wrap.innerHTML = '<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
       '<div><b>🧭 cockpit-ui · ' + esc(entry.label || entry.route) + '</b>' +
       '<div class="small muted" style="margin-top:3px">' + esc(entry.note || '') + '（' + esc(entry.route) + '）</div></div>' +
