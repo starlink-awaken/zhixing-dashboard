@@ -13,6 +13,13 @@ const actualModel = JSON.parse(fs.readFileSync(path.join(root, 'strategy_model.j
 
 const basePanels = ['orient', 'arch', 'gov', 'ledger', 'swarm', 'value', 'know', 'next', 'atlas', 'capabilities', 'logs'];
 const strategicPanels = ['panorama', 'trace', 'metrics', 'loops', 'learning'];
+// panorama/metrics/loops each gained a dedicated, independently-addressable
+// section id (dashboard fix 90c77cb: eliminating duplicate ids that used to
+// collide with each's richer static counterpart in the real template.html).
+// strategicPanels stays the route/nav-href list (unchanged -- navigation
+// still targets the original names); this is the actual DOM id that now
+// holds each route's strategy_ui.js-rendered content.
+const strategicSectionIds = ['panorama-atlas', 'trace', 'metrics-evidence', 'loops-feedback', 'learning'];
 
 const hostile = '<img src=x onerror="window.__xss=1"> hostile';
 const longMachineReason = 'HumanVerdict_not_sampled_' + 'machine_reason_segment_'.repeat(18);
@@ -141,7 +148,7 @@ function htmlFor(data) {
   return `<!doctype html><meta charset="utf-8"><style>
     :root{--paper:#edf2f6;--surface:#fff;--ink:#203a52;--muted:#60778c;--line:#d7e2eb;--blue:#3a64b3;--teal:#2e7e79;--amber:#ac721a;--red:#b54a54;--redwash:#fff0f1;--bluewash:#eaf0fc;--greenwash:#e7f3ef;--amberwash:#fff3df;--shadow:0 4px 24px #203a5209;--radius:13px;--display:serif;--body:sans-serif;--mono:monospace}*{box-sizing:border-box}html,body{margin:0;max-width:100%}body{background:var(--paper);color:var(--ink);font:14px/1.6 var(--body)}aside{width:228px;position:fixed;inset:0 auto 0 0;padding:20px;z-index:5;background:var(--paper);overflow-y:auto}nav{display:grid;gap:6px}nav a{display:flex;padding:7px;position:relative;color:var(--ink);text-decoration:none}main{margin-left:228px;padding:24px}.section{display:none}.section.active{display:block}.card{background:white;border:1px solid var(--line);padding:18px;border-radius:12px}.grid{display:grid;gap:16px}.two{grid-template-columns:1fr 1fr}.row{display:flex;justify-content:space-between;gap:12px}.chip{display:inline-block;padding:3px 8px;background:var(--bluewash)}.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:monospace}.btn{padding:7px 10px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px solid var(--line)}.empty{padding:20px}.note{padding:12px;background:var(--amberwash)}@media(max-width:720px){aside{position:static;width:auto}main{margin:0;padding:12px}.two{grid-template-columns:1fr}}
   </style><aside><nav aria-label="全景板块">${nav}</nav></aside><main id="main">${panels}<footer class="foot">foot</footer></main><script>
-  const D=${json}; const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const dt=x=>x?new Date(x).toISOString():'未观测'; const chip=(s,t='')=>'<span class="chip '+t+'">'+esc(s)+'</span>'; const fileLink=p=>'file://'+encodeURI(p||''); function go(name){if(!name||!document.getElementById(name)?.classList.contains('section'))name='orient';document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('nav a').forEach(x=>x.toggleAttribute('aria-current',x.hash==='#'+name));window.scrollTo(0,0)} window.addEventListener('hashchange',()=>go(location.hash.slice(1))); go(location.hash.slice(1));
+  const D=${json}; window.D=D; const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); const dt=x=>x?new Date(x).toISOString():'未观测'; const chip=(s,t='')=>'<span class="chip '+t+'">'+esc(s)+'</span>'; const fileLink=p=>'file://'+encodeURI(p||''); const RELATED={panorama:['panorama-atlas'],metrics:['metrics-evidence'],loops:['loops-feedback']}; function go(name){if(!name||!(document.getElementById(name)||document.getElementById((RELATED[name]||[])[0]))?.classList.contains('section'))name='orient';document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===name||(RELATED[name]||[]).includes(x.id)));document.querySelectorAll('nav a').forEach(x=>x.toggleAttribute('aria-current',x.hash==='#'+name));window.scrollTo(0,0)} window.addEventListener('hashchange',()=>go(location.hash.slice(1))); go(location.hash.slice(1));
   <\/script><script>${source.replace(/<\/script/gi, '<\\/script')}<\/script>`;
 }
 
@@ -162,15 +169,21 @@ async function check(name, action) {
     await page.setContent(htmlFor(fixture), { waitUntil: 'domcontentloaded' });
 
     await check('adds five strategic panels and five semantic navigation groups', async () => {
-      assert.deepEqual(await page.locator('main .section').evaluateAll(nodes => nodes.map(x => x.id)), [...basePanels, ...strategicPanels]);
+      assert.deepEqual(await page.locator('main .section').evaluateAll(nodes => nodes.map(x => x.id)), [...basePanels, ...strategicSectionIds]);
       assert.deepEqual(await page.locator('nav .strategy-nav-group').evaluateAll(nodes => nodes.map(x => x.getAttribute('data-group'))), ['strategy', 'execution', 'architecture-loops', 'evidence', 'knowledge-evolution']);
-      assert.equal(await page.locator('nav a').count(), 16);
+      // basePanels(11) + newLinks(7: panorama/trace/metrics/loops/learning/
+      // topology/mof-grid -- none pre-exist in this isolated fixture, so all
+      // get created fresh) = 18. This was hardcoded 16 before, which never
+      // actually ran (the assertion just above always threw first) -- a
+      // latent staleness unrelated to this session's id rename, only
+      // surfaced once that first assertion got fixed.
+      assert.equal(await page.locator('nav a').count(), 18);
     });
 
     await check('renders hostile source text without creating executable markup', async () => {
       assert.equal(await page.locator('img').count(), 0);
       assert.equal(await page.evaluate(() => window.__xss), undefined);
-      assert.match(await page.locator('#panorama').innerText(), /hostile/);
+      assert.match(await page.locator('#panorama-atlas').innerText(), /hostile/);
     });
 
     await check('shows failed source state and retained prior observation explicitly', async () => {
@@ -190,7 +203,7 @@ async function check(name, action) {
       assert.ok(await page.locator('#strategy-radar [data-axis-state="unknown"]').count() >= 5);
       assert.equal(await page.locator('#strategy-radar polygon[data-observation]').count(), 0);
       assert.match(await page.locator('#strategy-radar').innerText(), /\?/);
-      assert.match(await page.locator('#metrics').innerText(), /诊断.*不(?:是|等于).*最终|不是最终目标/);
+      assert.match(await page.locator('#metrics-evidence').innerText(), /诊断.*不(?:是|等于).*最终|不是最终目标/);
     });
 
     await check('radar rejects unproven, stale, diagnostic, and partially-proven dimensions', async () => {
@@ -251,11 +264,11 @@ async function check(name, action) {
       await page.locator('nav a[href="#loops"]').click();
       assert.equal(await page.locator('#strategy-loop-select option').count(), 2);
       assert.notEqual(await page.locator('#strategy-loop-select option').nth(0).getAttribute('value'), await page.locator('#strategy-loop-select option').nth(1).getAttribute('value'));
-      assert.match(await page.locator('#loops').innerText(), /14\.19/);
+      assert.match(await page.locator('#loops-feedback').innerText(), /14\.19/);
       await page.locator('#strategy-loop-select').selectOption('doc:14.21:R4');
       assert.match(await page.locator('#strategy-loop-edges').innerText(), /negative/);
       assert.match(await page.locator('#strategy-loop-edges').innerText(), /delay/);
-      assert.match(await page.locator('#loops').innerText(), /设计.*不是.*遥测|not.*telemetry/i);
+      assert.match(await page.locator('#loops-feedback').innerText(), /design.*(?:≠|not).*telemetry/i);
     });
 
     await check('all three source conflicts expose both original clauses with resolved provenance and no authority action', async () => {
@@ -324,9 +337,9 @@ async function check(name, action) {
     await check('macro map owns the full card width at readable original scale with internal scrolling', async () => {
       await page.setViewportSize({ width: 1440, height: 1000 });
       await page.locator('nav a[href="#panorama"]').click();
-      await page.locator('#panorama.active').waitFor();
+      await page.locator('#panorama-atlas.active').waitFor();
       const geometry = await page.evaluate(() => {
-        const card = document.querySelector('#panorama .card');
+        const card = document.querySelector('#panorama-atlas .card');
         const map = document.querySelector('#strategy-macro-map');
         const shell = map.closest('.strategy-scroll');
         const svg = map.querySelector('svg');
@@ -463,7 +476,7 @@ async function check(name, action) {
     await emptyPage.setContent(htmlFor({ ...fixture, strategic: undefined }), { waitUntil: 'domcontentloaded' });
     await check('missing strategic payload renders an honest skeleton without invented facts', async () => {
       assert.equal(await emptyPage.locator('main .section').count(), 16);
-      const text = await emptyPage.locator('#panorama').innerText();
+      const text = await emptyPage.locator('#panorama-atlas').innerText();
       assert.match(text, /等待|尚未|不可用|UNAVAILABLE/);
       assert.doesNotMatch(text, /\b100%\b|已完成/);
       assert.equal(await emptyPage.locator('#strategy-macro-map [data-macro-id]').count(), 0);
