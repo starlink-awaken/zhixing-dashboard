@@ -1,0 +1,16 @@
+{
+  "schema": "claims-authority-receipt/v2",
+  "authority_id": "omo-claims-authority-r0",
+  "security_level": "R0_COOPERATIVE",
+  "publishable": false,
+  "operation": "activate-shadow",
+  "request_id": "2893a502-72d0-44a7-b899-0bb82adbdd85",
+  "request_digest": "sha256:7b03ef7b8c0f48166042dd536fe011554fc3a13b88beeeaef9a7c97f46427594",
+  "sequence": 1,
+  "previous_receipt_digest": null,
+  "authority_epoch": 1,
+  "descriptor_digest": "sha256:e2be953eb9d04d421f184c60c7d1c4196d6698a874bcf0827795a8b4e8d357cd",
+  "issued_at": "2026-09-19T10:15:36.926809Z",
+  "receipt_id": "sha256:08bce79eadebdde34bd1803ec3e85f5e796e0a7024a0eb5cb5278eba10b15c8e",
+  "receipt_digest": "sha256:96654eb9e03591b2b5da2cb89119997c9ec2c193755ae7c277b3a0ce7be1e5d3"
+}
