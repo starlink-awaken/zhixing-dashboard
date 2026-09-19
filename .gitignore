@@ -39,3 +39,16 @@ reports/review-candidates.json
 reports/weekly-latest.md
 strategy-history.json
 strategy_cache.json
+
+# Nested full clones of the main omostation repo used as scratch worktrees
+# by the concurrent automation pipeline (not dashboard source; would be a
+# repo-in-repo antipattern to track their embedded .git directories).
+# Their meaningful content is archived as plain .patch files under
+# reconciliation-artifacts/ instead.
+ws-fix-dependabot-submodule-config-20260919/
+reconciliation-strategic-gaps-20260919/
+
+# Live server process state (pid/hash of whichever process happens to be
+# running right now) - not meaningful version history, changes on every
+# restart.
+server-process.json

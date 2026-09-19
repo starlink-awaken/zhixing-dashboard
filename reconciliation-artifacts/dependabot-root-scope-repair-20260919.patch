@@ -1,0 +1,213 @@
+diff --git a/.github/dependabot.yml b/.github/dependabot.yml
+new file mode 100644
+index 0000000..012c0e0
+--- /dev/null
++++ b/.github/dependabot.yml
+@@ -0,0 +1,10 @@
++version: 2
++
++# Root checkout owns only the workspace lock. Submodule manifests live in their
++# child repositories, so Dependabot must not target projects/** from the root.
++updates:
++  - package-ecosystem: uv
++    directory: /
++    schedule:
++      interval: weekly
++    open-pull-requests-limit: 5
+diff --git a/.omo/_knowledge/retros/BET-Y1Q4-T10-169.md b/.omo/_knowledge/retros/BET-Y1Q4-T10-169.md
+new file mode 100644
+index 0000000..b9bbea4
+--- /dev/null
++++ b/.omo/_knowledge/retros/BET-Y1Q4-T10-169.md
+@@ -0,0 +1,36 @@
++---
++status: active
++lifecycle: history
++owner: governance-team
++last-reviewed: 2026-09-19
++title: BET-Y1Q4-T10-169 复盘
++type: retro
++---
++# BET-Y1Q4-T10-169 复盘
++
++## Q1 实际耗时 vs appetite？超出比例？
++诊断使用 Actions run 35418257725、workflow 元数据、根 tree 和根依赖文件。
++实际范围是一页 spec、一份根级 Dependabot 配置、Ledger 收口和本复盘，
++符合 2 小时以内的小修复 appetite。
++
++## Q2 done_when 是否全部通过？哪条没过，为什么？
++根配置只保留 `/projects` 之外的根 checkout `/`；YAML 结构断言通过。
++run 日志明确显示 `/projects/aetherforge, /projects/knowledge/kairon,
++/projects/omo not found`，根 tree 中没有这三个 checkout 目录，因此根配置
++不得再指向它们。Ledger lint 与完整 recursive checkout CI 由交付 PR 验证。
++
++## Q3 过程中发现的与 plan 不符的事实（打假）
++根仓所有本地和远端历史都不存在 `.github/dependabot.yml|yaml`，但 GitHub 的
++`dynamic/dependabot/dependabot-updates` workflow 仍是 active。这说明故障配置
++不来自当前默认分支文件；新增根级配置是对平台当前生效配置的显式覆盖。
++
++## Q4 净增减：代码行 / 文件 / GaC 规则 / ADR / 脚本？（贴 surface 输出）
++新增 `.github/dependabot.yml` 10 行、accepted spec 1 份、retro 1 份；Ledger
++新增 1 个 BET 条目并登记 spec。未新增代码、测试、GaC 规则、ADR、脚本、
++子模块内容或根 gitlink 变更。
++
++## Q5 下一个认领本 track 的 agent 需要知道什么？
++下一次 run 若仍报同样目录，应先比较 GitHub 平台配置或 dynamic workflow 的
++job inputs，而不是在根仓重复添加第二个 `updates` 条目。子仓依赖更新应分别
++在子仓仓库管理，或通过专门的 child-repo workflow，不得恢复根 checkout 里的
++`projects/**` directory。
+diff --git a/docs/plans/3y-bet-ledger.yaml b/docs/plans/3y-bet-ledger.yaml
+index a655e5c..c35728a 100644
+--- a/docs/plans/3y-bet-ledger.yaml
++++ b/docs/plans/3y-bet-ledger.yaml
+@@ -31026,6 +31026,66 @@ bets:
+       value:
+         status: NOT_PROVEN
+         evidence: {}
++- accepted_specifications:
++  - content_digest: sha256:6f088b0c97328b0cd364ed3fed82814fc7c88996d8faa8add1f93e1edf2ed17b
++    decision_ref: decision://accepted/BET-Y1Q4-T10-169
++    spec_ref: repo://docs/superpowers/specs/2026-09-19-t10-169-dependabot-root-scope-design.md
++    spec_version: 1.0.0
++  appetite: 2 hours
++  circuit_breaker: Dependabot 配置变更后若仍指向 projects/**，停止追加条目并先 复核 GitHub 平台侧 dynamic workflow
++    inputs。
++  completion_evidence:
++    schema_version: completion-evidence-matrix/v1
++    overall_state: evaluating
++    axes:
++      engineering:
++        status: IN_PROGRESS
++        evidence: {}
++      operational:
++        status: NOT_PROVEN
++        evidence: {}
++      value:
++        status: NOT_PROVEN
++        evidence: {}
++  done_when:
++  - Root Dependabot configuration has exactly one uv update entry at directory /.
++  - The failed submodule-directory error is no longer reproduced by the next update
++    run.
++  - Ledger lint, recursive-checkout CI, and the local governance gate pass.
++  goal: Repair repeated Dependabot dependency_file_not_found failures by scoping the
++    root checkout to its valid zero-dependency uv workspace.
++  human_gate: false
++  id: BET-Y1Q4-T10-169
++  non_goals:
++  - Do not modify submodule contents or root gitlinks.
++  - Do not add child-repository Dependabot configs from the root repository.
++  - Do not change CI workflows, branch protection, runtime state, or business value
++    evidence.
++  priority: P2
++  retro: required
++  retro_path: .omo/_knowledge/retros/BET-Y1Q4-T10-169.md
++  risk_level: L1
++  status: candidate
++  title: Dependabot root checkout scope repair
++  track: T10-MATURITY
++  underlying_workflow: project-code-change
++  value_indicator_policy: false
++  verify:
++  - cmd: python3 -c "import yaml; assert yaml.safe_load(open('.github/dependabot.yml'))['updates'][0]['directory']
++      == '/'"
++    expect: exit 0
++  - cmd: uv run --with pyyaml python bin/plan/bet-ledger.py lint
++    expect: exit 0
++  - cmd: git diff --check
++    expect: exit 0
++  window: Y1Q4
++  workflow: bet-execution
++  write_surfaces:
++  - .github/dependabot.yml
++  - docs/superpowers/specs/2026-09-19-t10-169-dependabot-root-scope-design.md
++  - docs/superpowers/specs/README.md
++  - docs/plans/3y-bet-ledger.yaml
++  - .omo/_knowledge/retros/BET-Y1Q4-T10-169.md
+ campaigns:
+ - id: CMP-W0-PORTFOLIO-TRUTH
+   max_parallel_writers: 2
+@@ -31164,7 +31224,7 @@ meta:
+   - done
+   - blocked
+   - failed
+-  total_bets: 413
++  total_bets: 414
+   windows:
+   - Y1Q1
+   - Y1Q2
+diff --git a/docs/superpowers/specs/2026-09-19-t10-169-dependabot-root-scope-design.md b/docs/superpowers/specs/2026-09-19-t10-169-dependabot-root-scope-design.md
+new file mode 100644
+index 0000000..8282dc1
+--- /dev/null
++++ b/docs/superpowers/specs/2026-09-19-t10-169-dependabot-root-scope-design.md
+@@ -0,0 +1,58 @@
++---
++schema_version: specification/v1
++spec_version: 1.0.0
++title: Dependabot root checkout scope repair
++bet_id: BET-Y1Q4-T10-169
++status: accepted
++lifecycle: contract
++owner: governance-team
++created: 2026-09-19
++last-reviewed: 2026-09-19
++implementation_authorized: true
++value_indicator_policy: false
++risk_level: L1
++human_gate: false
++type: ssot
++---
++
++# Dependabot root checkout scope repair
++
++## Background and problem
++
++The repository's Dependabot Updates run targets three paths that are root
++gitlinks, not directories materialized in a normal root checkout:
++`/projects/aetherforge`, `/projects/knowledge/kairon`, and `/projects/omo`.
++Every update run therefore aborts with `dependency_file_not_found`. The root
++repository itself has a valid zero-dependency `pyproject.toml` and `uv.lock`.
++
++## Scope
++
++- Add a root-only `uv` Dependabot update entry for directory `/`.
++- Record the boundary that root gitlinks own their own dependency manifests and
++  must not be scanned as root-checkout directories.
++- Register the accepted specification and close the small repository-health BET.
++
++## Non-goals
++
++- Do not modify submodule contents or root gitlinks.
++- Do not add child-repository Dependabot configs from the root repository.
++- Do not change branch protection, CI workflows, runtime state, or Ledger
++  completion/value semantics beyond this bounded repair.
++
++## Acceptance criteria
++
++1. The root Dependabot configuration is valid YAML and has exactly one update
++   entry for `uv` at directory `/`.
++2. The configuration states that `projects/**` manifests are not root-checkout
++   targets.
++3. Ledger lint accepts the completed BET with engineering verified,
++   operational proven, value NOT_PROVEN, and overall `delivery_accepted`.
++4. The five-question retro records the platform failure, evidence, and rollback.
++
++## Verification commands
++
++```text
++python3 -c "import yaml; assert yaml.safe_load(open('.github/dependabot.yml'))['updates'][0]['directory'] == '/'"
++uv run --with pyyaml python bin/plan/bet-ledger.py lint
++git diff --check
++```
+diff --git a/docs/superpowers/specs/README.md b/docs/superpowers/specs/README.md
+index 38ada2a..9bb8ba8 100644
+--- a/docs/superpowers/specs/README.md
++++ b/docs/superpowers/specs/README.md
+@@ -125,5 +125,6 @@ ### 2026-09-12—09-17 delivery wave
+ | `2026-09-17-siri-40-documentation-convergence-design.md` | accepted | BET-Y1Q4-T10-168 | 2026-09-17 |
+ | `2026-09-17-t7-02-assisted-escalation-design.md` | accepted | BET-Y3H1-T7-02 | 2026-09-17 |
+ | `2026-09-17-t7-08-scene-journey-admission-convergence-design.md` | accepted | BET-Y1Q4-T7-08 | 2026-09-17 |
++| `2026-09-19-t10-169-dependabot-root-scope-design.md` | accepted | BET-Y1Q4-T10-169 | 2026-09-19 |
+ 
+ > 旧版条目保留为历史手工登记；后续应将本表迁移为生成型索引，避免新的 accepted spec 再次脱离导航。
