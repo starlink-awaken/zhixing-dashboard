@@ -601,7 +601,11 @@
 
   /* Local event tail: bounded read-only metadata, never raw log payloads. */
   /* Local event tail: bounded read-only metadata, never raw log payloads. */
-  const logs=section('logs','事件、状态与调度记录','EVENTS / READ-ONLY LIVE TAIL','每 5 秒读取本机允许的日志尾部。事件流和来源健康分别显示，暂停只影响本页读取。');
+  // logs already has a richer static counterpart with the same id in
+  // template.html (dual-render duplicate-id, not introduced here); see the
+  // matching comment in strategy_ui.js for panorama/metrics/loops. Own id,
+  // kept in sync via go()'s RELATED_SECTIONS alias table.
+  const logs=section('logs-tail','事件、状态与调度记录','EVENTS / READ-ONLY LIVE TAIL','每 5 秒读取本机允许的日志尾部。事件流和来源健康分别显示，暂停只影响本页读取。');
   logs.innerHTML+='<div class="card"><div class="ext-log-status"><h2 style="margin:0">本地事件流</h2><span id="ext-log-connection" class="chip neutral">尚未连接</span><span id="ext-log-clock" class="ext-log-clock"></span></div><p id="ext-log-message" class="small muted gap" role="status" aria-live="polite"></p><div class="ext-toolbar"><button type="button" class="btn" id="ext-log-pause" aria-pressed="false">暂停读取</button><button type="button" class="btn" id="ext-log-now">立即读取</button><label for="ext-log-source">来源<select id="ext-log-source"><option value="">全部来源</option></select></label><label for="ext-log-category">类别<select id="ext-log-category"><option value="">全部事件</option><option value="value">💎 价值 / 主权裁决</option><option value="delivery">🚀 代码交付 / PR</option><option value="agents">Agent 状态</option><option value="scheduling">调度 / 任务</option><option value="error">错误 / 阻塞</option></select></label><label class="grow" for="ext-log-search">搜索元数据<input type="search" id="ext-log-search" placeholder="Agent、Run、事件、状态、摘要…"></label></div><p class="small muted">展示五阶段真实事件流：时间账本、主权裁决、PR 交付、信号感知与调度网格；已彻底隔离 96% 刷新心跳噪音。</p><div id="ext-log-sources" class="ext-log-sources"></div><p id="ext-log-count" class="small muted gap" aria-live="polite"></p><div class="table-wrap"><table class="ext-log-table"><thead><tr><th>事件时间</th><th>级别 / 摘要与来源</th><th>Agent</th><th>Run</th><th>状态 / 阶段</th></tr></thead><tbody id="ext-log-rows"></tbody></table></div></div>';
   let logEvents=[],logSources=[],logObserved=null,logPaused=false,logBusy=false,lastIds=new Set(),hasLogResult=false,logTimer=null;
   const localEndpoint=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&location.port==='43191';
