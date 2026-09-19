@@ -1602,7 +1602,7 @@ def refresh():
             _panorama_dir = "/Users/xiamingxing/.local/share/zhixing-dashboard"
             if _panorama_dir not in sys.path:
                 sys.path.insert(0, _panorama_dir)
-            _spec = _ilu.spec_from_file_location("pc", "/Users/xiamingxing/.local/share/zhixing-dashboard/panorama-collect.py")
+            _spec = _ilu.spec_from_file_location("panorama_collect_main_20260919", "/Users/xiamingxing/.local/share/zhixing-dashboard/panorama-collect-main.py")
             _m = _ilu.module_from_spec(_spec)
             _spec.loader.exec_module(_m)
             _m.ROOT = Path("/Users/xiamingxing/Workspace")
@@ -1664,7 +1664,7 @@ def refresh():
             # and projected read-only so the human UI and Agent Brief share one state.
             _local_panorama_spec = _ilu.spec_from_file_location(
                 "local_panorama_collect",
-                "/Users/xiamingxing/.local/share/zhixing-dashboard/panorama-collect.py",
+                "/Users/xiamingxing/.local/share/zhixing-dashboard/panorama-collect-legacy-pending.py",
             )
             _local_panorama = _ilu.module_from_spec(_local_panorama_spec)
             _local_panorama_spec.loader.exec_module(_local_panorama)
