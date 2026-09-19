@@ -552,7 +552,7 @@ def probe_orca():
         try:
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            last_error = TimeoutExpired("orca-probe-lock", 0)
+            last_error = subprocess.TimeoutExpired("orca-probe-lock", 0)
         else:
             for _ in range(3):
                 try:
