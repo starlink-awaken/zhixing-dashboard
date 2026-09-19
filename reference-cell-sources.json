@@ -1,0 +1,11 @@
+{
+  "schema": "reference-cell-source-registry/v1",
+  "sources": [
+    {
+      "id": "direct-local-r0-20260909-01",
+      "summary_path": " /Users/<user>/agents/codex-agent-os-reference-cell/attempts/direct-local-reference-cell-probe-20260909-01/evidence/direct-local-reference-cell-r0/summary.json",
+      "expected_sha256": "e2aa7772e12bd88e7de8f2b861d9fcd19b50c5bd5bac56285c4310a9c636a474",
+      "stale_after_seconds": 3600
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Generated output (regenerated every 5 min by refresh.py, not source)
+current.json
+panorama_cache.json
+manifest.json
+
+# QA/test scratch directories (timestamped, high volume, not source)
+playwright-qa-*/
+strategic-qa-*/
+workbench-live-qa-*/
+ws-*/
+
+# Backups (kept as-is on disk, but don't need double version-control)
+backups-*/
+.staging-*/
+
+# Nested git checkout of the main omostation repo (has its own history)
+code-main/
+
+# Python/OS noise
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+
+# Logs
+*.log

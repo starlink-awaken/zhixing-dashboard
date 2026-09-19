@@ -1,0 +1,578 @@
+{
+  "schema": "zhixing-playwright-qa/v1",
+  "started_at": "2026-09-08T10:36:55.421Z",
+  "url": "http://127.0.0.1:43191/",
+  "browser": "Installed Google Chrome via Playwright; isolated ephemeral context",
+  "source_mutations": false,
+  "checks": [
+    {
+      "name": "Original 11 navigation panels remain reachable with extensions",
+      "ok": true,
+      "duration_ms": 2131,
+      "evidence": [
+        "workbench",
+        "orient",
+        "arch",
+        "gov",
+        "ledger",
+        "swarm",
+        "value",
+        "know",
+        "next",
+        "atlas",
+        "capabilities",
+        "logs",
+        "panorama",
+        "trace",
+        "metrics",
+        "loops",
+        "learning"
+      ]
+    },
+    {
+      "name": "Task board four columns have exact Ledger totals",
+      "ok": true,
+      "duration_ms": 18,
+      "evidence": {
+        "candidate": 33,
+        "in_progress": 0,
+        "blocked": 2,
+        "done": 343
+      }
+    },
+    {
+      "name": "BET full list count matches snapshot",
+      "ok": true,
+      "duration_ms": 6,
+      "evidence": "378 / 378 个快照 BET · 来源 0cf233c925ae · 2026/9/8 17:44:43"
+    },
+    {
+      "name": "BET status filter is exact",
+      "ok": true,
+      "duration_ms": 18,
+      "evidence": {
+        "status": "blocked",
+        "count": 2
+      }
+    },
+    {
+      "name": "BET track filter is exact",
+      "ok": true,
+      "duration_ms": 22,
+      "evidence": {
+        "track": "T7-SCENE",
+        "count": 24
+      }
+    },
+    {
+      "name": "BET search and real click open provenance detail",
+      "ok": true,
+      "duration_ms": 2186,
+      "evidence": {
+        "searched": "BET-Y1Q3-T6-15"
+      }
+    },
+    {
+      "name": "BET pagination changes visible records",
+      "ok": true,
+      "duration_ms": 49
+    },
+    {
+      "name": "Gantt lane and conditional date detail work",
+      "ok": true,
+      "duration_ms": 95,
+      "evidence": {
+        "id": "principal",
+        "count": 2
+      }
+    },
+    {
+      "name": "SVG layers renders with actionable nodes and exports vector",
+      "ok": true,
+      "duration_ms": 983,
+      "evidence": {
+        "nodes": 8,
+        "svg_bytes": 10748
+      }
+    },
+    {
+      "name": "SVG systems renders with actionable nodes and exports vector",
+      "ok": true,
+      "duration_ms": 113,
+      "evidence": {
+        "nodes": 10,
+        "svg_bytes": 9950
+      }
+    },
+    {
+      "name": "SVG sequence renders with actionable nodes and exports vector",
+      "ok": true,
+      "duration_ms": 115,
+      "evidence": {
+        "nodes": 5,
+        "svg_bytes": 7729
+      }
+    },
+    {
+      "name": "SVG workflow renders with actionable nodes and exports vector",
+      "ok": true,
+      "duration_ms": 116,
+      "evidence": {
+        "nodes": 9,
+        "svg_bytes": 8625
+      }
+    },
+    {
+      "name": "SVG topology renders with actionable nodes and exports vector",
+      "ok": true,
+      "duration_ms": 135,
+      "evidence": {
+        "nodes": 8,
+        "svg_bytes": 13283
+      }
+    },
+    {
+      "name": "SVG mof renders with actionable nodes and exports vector",
+      "ok": true,
+      "duration_ms": 115,
+      "evidence": {
+        "nodes": 4,
+        "svg_bytes": 6059
+      }
+    },
+    {
+      "name": "SVG objects renders with actionable nodes and exports vector",
+      "ok": true,
+      "duration_ms": 118,
+      "evidence": {
+        "nodes": 10,
+        "svg_bytes": 10570
+      }
+    },
+    {
+      "name": "SVG nodes support keyboard activation",
+      "ok": true,
+      "duration_ms": 16
+    },
+    {
+      "name": "Topology can filter rule types and source layer",
+      "ok": true,
+      "duration_ms": 37
+    },
+    {
+      "name": "MOF level selector includes M3 and relationship count matches source",
+      "ok": true,
+      "duration_ms": 1504,
+      "evidence": {
+        "relationship_count": 17
+      }
+    },
+    {
+      "name": "MOF search has an explicit empty state",
+      "ok": true,
+      "duration_ms": 28
+    },
+    {
+      "name": "Catalog source health is explicit on atlas and capabilities",
+      "ok": true,
+      "duration_ms": 9,
+      "evidence": {
+        "source_state": "OK"
+      }
+    },
+    {
+      "name": "Capability kind/provider maps drive filters",
+      "ok": true,
+      "duration_ms": 1051,
+      "evidence": {
+        "kind": "mcp_tool",
+        "provider": "cockpit"
+      }
+    },
+    {
+      "name": "Capability detail preserves NOT_PROVEN and source hash",
+      "ok": true,
+      "duration_ms": 95
+    },
+    {
+      "name": "Capability count and pagination match collected records",
+      "ok": true,
+      "duration_ms": 62
+    },
+    {
+      "name": "BOS domain map, search and source detail work",
+      "ok": true,
+      "duration_ms": 146,
+      "evidence": {
+        "domains_differ": 32
+      }
+    },
+    {
+      "name": "Live log endpoint connects and source states remain separate",
+      "ok": true,
+      "duration_ms": 13,
+      "evidence": {
+        "sources": [
+          {
+            "id": "workflows_workspace",
+            "status": "AVAILABLE"
+          },
+          {
+            "id": "workflow_mesh",
+            "status": "AVAILABLE"
+          },
+          {
+            "id": "dashboard_refresh",
+            "status": "AVAILABLE"
+          },
+          {
+            "id": "workflows_recovery",
+            "status": "AVAILABLE"
+          }
+        ],
+        "event_count": 200
+      }
+    },
+    {
+      "name": "5-second polling advances source observation",
+      "ok": true,
+      "duration_ms": 5608,
+      "evidence": {
+        "before": "最近读取 2026/9/8 18:37:05",
+        "after": "最近读取 2026/9/8 18:37:10"
+      }
+    },
+    {
+      "name": "Pause prevents scheduled reads and preserves old records",
+      "ok": true,
+      "duration_ms": 6235
+    },
+    {
+      "name": "Log filters and manual read work while paused",
+      "ok": true,
+      "duration_ms": 184
+    },
+    {
+      "name": "Registered guide is available on same-origin document endpoint",
+      "ok": true,
+      "duration_ms": 35
+    },
+    {
+      "name": "390px layout has no page overflow: ledger",
+      "ok": true,
+      "duration_ms": 1,
+      "evidence": {
+        "scroll": 390,
+        "viewport": 390,
+        "containers": [
+          {
+            "width": 330,
+            "scroll": 700,
+            "overflow": "auto"
+          },
+          {
+            "width": 330,
+            "scroll": 690,
+            "overflow": "auto"
+          }
+        ]
+      }
+    },
+    {
+      "name": "390px layout has no page overflow: atlas",
+      "ok": true,
+      "duration_ms": 1,
+      "evidence": {
+        "scroll": 390,
+        "viewport": 390,
+        "containers": [
+          {
+            "width": 328,
+            "scroll": 820,
+            "overflow": "auto"
+          },
+          {
+            "width": 330,
+            "scroll": 690,
+            "overflow": "auto"
+          }
+        ]
+      }
+    },
+    {
+      "name": "390px layout has no page overflow: capabilities",
+      "ok": true,
+      "duration_ms": 2,
+      "evidence": {
+        "scroll": 390,
+        "viewport": 390,
+        "containers": [
+          {
+            "width": 330,
+            "scroll": 690,
+            "overflow": "auto"
+          },
+          {
+            "width": 330,
+            "scroll": 690,
+            "overflow": "auto"
+          },
+          {
+            "width": 330,
+            "scroll": 393,
+            "overflow": "auto"
+          }
+        ]
+      }
+    },
+    {
+      "name": "390px layout has no page overflow: logs",
+      "ok": true,
+      "duration_ms": 7,
+      "evidence": {
+        "scroll": 390,
+        "viewport": 390,
+        "containers": [
+          {
+            "width": 330,
+            "scroll": 960,
+            "overflow": "auto"
+          }
+        ]
+      }
+    },
+    {
+      "name": "No external requests or business writes from page",
+      "ok": true,
+      "duration_ms": 1,
+      "evidence": {
+        "request_count": 8,
+        "all_same_origin": true,
+        "all_get": true
+      }
+    },
+    {
+      "name": "No browser JavaScript or console errors",
+      "ok": true,
+      "duration_ms": 0
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "bet-detail-desktop",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/bet-detail-desktop.png",
+      "sha256": "df23f789c024842b176579a2581b0e7f0a6f33d2b83cc77f180524efe072f669"
+    },
+    {
+      "name": "tasks-desktop",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/tasks-desktop.png",
+      "sha256": "078b88d68ca7897c009630f6b0a1e41ae148e59ec4219ceaec5ba1081380638a"
+    },
+    {
+      "name": "atlas-desktop",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/atlas-desktop.png",
+      "sha256": "08fa3790bf8839bb8ad015212b5ab5622251713f0ff802d1bcd03125c664ce1b"
+    },
+    {
+      "name": "capabilities-desktop",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/capabilities-desktop.png",
+      "sha256": "1a80388374fc9324285db2ca207c0016d18b7ffa85ad8630f3733402cce7be48"
+    },
+    {
+      "name": "logs-desktop",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/logs-desktop.png",
+      "sha256": "6f4c7eae742305e66c1bba0839031bef1344c35bf8fcf5798266f4840f977b51"
+    },
+    {
+      "name": "ledger-mobile",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/ledger-mobile.png",
+      "sha256": "0911c5e2e01494c0538b007292a67213579ebbea1f0af7be18d0d98d9bbb36b5"
+    },
+    {
+      "name": "atlas-mobile",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/atlas-mobile.png",
+      "sha256": "230cf4bfa2bfbbad1a8e1bc3bb3cc2643eca2dacfd563bd9bbfc582515031c32"
+    },
+    {
+      "name": "capabilities-mobile",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/capabilities-mobile.png",
+      "sha256": "fb1298424b40d34aec6432e5c3b1befc08784d9ee62ae4cb36918f6eba5c5835"
+    },
+    {
+      "name": "logs-mobile",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/logs-mobile.png",
+      "sha256": "5b271e8b970be7940c86c7cce93fe8dbc0bf3e279a3d317c0d356fd8696539f8"
+    }
+  ],
+  "downloads": [
+    {
+      "kind": "layers",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/diagram-layers.svg",
+      "bytes": 10748,
+      "sha256": "965d8e515c9885f94f12df67c4e73aa48229d5b93c22271c7c95a66492ff4f81"
+    },
+    {
+      "kind": "systems",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/diagram-systems.svg",
+      "bytes": 9950,
+      "sha256": "1a5763a8df9535a0dc81c7e5c2a1ddd65c5741ab779bace7e8c1195c44cf7f6d"
+    },
+    {
+      "kind": "sequence",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/diagram-sequence.svg",
+      "bytes": 7729,
+      "sha256": "1c8ed44c5983b63ca26507ad290afb8ba50c433b21e2ded4c26b88d50a25f132"
+    },
+    {
+      "kind": "workflow",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/diagram-workflow.svg",
+      "bytes": 8625,
+      "sha256": "082f4b404201e38eb0270a8a694e3abeb65f5e9874c65fb67d0d5caf11dce444"
+    },
+    {
+      "kind": "topology",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/diagram-topology.svg",
+      "bytes": 13283,
+      "sha256": "4488152b4ac08975edf6777d01508fbd02e5cbcf8603dd27317a8a0de3089d12"
+    },
+    {
+      "kind": "mof",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/diagram-mof.svg",
+      "bytes": 6059,
+      "sha256": "38ba4e18d382014574cf788d26a00c8014a4954c13098087bb41cfb9de73d143"
+    },
+    {
+      "kind": "objects",
+      "path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/diagram-objects.svg",
+      "bytes": 10570,
+      "sha256": "09ab615a88653ea465fa699ba70e58a34a49e2a5fc00a9b4fa4770f52f58afc9"
+    }
+  ],
+  "browser_errors": [],
+  "failed_requests": [],
+  "log_responses": [
+    {
+      "received_at": "2026-09-08T10:36:57.190Z",
+      "status": 200,
+      "observed_at": "2026-09-08T10:36:57Z",
+      "event_count": 200,
+      "source_count": 4,
+      "source_statuses": [
+        {
+          "id": "workflows_workspace",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "workflow_mesh",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "dashboard_refresh",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "workflows_recovery",
+          "status": "AVAILABLE"
+        }
+      ],
+      "raw_payload_absent": true
+    },
+    {
+      "received_at": "2026-09-08T10:37:05.856Z",
+      "status": 200,
+      "observed_at": "2026-09-08T10:37:05Z",
+      "event_count": 200,
+      "source_count": 4,
+      "source_statuses": [
+        {
+          "id": "workflows_workspace",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "workflow_mesh",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "dashboard_refresh",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "workflows_recovery",
+          "status": "AVAILABLE"
+        }
+      ],
+      "raw_payload_absent": true
+    },
+    {
+      "received_at": "2026-09-08T10:37:10.852Z",
+      "status": 200,
+      "observed_at": "2026-09-08T10:37:10Z",
+      "event_count": 200,
+      "source_count": 4,
+      "source_statuses": [
+        {
+          "id": "workflows_workspace",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "workflow_mesh",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "dashboard_refresh",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "workflows_recovery",
+          "status": "AVAILABLE"
+        }
+      ],
+      "raw_payload_absent": true
+    },
+    {
+      "received_at": "2026-09-08T10:37:17.883Z",
+      "status": 200,
+      "observed_at": "2026-09-08T10:37:17Z",
+      "event_count": 200,
+      "source_count": 4,
+      "source_statuses": [
+        {
+          "id": "workflows_workspace",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "workflow_mesh",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "dashboard_refresh",
+          "status": "AVAILABLE"
+        },
+        {
+          "id": "workflows_recovery",
+          "status": "AVAILABLE"
+        }
+      ],
+      "raw_payload_absent": true
+    }
+  ],
+  "error": null,
+  "snapshot": {
+    "generation_id": "089ade26b31ff561b76a",
+    "generated_at": "2026-09-08T10:33:55.107631+00:00",
+    "portfolio_sha": "0cf233c925ae6c1c3f72bab90cee02bd63072517",
+    "catalog_state": "OK",
+    "catalog_last_success": "2026-09-08T10:33:29.697987+00:00",
+    "relation_count": 17,
+    "capability_count": 1248,
+    "bos_count": 302,
+    "domain_mismatch_count": 32
+  },
+  "result": "PASS",
+  "finished_at": "2026-09-08T10:37:19.227Z",
+  "duration_ms": 23806,
+  "passed": 35,
+  "failed": 0,
+  "report_path": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z/report.json",
+  "artifact_directory": " /Users/<user>/.local/share/zhixing-dashboard/playwright-qa-20260908T103655Z"
+}

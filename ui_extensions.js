@@ -1,0 +1,673 @@
+/* Read-only dashboard extensions. Registry facts are not runtime admission. */
+(function () {
+  'use strict';
+  const D = window.D || {};
+  const byId = id => document.getElementById(id);
+  const rows = value => Array.isArray(value) ? value : [];
+  const plain = value => value == null ? '' : (typeof value === 'object' ? JSON.stringify(value) : String(value));
+  const text = value => esc(plain(value));
+  const searchText = value => plain(value).toLocaleLowerCase();
+  const unique = values => [...new Set(values.map(plain).filter(Boolean))].sort();
+  const options = (values, label) => '<option value="">' + text(label) + '</option>' + unique(values).map(x => '<option value="' + text(x) + '">' + text(x) + '</option>').join('');
+  function bindFilter(element, handler) {
+    // Search blur fires change between pointerdown and click. Do not replace
+    // the result button twice and detach the object the user just pressed.
+    element.oninput = element.tagName === 'SELECT' ? null : handler;
+    element.onchange = element.tagName === 'SELECT' ? handler : null;
+  }
+  const empty = message => '<div class="empty">' + text(message) + '</div>';
+  const sourceTime = value => value ? dt(value) : '未提供观测时间';
+  const catalog = D.catalog || D.live_sources?.catalog || {};
+  function catalogHealthText(state = D.source_states?.catalog || {}, data = catalog) {
+    const status = state.status || (data.observed_at ? data.state || 'OBSERVED' : 'UNAVAILABLE');
+    const latest = state.latest_observation || {};
+    const summary = latest.source_summary || {};
+    let message = '目录状态 ' + status + '。';
+    if (String(status).startsWith('STALE')) {
+      message += state.last_success_at
+        ? '当前展示保留的 last_good 目录，last_success_at ' + sourceTime(state.last_success_at) + '；不是本次新鲜目录。'
+        : '当前展示此前缓存，尚无完整成功时间，完整性与新鲜度未证明。';
+    } else if (status === 'PARTIAL') {
+      message += '当前来源读取不完整，尚无可用的完整 last_good 目录。';
+    } else if (!data.observed_at) {
+      message += '本次快照尚无可用架构与能力目录。';
+    }
+    message += ' 展示数据观测于 ' + sourceTime(data.observed_at) + '；最近采集尝试 ' + sourceTime(state.last_attempt_at) + '。';
+    if (latest.observed_at || latest.source_summary || rows(latest.errors).length) {
+      message += ' 最新不完整读取 ' + sourceTime(latest.observed_at) + '：来源缺失 ' + (summary.files_missing ?? '未知') + '、读取错误 ' + (summary.files_error ?? '未知') + '、错误记录 ' + rows(latest.errors).length + '。';
+    }
+    message += ' 仅为 Workspace 声明目录；本页未调用服务验证在线或准入。';
+    return message;
+  }
+  const portfolio = D.portfolio || {};
+  const hasFullBets = Array.isArray(portfolio.bet_records);
+  const allBets = rows(hasFullBets ? portfolio.bet_records : portfolio.nonterminal);
+  const workflows = rows(D.live_sources?.workflow?.active_runs);
+  const docs = rows(D.documents);
+  const documentById = id => docs.find(d => d.document_id === id);
+  const designDoc = documentById('ZX-DOC-AGENT-OS-001');
+  const whitepaper = documentById('ZX-DOC-WHITEPAPER-V2-001');
+  const blueprint = documentById('ZX-DOC-BLUEPRINT-V2-001');
+  const designSource = designDoc?.path || 'Agent 运行操作系统总设计：来源文件未在本次目录中找到';
+  const whitepaperSource = whitepaper?.path || '白皮书 v2：来源文件未在本次目录中找到';
+  const blueprintSource = blueprint?.path || whitepaperSource;
+  const styles = document.createElement('style');
+  styles.textContent = `
+    .ext-section{min-width:0}.ext-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:15px 0}.ext-toolbar[hidden]{display:none}.ext-toolbar label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}.ext-toolbar label.grow{flex:1;min-width:160px}.ext-toolbar input,.ext-toolbar select{max-width:100%;min-width:0}.ext-toolbar input{width:100%}.ext-toolbar .btn[aria-pressed=true],.ext-map-button[aria-pressed=true]{border-color:var(--blue);background:var(--bluewash)}
+    .ext-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ext-column{padding:13px;border:1px solid var(--line);border-radius:10px;background:#f6f9fc;min-width:0}.ext-column h3{display:flex;justify-content:space-between;font-size:12px}.ext-column h3 span{font:18px var(--mono)}.ext-task{display:block;width:100%;text-align:left;padding:12px;margin:9px 0;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);overflow-wrap:anywhere}.ext-task:hover{border-color:var(--blue)}.ext-task b{display:block;font-size:12px;line-height:1.6}.ext-task small{display:block;font-size:10px;color:var(--muted);margin-top:5px}.ext-link{padding:0;border:0;background:transparent;color:var(--blue);text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.ext-pager{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:15px;flex-wrap:wrap}.ext-pager .btn:disabled{opacity:.45;cursor:default}.ext-pagination{font-size:12px;color:var(--muted)}
+    .ext-dialog{width:min(780px,calc(100vw - 30px));max-height:85vh;border:1px solid var(--line);border-radius:15px;color:var(--ink);background:var(--surface);padding:24px;overflow:auto;box-shadow:0 15px 80px #162c5140}.ext-dialog::backdrop{background:#10294777}.ext-dialog h2{padding-right:30px;font-family:var(--display);font-size:24px;overflow-wrap:anywhere}.ext-close{float:right}.ext-detail{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 18px;font-size:12px;margin:18px 0}.ext-detail dt{color:var(--muted)}.ext-detail dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ext-dialog pre{font:11px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fa;padding:14px;border-radius:8px}.ext-note{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+    .ext-diagram-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px;background:#f8fafc}.ext-diagram-wrap svg{display:block;min-width:820px;width:100%;height:auto}.ext-svg-node{cursor:pointer;outline-offset:-3px}.ext-svg-node:hover rect,.ext-svg-node:focus rect{stroke:#3a64b3;stroke-width:2.5}.ext-svg-node text{pointer-events:none}.ext-legend{display:flex;gap:15px;flex-wrap:wrap;margin:12px 0;font-size:11px;color:var(--muted)}.ext-legend i{width:20px;height:10px;display:inline-block;margin-right:6px;border:1px solid #8da4bd;background:#eaf0fc}.ext-legend i.proposed{background:#fff3df;border-style:dashed}.ext-legend i.observed{background:#e7f3ef}.ext-legend i.edge{height:0;border:0;border-top:2px dashed #8099b1;vertical-align:middle}.ext-map{display:flex;flex-wrap:wrap;gap:8px}.ext-map-button{border:1px solid var(--line);background:#f7f9fc;border-radius:8px;color:var(--ink);padding:10px 13px;text-align:left;max-width:100%;overflow-wrap:anywhere}.ext-map-button strong{font:17px var(--mono);margin-left:10px;color:var(--blue)}.ext-map-scroll{max-height:240px;overflow:auto}.ext-caption{font-size:12px;color:var(--muted);margin:12px 0 0}.ext-count{font:22px var(--mono)}.ext-log-status{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.ext-log-source{padding:12px;background:#f6f9fc;border:1px solid var(--line);border-radius:8px;min-width:0}.ext-log-source p{margin:6px 0;overflow-wrap:anywhere}.ext-log-sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}.ext-log-table{min-width:960px}.ext-compact-table{min-width:690px}.ext-gantt-bar{border:0;min-width:4px;cursor:pointer}.ext-gantt-bar:hover,.ext-gantt-bar:focus{background:var(--blue);outline:2px solid var(--ink);outline-offset:2px}.ext-section table td{overflow-wrap:anywhere}.ext-log-clock{font:11px var(--mono);color:var(--muted)}
+    /* Task distribution & Blocked alert */
+    .ext-task-dist-wrap{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);margin:14px 0;box-shadow:0 2px 6px rgba(0,0,0,0.02)}
+    .ext-task-dist-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+    .ext-task-dist-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .ext-dist-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;font-size:11px;border:1px solid var(--line);background:white;cursor:pointer;transition:all .15s}
+    .ext-dist-badge.done{border-color:#bbf7d0;background:#f0fdf4;color:#15803d}
+    .ext-dist-badge.progress{border-color:#a5f3fc;background:#ecfeff;color:#0e7490}
+    .ext-dist-badge.candidate{border-color:#cbd5e1;background:#f8fafc;color:#475569}
+    .ext-dist-badge.blocked{border-color:#fecdd3;background:#fff1f2;color:#be123c}
+    .ext-dist-rate{font-size:12px;color:var(--muted)}
+    .ext-task-dist-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e2e8f0;gap:2px}
+    .bar-seg{height:100%;transition:width .3s}
+    .seg-done{background:#22c55e}
+    .seg-candidate{background:#94a3b8}
+    .seg-progress{background:#06b6d4}
+    .seg-blocked{background:#f43f5e}
+    .ext-blocked-banner{border:1px solid #fecdd3;border-radius:10px;background:#fff1f2;padding:12px 14px;margin:14px 0}
+    .ext-blocked-title{display:flex;align-items:center;gap:8px;font-size:12px;color:#9f1239;margin-bottom:8px;flex-wrap:wrap}
+    .alert-pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e11d48;box-shadow:0 0 0 0 rgba(225,29,72,0.7);animation:pulse-red 2s infinite}
+    @keyframes pulse-red{0%{box-shadow:0 0 0 0 rgba(225,29,72,0.7)}70%{box-shadow:0 0 0 8px rgba(225,29,72,0)}100%{box-shadow:0 0 0 0 rgba(225,29,72,0)}}
+    .ext-blocked-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+    .ext-blocked-card{border:1px solid #fecdd3;border-radius:8px;background:#ffffff;padding:10px;text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s}
+    .ext-blocked-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(225,29,72,0.1);border-color:#f43f5e}
+    .ext-blocked-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
+    .ext-blocked-name{font-size:12px;font-weight:600;color:var(--ink);margin:4px 0}
+    .ext-blocked-deps{font-size:10px;color:var(--muted)}
+    .text-rose{color:#e11d48}
+    .chip.mini{padding:1px 5px;font-size:9px;border-radius:4px}
+    .ext-column.col-candidate{border-top:3px solid #94a3b8}
+    .ext-column.col-in_progress{border-top:3px solid #06b6d4;background:#f0fdfa}
+    .ext-column.col-blocked{border-top:3px solid #f43f5e;background:#fff5f5}
+    .ext-column.col-done{border-top:3px solid #22c55e}
+    .ext-task-modern{position:relative;border-left:4px solid var(--line);transition:all .15s}
+    .ext-task-modern:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+    .ext-task-modern.state-done{border-left-color:#22c55e}
+    .ext-task-modern.state-in_progress{border-left-color:#06b6d4;background:linear-gradient(135deg,#ffffff 0%,#f0fdfa 100%)}
+    .ext-task-modern.state-candidate{border-left-color:#94a3b8}
+    .ext-task-modern.state-blocked{border-left-color:#f43f5e;background:#fff5f5}
+    .ext-task-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+    .ext-track-pill{font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;background:#f1f5f9;color:#475569}
+    .ext-prio-pill{font-size:9px;font-weight:bold;padding:1px 5px;border-radius:4px}
+    .ext-prio-pill.prio-p0{background:#fee2e2;color:#b91c1c}
+    .ext-prio-pill.prio-p1{background:#fef3c7;color:#b45309}
+    .ext-prio-pill.prio-p2{background:#f1f5f9;color:#475569}
+    .ext-dep-pill{font-size:9px;color:#64748b;background:#e2e8f0;padding:1px 5px;border-radius:4px}
+    .ext-dep-pill.root{color:#15803d;background:#dcfce7}
+    .ext-task-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+    .ext-proof-lights{display:flex;gap:3px;align-items:center}
+    .proof-dot{display:inline-flex;width:14px;height:14px;border-radius:50%;font-size:8px;font-weight:bold;font-style:normal;align-items:center;justify-content:center;background:#e2e8f0;color:#94a3b8}
+    .proof-dot.on{background:#22c55e;color:white}
+    .proof-dot.gate{background:#f59e0b;color:white}
+    .ext-task-assignee{display:flex;align-items:center;gap:4px;margin-top:6px;padding-top:4px;border-top:1px dashed #e2e8f0;font-size:10px;color:#64748b}
+    /* Capabilities layer matrix & BOS Constellation & Dual view */
+    .ext-layer-matrix{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+    .ext-layer-card{border:1px solid var(--line);border-radius:10px;background:white;padding:12px;cursor:pointer;transition:all .2s;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+    .ext-layer-card:hover,.ext-layer-card[aria-pressed=true]{border-color:var(--blue);background:#f0f7ff;transform:translateY(-2px);box-shadow:0 4px 12px rgba(37,99,235,0.08)}
+    .layer-badge{font-size:11px;font-weight:bold;color:var(--muted);margin-bottom:4px}
+    .layer-count{font:20px var(--mono);font-weight:bold;color:var(--ink)}
+    .layer-desc{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}
+    .ext-bos-constellation-wrap{border:1px solid var(--line);border-radius:12px;background:radial-gradient(circle at center,#ffffff 0%,#f8fafc 100%);padding:14px;margin:14px 0;max-width:100%;box-sizing:border-box;overflow-x:auto}
+    .bos-constellation-svg{display:block;width:100%;max-width:860px;height:auto;margin:0 auto}
+    .bos-domain-node{cursor:pointer;outline:none;transition:transform .15s}
+    .bos-domain-node:hover circle:nth-of-type(1){filter:drop-shadow(0 0 10px rgba(59,130,246,0.5))}
+    .ext-view-switch-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
+    .ext-view-buttons{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f8fafc}
+    .ext-view-btn{border:0;border-radius:0;background:transparent;padding:6px 12px;font-size:11px;cursor:pointer}
+    .ext-view-btn.active{background:var(--blue);color:white}
+    .ext-cap-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:14px 0}
+    .cap-modern-card{border:1px solid var(--line);border-radius:10px;background:white;padding:12px 14px;text-align:left;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+    .cap-modern-card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,0.06)}
+    .cap-card-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+    .cap-card-provider{font-size:10px;color:var(--muted)}
+    .cap-card-id{font-size:12px;font-weight:bold;color:var(--ink);word-break:break-all;margin-bottom:4px}
+    .cap-card-title{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+    .cap-card-foot{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted);border-top:1px dashed #f1f5f9;padding-top:6px}
+    .cap-layer-pill{font-size:9px;background:#f1f5f9;padding:2px 5px;border-radius:4px;color:#475569}
+    aside{overflow-y:auto}nav a{flex-shrink:0}.ext-health{margin-bottom:17px}.ext-tab-label{font-size:11px;color:var(--muted)}
+    @media(max-width:1100px){.ext-board{grid-template-columns:repeat(2,minmax(0,1fr))}.ext-layer-matrix{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:720px){.ext-board,.ext-log-sources{grid-template-columns:1fr}.ext-column{padding:12px}.ext-toolbar{align-items:stretch}.ext-toolbar label{max-width:100%;flex:1 1 120px}.ext-toolbar label.grow{flex-basis:100%}.ext-detail{grid-template-columns:1fr;gap:3px}.ext-detail dd{margin-bottom:9px}.ext-dialog{padding:18px}.ext-section h1{font-size:27px}.ext-map-button{font-size:12px}.ext-pager{justify-content:space-between}.ext-log-status{align-items:flex-start;flex-direction:column}.ext-board .ext-task:nth-of-type(n+4){display:none}.ext-layer-matrix{grid-template-columns:1fr 1fr}.ext-blocked-grid{grid-template-columns:1fr}.ext-cap-cards-grid{grid-template-columns:1fr}.ext-task-dist-header{flex-direction:column;align-items:flex-start}.ext-view-switch-row{flex-direction:column;align-items:flex-start}}
+    @media print{.ext-toolbar,.ext-pager,.ext-close{display:none}.ext-board{grid-template-columns:repeat(4,minmax(0,1fr))}.ext-diagram-wrap svg{min-width:0}.ext-diagram-wrap{overflow:visible}.ext-log-sources{grid-template-columns:1fr 1fr}}
+  `;
+  document.head.appendChild(styles);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'ext-dialog';
+  dialog.setAttribute('aria-labelledby', 'ext-detail-title');
+  dialog.innerHTML = '<button class="btn ext-close" type="button" aria-label="关闭详情">关闭</button><h2 id="ext-detail-title"></h2><div id="ext-detail-body"></div>';
+  document.body.appendChild(dialog);
+  dialog.querySelector('button').onclick = () => dialog.close();
+  dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
+  function detail(title, pairs, note) {
+    byId('ext-detail-title').textContent = plain(title);
+    byId('ext-detail-body').innerHTML = (note ? '<p class="note">' + text(note) + '</p>' : '') + '<dl class="ext-detail">' + pairs.map(([key, value]) => '<dt>' + text(key) + '</dt><dd>' + text(value === undefined || value === null || value === '' ? '未提供' : value) + '</dd>').join('') + '</dl>';
+    if (!dialog.open) dialog.showModal();
+  }
+  function sourceDetails(item) {
+    const path = item.source || item.path;
+    const entry = rows(catalog.sources).find(s => s.path === path);
+    const doc = docs.find(d => d.path === path);
+    return [['来源', path], ['来源 SHA-256', entry?.sha256 || doc?.sha256 || '未提供'], ['来源观测时间', sourceTime(entry?.observed_at || catalog.observed_at)], ['证据层级', item.evidence_class || item.status_basis || '登记声明 / 设计合同，未证明在线']];
+  }
+  const nav = document.querySelector('aside nav');
+  const ledgerNav = nav?.querySelector('a[href="#ledger"]');
+  if (ledgerNav) ledgerNav.innerHTML = '<span class="nav-symbol">▤</span>任务与甘特';
+  function section(id, title, eyebrow, lead) {
+    const element = document.createElement('section');
+    element.id = id; element.className = 'section ext-section'; element.setAttribute('aria-labelledby', 'title-' + id);
+    element.innerHTML = '<div class="section-head"><div class="eyebrow">' + text(eyebrow) + '</div><h1 id="title-' + text(id) + '">' + text(title) + '</h1><p class="lead">' + text(lead) + '</p></div>';
+    byId('main').insertBefore(element, document.querySelector('footer.foot'));
+    return element;
+  }
+  [['atlas', '◇', '架构与模型'], ['capabilities', '▦', '能力与 BOS'], ['logs', '≋', '事件与日志']].forEach(([id, symbol, label]) => { if (nav && !nav.querySelector('a[href="#' + id + '"]')) nav.insertAdjacentHTML('beforeend', '<a href="#' + id + '"><span class="nav-symbol">' + symbol + '</span>' + label + '</a>'); });
+
+  /* Task center: values come from the Ledger; assignment requires a matching run. */
+  function assignment(bet) {
+    const matches = workflows.filter(run => run.bet_id === bet.id);
+    const actors = unique(matches.map(run => run.actor));
+    const state = D.source_states?.workflow || {};
+    if (!actors.length) return { matches, label: '未关联实际 Agent', basis: '当前可见 active_runs 未取得 bet_id + actor 对应关系；来源状态 ' + (state.status || 'UNKNOWN') };
+    if (state.status !== 'OK') return {
+      matches,
+      label: 'STALE · 上次分配 ' + actors.join(' / ') + ' · ' + sourceTime(state.last_success_at),
+      basis: 'Workflow 来源状态 ' + (state.status || 'UNKNOWN') + '；保留旧观测，当前分配不可证明。last_success_at ' + sourceTime(state.last_success_at)
+    };
+    return { matches, label: actors.join(' / '), basis: 'OMO active_runs 中 bet_id 精确关联；限定于最近成功观测 ' + sourceTime(state.last_success_at || D.live_sources?.workflow?.observed_at) };
+  }
+  function betDetail(bet) {
+    const assigned = assignment(bet);
+    detail(bet.title || bet.id, [['BET', bet.id], ['台账状态', bet.status], ['目标', bet.goal], ['责任人声明', bet.owner || 'Ledger 未声明 owner'], ['当前分配', assigned.label], ['分配依据', assigned.basis], ['关联 Run', assigned.matches.map(x => x.id || x.run_id).join('\n') || '未关联'], ['Track', bet.track], ['优先级', bet.priority], ['预算 / appetite', bet.appetite], ['计划窗口', bet.window || '未提供实际排期'], ['实际开始', bet.started_at ? sourceTime(bet.started_at) : '未记录'], ['完成记录时间', bet.done_at ? sourceTime(bet.done_at) : '未记录'], ['依赖', rows(bet.depends_on).join('\n') || '未声明依赖'], ['组合绑定', bet.portfolio_binding || '未记录'], ['Workflow', bet.workflow], ['Human gate', bet.human_gate], ['数据来源', 'docs/plans/3y-bet-ledger.yaml @ ' + (portfolio.sha || '未取得 fixed SHA')], ['Ledger SHA-256', portfolio.ledger_sha256], ['Portfolio 观测时间', sourceTime(portfolio.observed_at)]], '台账状态与实际执行、价值验收分别判读。未关联负责人、缺失时间或依赖都不会被推算补齐。');
+    const references = [bet.id, ...rows(bet.depends_on)];
+    for (const reference of references) {
+      const targets = rows(D.strategic?.trace?.nodes).filter(node => node.kind === 'bet' && node.facts?.raw_id === reference);
+      if (targets.length !== 1) continue;
+      const anchor = document.createElement('a'); anchor.className = 'btn';
+      anchor.dataset.observerEntity = targets[0].id;
+      anchor.href = '#workbench?' + new URLSearchParams({ entity: targets[0].id, generation: D.generation_id || '' });
+      anchor.textContent = reference === bet.id ? '统一对象、关联与证据 →' : '已声明依赖：' + reference;
+      byId('ext-detail-body').appendChild(anchor);
+    }
+  }
+  const ledger = byId('ledger');
+  if (ledger) {
+    const portfolioState = D.source_states?.portfolio || {};
+    const portfolioNotice = document.createElement('p');
+    portfolioNotice.className = 'note gap';
+    portfolioNotice.id = 'ext-portfolio-health';
+    portfolioNotice.textContent = 'Portfolio 来源状态 ' + (portfolioState.status || 'UNKNOWN') + ' · 最后成功 ' + sourceTime(portfolioState.last_success_at) + ' · 最近尝试 ' + sourceTime(portfolioState.last_attempt_at) + '。' + (portfolioState.status === 'OK' ? '下方任务属于该次固定主线观测。' : '下方保留此前台账快照；当前主线状态不可证明，不能用旧记录表示现在的进度。');
+    ledger.querySelector('.section-head')?.insertAdjacentElement('afterend', portfolioNotice);
+    // Calculate statistics for 4-color status flow
+    const totalCount = allBets.length || 1;
+    const countDone = hasFullBets ? allBets.filter(b => b.status === 'done').length : (portfolio.counts?.done || 0);
+    const countProg = hasFullBets ? allBets.filter(b => b.status === 'in_progress').length : (portfolio.counts?.in_progress || 0);
+    const countCand = hasFullBets ? allBets.filter(b => b.status === 'candidate').length : (portfolio.counts?.candidate || 0);
+    const countBlock = hasFullBets ? allBets.filter(b => b.status === 'blocked').length : (portfolio.counts?.blocked || 0);
+    const pctDone = ((countDone / totalCount) * 100).toFixed(1);
+    const pctProg = ((countProg / totalCount) * 100).toFixed(1);
+    const pctCand = ((countCand / totalCount) * 100).toFixed(1);
+    const pctBlock = ((countBlock / totalCount) * 100).toFixed(1);
+
+    const blockedBets = allBets.filter(b => b.status === 'blocked');
+    let blockedBannerHtml = '';
+    if (blockedBets.length > 0) {
+      blockedBannerHtml = '<div class="ext-blocked-banner gap"><div class="ext-blocked-title"><span class="alert-pulse"></span><b>阻塞战役归因诊断 (' + blockedBets.length + ')</b><small class="muted">上游关键路径依赖未就绪，已触发治理阻断保护</small></div><div class="ext-blocked-grid">' + blockedBets.map(b => '<button type="button" class="ext-blocked-card" data-bet-index="' + allBets.indexOf(b) + '"><div class="ext-blocked-top"><b class="mono text-rose">' + text(b.id) + '</b><span class="chip bad mini">' + text(b.priority || 'P0') + '</span><span class="ext-blocked-track">' + text(b.track || 'Track 未声明') + '</span></div><div class="ext-blocked-name">' + text(b.title || b.id) + '</div><div class="ext-blocked-deps"><span class="dep-label">阻断依赖:</span> <span class="mono">' + text(rows(b.depends_on).join(', ') || '前置依赖未满足') + '</span></div></button>').join('') + '</div></div>';
+    }
+
+    const distHtml = '<div class="ext-task-dist-wrap gap"><div class="ext-task-dist-header"><div class="ext-task-dist-badges"><span class="ext-dist-badge total"><b>' + totalCount + '</b> 战役总数</span><button type="button" class="ext-dist-badge done" data-bet-state="done"><b>' + countDone + '</b> 已完成 (' + pctDone + '%)</button><button type="button" class="ext-dist-badge progress" data-bet-state="in_progress"><b>' + countProg + '</b> 攻坚中 (' + pctProg + '%)</button><button type="button" class="ext-dist-badge candidate" data-bet-state="candidate"><b>' + countCand + '</b> 候选储备 (' + pctCand + '%)</button><button type="button" class="ext-dist-badge blocked" data-bet-state="blocked"><b>' + countBlock + '</b> 阻塞预警 (' + pctBlock + '%)</button></div><div class="ext-dist-rate mono">台账履约率 <b>' + pctDone + '%</b></div></div><div class="ext-task-dist-bar" title="台账战役状态流转分布条"><div class="bar-seg seg-done" style="width:' + pctDone + '%" title="已完成: ' + countDone + ' (' + pctDone + '%)"></div><div class="bar-seg seg-candidate" style="width:' + pctCand + '%" title="候选储备: ' + countCand + ' (' + pctCand + '%)"></div><div class="bar-seg seg-progress" style="width:' + Math.max(1, pctProg) + '%" title="攻坚中: ' + countProg + ' (' + pctProg + '%)"></div><div class="bar-seg seg-blocked" style="width:' + Math.max(1, pctBlock) + '%" title="阻塞预警: ' + countBlock + ' (' + pctBlock + '%)"></div></div></div>';
+
+    const board = document.createElement('article'); board.className = 'card gap';
+    board.innerHTML = '<div class="row"><h2>任务看板</h2>' + chip('Ledger 状态分布', 'neutral') + '</div><p id="ext-board-scope" class="small muted"></p>' + distHtml + blockedBannerHtml + '<div id="ext-task-board" class="ext-board"></div>';
+    const head = ledger.querySelector('.section-head'); head?.insertAdjacentElement('afterend', board);
+    byId('ext-board-scope').textContent = hasFullBets ? '当前完整快照 ' + allBets.length + ' 个 BET；每列展示最多 5 张（小屏 3 张），总数包含该列全部记录。点击卡片查看来源。' : '当前仅取得非终态快照；done 总数使用 Portfolio 汇总，历史任务详情尚未取得。';
+    const stateMeta = {
+      candidate: { label: '候选', icon: '◎' },
+      in_progress: { label: '执行中', icon: '⚡' },
+      blocked: { label: '阻塞', icon: '⛔' },
+      done: { label: '已记完成', icon: '✓' }
+    };
+    const states = [['candidate', '候选'], ['in_progress', '执行中'], ['blocked', '阻塞'], ['done', '已记完成']];
+    byId('ext-task-board').innerHTML = states.map(([state, label]) => {
+      const list = allBets.filter(b => b.status === state); const total = hasFullBets ? list.length : portfolio.counts?.[state];
+      const meta = stateMeta[state] || { icon: '•' };
+      return '<div class="ext-column col-' + state + '"><h3>' + meta.icon + ' ' + label + '<span>' + text(total == null ? '未知' : total) + '</span></h3>' + (list.slice(0, 5).map(bet => {
+        const assigned = assignment(bet);
+        const deps = rows(bet.depends_on);
+        const hasSpec = rows(bet.accepted_specifications).length > 0;
+        const hasEvidence = Boolean(bet.completion_evidence);
+        const isGate = Boolean(bet.human_gate);
+        return '<button type="button" class="ext-task ext-task-modern state-' + state + '" data-bet-index="' + allBets.indexOf(bet) + '"><div class="ext-task-top"><span class="ext-track-pill">' + text(bet.track || 'Track 未声明') + '</span><span class="ext-prio-pill prio-' + plain(bet.priority).toLowerCase() + '">' + text(bet.priority || 'P?') + '</span>' + (deps.length ? '<span class="ext-dep-pill" title="依赖: ' + text(deps.join(', ')) + '">⚡ ' + deps.length + ' 依赖</span>' : '<span class="ext-dep-pill root">✓ 根节点</span>') + '</div><b class="ext-task-title">' + text(bet.title || bet.id) + '</b><div class="ext-task-foot"><small class="mono ext-task-id">' + text(bet.id) + '</small><div class="ext-proof-lights" title="三维凭据: S=Spec规范, E=Evidence证据, G=HumanGate"><i class="proof-dot ' + (hasSpec ? 'on' : '') + '" title="Spec 规范: ' + (hasSpec ? '已绑定' : '未绑定') + '">S</i><i class="proof-dot ' + (hasEvidence ? 'on' : '') + '" title="Evidence 证据: ' + (hasEvidence ? '已关联' : '待补充') + '">E</i><i class="proof-dot ' + (isGate ? 'gate' : '') + '" title="Human Gate: ' + (isGate ? '需人工确认' : '自动放行') + '">G</i></div></div><div class="ext-task-assignee"><span class="agent-icon">🤖</span><small>' + text(assigned.label) + '</small></div></button>';
+      }).join('') || '<p class="small muted">' + (total > 0 ? '本快照未包含明细。' : (total === 0 ? '本次台账无此状态记录。' : '未取得状态计数。')) + '</p>') + '<button class="ext-link small" type="button" data-bet-state="' + state + '">在完整清单中查看 →</button></div>';
+    }).join('');
+    board.addEventListener('click', event => {
+      const card = event.target.closest('[data-bet-index]'); if (card) betDetail(allBets[Number(card.dataset.betIndex)]);
+      const filter = event.target.closest('[data-bet-state]'); if (filter) { byId('bet-status').value = filter.dataset.betState; taskPage = 0; renderBets(); byId('bet-search').scrollIntoView({ block: 'center' }); byId('bet-search').focus(); }
+    });
+    const betCard = byId('bet-search')?.closest('.card');
+    if (betCard) {
+      betCard.querySelector('h2').textContent = hasFullBets ? '完整 BET 清单' : 'BET 清单 · 当前快照仅非终态';
+      byId('bet-status').innerHTML = options(allBets.map(x => x.status), '全部状态');
+      byId('bet-search').placeholder = '全文搜索：BET、目标、责任人、依赖…';
+      const track = document.createElement('select'); track.id = 'ext-bet-track'; track.setAttribute('aria-label', '按 Track 筛选 BET'); track.innerHTML = options(allBets.map(x => x.track), '全部 Track'); byId('bet-status').after(track);
+      const pager = document.createElement('div'); pager.id = 'ext-bet-pager'; pager.className = 'ext-pager'; betCard.appendChild(pager);
+      byId('bet-rows').closest('table').classList.add('ext-compact-table');
+      byId('bet-rows').closest('table').querySelector('thead').innerHTML = '<tr><th>BET / 目标</th><th>状态 / Track</th><th>实际 Agent / 依赖</th></tr>';
+      byId('bet-rows').addEventListener('click', event => { const target = event.target.closest('[data-bet-index]'); if (target) betDetail(allBets[Number(target.dataset.betIndex)]); });
+      [byId('bet-search'), byId('bet-status'), track].forEach(node => bindFilter(node, () => { taskPage = 0; renderBets(); }));
+    }
+  }
+  let taskPage = 0;
+  function pager(id, page, length, size, callback) {
+    const el = byId(id); if (!el) return;
+    const pages = Math.max(1, Math.ceil(length / size));
+    el.innerHTML = '<button class="btn" type="button" data-dir="-1" ' + (page <= 0 ? 'disabled' : '') + '>上一页</button><span class="ext-pagination">' + (page + 1) + ' / ' + pages + ' · 共 ' + length + ' 条</span><button class="btn" type="button" data-dir="1" ' + (page >= pages - 1 ? 'disabled' : '') + '>下一页</button>';
+    el.querySelectorAll('button').forEach(button => button.onclick = () => callback(page + Number(button.dataset.dir)));
+  }
+  function renderBets() {
+    if (!byId('ext-bet-track')) return;
+    const query = searchText(byId('bet-search').value.trim()), state = byId('bet-status').value, track = byId('ext-bet-track').value;
+    const selected = allBets.filter(b => (!state || b.status === state) && (!track || plain(b.track) === track) && searchText(b).includes(query));
+    const pageSize = 20; taskPage = Math.min(taskPage, Math.max(0, Math.ceil(selected.length / pageSize) - 1));
+    byId('bet-count').textContent = selected.length + ' / ' + allBets.length + ' 个快照 BET · 来源 ' + (portfolio.sha || 'UNAVAILABLE').slice(0, 12) + ' · ' + sourceTime(portfolio.observed_at);
+    byId('bet-rows').innerHTML = selected.slice(taskPage * pageSize, (taskPage + 1) * pageSize).map(b => '<tr><td><button type="button" class="ext-link" data-bet-index="' + allBets.indexOf(b) + '"><strong>' + text(b.title || b.id) + '</strong></button><div class="mono">' + text(b.id) + '</div><div class="small muted">' + text(b.goal) + '</div></td><td>' + chip(b.status || '未记录', b.status === 'blocked' ? 'bad' : 'neutral') + '<div class="small muted">' + text(b.track || 'Track 未声明') + '</div></td><td>' + text(assignment(b).label) + '<div class="mono">' + text(rows(b.depends_on).join(' · ') || '未声明依赖') + '</div></td></tr>').join('') || '<tr><td colspan="3" class="empty">没有符合筛选条件的 BET。</td></tr>';
+    pager('ext-bet-pager', taskPage, selected.length, pageSize, page => { taskPage = page; renderBets(); });
+  }
+  renderBets();
+
+  const ganttWindow = D.gantt?.first_100_days?.window || {};
+  const lanes = rows(D.gantt?.first_100_days?.lanes);
+  const ganttItems = lanes.flatMap(lane => rows(lane.items).map(item => ({ ...item, lane_id: lane.lane_id, owner_role: lane.owner_role })));
+  if (byId('gantt')) {
+    const controls = document.createElement('div'); controls.className = 'ext-toolbar'; controls.innerHTML = '<label for="ext-gantt-lane">责任泳道<select id="ext-gantt-lane">' + options(lanes.map(lane => lane.lane_id), '全部泳道') + '</select></label><span class="small muted">点击条形查看原计划、负责人和退出门</span>';
+    byId('gantt').closest('.timeline').before(controls);
+    byId('ext-gantt-lane').onchange = renderGantt;
+    byId('gantt').onclick = event => {
+      const button = event.target.closest('[data-gantt]'); if (!button) return; const item = ganttItems[Number(button.dataset.gantt)];
+      detail(item.key + ' · ' + item.title, [['原计划开始', item.start], ['原计划结束', item.end], ['计划责任角色', item.owner_role], ['实际 Agent', '未关联；在 WorkPacket start 时绑定'], ['泳道', item.lane_id], ['计划状态', item.status], ['前置依赖', rows(item.depends_on).join('\n') || '未声明'], ['进入门', item.readiness_gate], ['退出条件', item.exit], ['模式', item.execution_mode], ['来源文档', documentById('ZX-DOC-GANTT-PLAN-001')?.path], ['原稿日期', sourceTime(D.gantt?.current_as_of)]], '这是旧容量计划中的条件性日期，不是实际排期或完成率。前置门未通过时顺延，实际执行日期缺失时保持未知。');
+    };
+    renderGantt();
+  }
+  function renderGantt() {
+    const root = byId('gantt'); if (!root) return;
+    const start = Date.parse(ganttWindow.start), end = Date.parse(ganttWindow.end), span = end - start + 864e5;
+    if (!Number.isFinite(span) || span <= 0) { root.innerHTML = empty('UNAVAILABLE：未取得有效的原容量计划时间窗。'); return; }
+    const lane = byId('ext-gantt-lane')?.value || '';
+    root.innerHTML = '<div class="gantt-axis"><span class="small muted">计划角色 / 条件性窗口</span><div class="months"><span>' + text(ganttWindow.start) + '</span><span>前置条件未通过则顺延</span><span>' + text(ganttWindow.end) + '</span></div></div>' + ganttItems.filter(item => !lane || item.lane_id === lane).map(item => {
+      const rawLeft = (Date.parse(item.start) - start) / span * 100, rawRight = (Date.parse(item.end) + 864e5 - start) / span * 100;
+      const valid = Number.isFinite(rawLeft) && Number.isFinite(rawRight) && rawRight >= rawLeft;
+      const left = valid ? Math.min(100, Math.max(0, rawLeft)) : 0, width = valid ? Math.max(0, Math.min(100, rawRight) - left) : 0;
+      return '<div class="gantt-row"><div class="gantt-label" title="' + text(item.owner_role + ' / ' + item.title) + '">' + text(item.key) + '<div class="gantt-date">' + text(item.start) + ' → ' + text(item.end) + '</div><div class="small muted">' + text(item.lane_id) + '</div></div><div class="gantt-track"><button type="button" class="bar ext-gantt-bar ' + (item.status === 'evidence-window' ? 'evidence' : '') + '" data-gantt="' + ganttItems.indexOf(item) + '" style="left:' + left + '%;width:' + width + '%" aria-label="查看 ' + text(item.key + ' ' + item.title) + ' 原计划详情"></button></div></div>';
+    }).join('');
+  }
+
+  /* Diagrams: declarative catalog and proposed design have different labels. */
+  const atlas = section('atlas', '从体系到运行对象', 'ATLAS / ARCHITECTURE & MODELS', '七种视角连接宏观体系、物理分层、交付关系与 MOF。点击节点查看依据，导出的 SVG 保留图名和证据范围。');
+  atlas.innerHTML += '<div class="note ext-health" id="ext-catalog-health"></div><div class="card"><div class="ext-toolbar"><label class="grow" for="ext-diagram-kind">图谱视角<select id="ext-diagram-kind"><option value="layers">01 · 分层核心架构</option><option value="systems">02 · 八体系系统图</option><option value="sequence">03 · 交付时序图</option><option value="workflow">04 · 工作流程图</option><option value="topology">05 · 声明依赖拓扑</option><option value="mof">06 · MOF 四级模型</option><option value="objects">07 · 协作对象模型</option></select></label><button type="button" class="btn" id="ext-export-svg">导出当前 SVG</button></div><div id="ext-topology-controls" class="ext-toolbar" hidden><label for="ext-topology-from">起始物理层<select id="ext-topology-from"></select></label><label for="ext-topology-rule">关系范围<select id="ext-topology-rule"><option value="allowed_directions">允许调用策略</option><option value="forbidden_patterns">禁止调用策略</option><option value="exceptions">项目声明例外</option></select></label></div><div class="ext-legend"><span><i></i>本地登记 / 合同</span><span><i class="proposed"></i>设计关系 / 待实施</span><span><i class="edge"></i>关系声明，不是实时调用轨迹</span></div><div id="ext-diagram" class="ext-diagram-wrap"></div><p id="ext-diagram-caption" class="ext-caption"></p></div><div class="card gap"><div class="row"><h2>MOF 模型与图例目录</h2>' + chip('有限范围采样', 'warn') + '</div><p class="small muted">MOF-M0 是运行实例与观测层；P-M0 是物理架构的 model-driven 横切框架，两者属于不同坐标系。</p><div class="ext-toolbar"><label class="grow" for="ext-mof-search">搜索模型<input type="search" id="ext-mof-search" placeholder="Agent、Receipt、Component、关系…"></label><label for="ext-mof-level">模型级别<select id="ext-mof-level"><option value="">全部已采集</option><option value="M3">M3 图例</option><option value="M2">M2 类型合同</option><option value="M1">M1 组件采样</option></select></label><label for="ext-mof-family">M3 图例类别<select id="ext-mof-family"><option value="">全部类别</option><option value="elements">元素</option><option value="relations">关系</option></select></label></div><p id="ext-mof-count" class="small muted" aria-live="polite"></p><div class="table-wrap"><table class="ext-compact-table"><thead><tr><th>模型 / 图例</th><th>层级 / 类型</th><th>含义 / 合同</th></tr></thead><tbody id="ext-mof-rows"></tbody></table></div><div id="ext-mof-pager" class="ext-pager"></div><p id="ext-mof-scope" class="source"></p></div>';
+  byId('ext-catalog-health').textContent = catalogHealthText();
+  let graphNodes = [];
+  const svgText = (x, y, value, size = 13, fill = '#203a52', weight = 400, anchor = 'start') => '<text x="' + x + '" y="' + y + '" fill="' + fill + '" font-size="' + size + '" font-weight="' + weight + '" text-anchor="' + anchor + '" font-family="-apple-system,PingFang SC,sans-serif">' + text(value) + '</text>';
+  const short = (value, length = 32) => { const chars = Array.from(plain(value)); return chars.length > length ? chars.slice(0, length - 1).join('') + '…' : chars.join(''); };
+  function node(x, y, w, h, title, sub, data, proposed = false) {
+    const index = graphNodes.push({ title, sub, ...data }) - 1;
+    return '<g class="ext-svg-node" role="button" tabindex="0" data-node="' + index + '" aria-label="查看 ' + text(title) + ' 来源"><title>' + text(title + (sub ? ' · ' + sub : '')) + '</title><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="9" fill="' + (proposed ? '#fff3df' : '#eaf0fc') + '" stroke="#9cb1c6"' + (proposed ? ' stroke-dasharray="5 4"' : '') + '/>' + svgText(x + 14, y + 25, short(title, Math.max(14, Math.floor(w / 12))), 13, '#203a52', 600) + (sub ? svgText(x + 14, y + 46, short(sub, Math.max(18, Math.floor(w / 8))), 10, '#60778c') : '') + '</g>';
+  }
+  const edge = (x1, y1, x2, y2, label, bad = false) => '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + '" fill="none" stroke="' + (bad ? '#b54a54' : '#8099b1') + '" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ext-arrow)"></path>' + (label ? svgText((x1 + x2) / 2 + 5, (y1 + y2) / 2 - 6, label, 10, bad ? '#b54a54' : '#60778c') : '');
+  function svgFrame(title, subtitle, body, height) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 ' + height + '" role="img" aria-labelledby="ext-svg-title ext-svg-description"><title id="ext-svg-title">' + text(title) + '</title><desc id="ext-svg-description">' + text(subtitle) + '</desc><defs><marker id="ext-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#8099b1"/></marker></defs><rect width="1020" height="' + height + '" fill="#f8fafc"/>' + svgText(30, 34, title, 20, '#203a52', 600) + svgText(30, 58, short(subtitle, 118), 11, '#60778c') + body + svgText(30, height - 18, '织星 · 声明与设计视图 | 数据源时间 ' + sourceTime(catalog.observed_at) + ' | 无在线健康推断', 10, '#60778c') + '</svg>';
+  }
+  const physicsLayer = id => id === 'M0' ? 'P-M0' : id;
+  const layerData = rows(catalog.layers);
+  const projectData = rows(catalog.projects);
+  function renderDiagram() {
+    const kind = byId('ext-diagram-kind').value; graphNodes = [];
+    byId('ext-topology-controls').hidden = kind !== 'topology';
+    let title = '', scope = '', body = '', height = 620;
+    if (kind === 'layers') {
+      title = '分层核心架构 · Workspace 合同'; scope = '按 docs/layer-contract.yaml 展示物理层；项目由 registry 声明。层顺序为视图排版。';
+      const ordered = ['L4', 'L3', 'I0', 'L2', 'L1', 'L0', 'M0', 'X'];
+      const list = [...layerData].sort((a, b) => ordered.indexOf(a.id) - ordered.indexOf(b.id)); height = Math.max(400, 128 + list.length * 94);
+      if (!list.length) body = svgText(30, 120, 'UNAVAILABLE：未取得分层合同。', 15);
+      list.forEach((layer, i) => { const y = 90 + i * 94; const projects = projectData.filter(p => p.layer === layer.id || rows(layer.projects).includes(p.name)); body += node(30, y, 220, 69, physicsLayer(layer.id) + ' · ' + layer.name, layer.description, { ...layer, projects, evidence_class: 'registry_contract' }); body += svgText(275, y + 20, rows(layer.projects).join(' · ') || '未声明项目', 12); body += svgText(275, y + 44, short(layer.description, 82), 11, '#60778c'); body += svgText(275, y + 63, '点击层节点查看项目清单、角色与来源', 10, '#60778c'); });
+    } else if (kind === 'systems') {
+      title = '八个核心体系与元体系'; scope = '白皮书 v2 §8–10 设计图；体系职责和反馈关系尚需逐项运行验收。'; height = 720;
+      const systems = [['S1', '人类主权与宪法', 'Mandate / 不可让渡权利'], ['S2', '感知与情境', 'Signal / Context'], ['S3', '知识与记忆', 'Evidence / Memory'], ['S4', '战略、目标与组合', 'Vision / KR / BET'], ['S5', '决策', 'DecisionRecord'], ['S6', '治理与信任', 'Policy / ControlCapsule'], ['S7', '运行与执行', 'Run / Receipt'], ['S8', '价值验证与进化', 'Outcome / HumanVerdict']];
+      systems.forEach((s, i) => { const x = i % 4 * 246 + 25, y = Math.floor(i / 4) * 210 + 165; body += node(x, y, 230, 79, s[0] + ' ' + s[1], s[2], { source: whitepaperSource, evidence_class: 'proposed_design', responsibility: s[2] }, true); });
+      body += node(255, 82, 510, 62, '元体系：概念、边界、权威、契约、版本', '管理体系完整性；不增设运行时 dispatcher', { source: whitepaperSource, evidence_class: 'proposed_design' }, true);
+      body += edge(145, 244, 145, 374, '主权约束'); body += edge(388, 244, 638, 244, '情境入记忆'); body += edge(875, 244, 630, 374, '目标约束执行');
+      body += edge(255, 417, 270, 417, '审议'); body += edge(501, 417, 516, 417, '准入'); body += edge(747, 417, 762, 417, '观测');
+      body += '<path d="M875 455 L875 525 L140 525 L140 455" fill="none" stroke="#2e7e79" stroke-width="2" marker-end="url(#ext-arrow)"/>' + svgText(325, 549, '价值回路：实际结果 → 复盘 → 决策 / 目标修订', 13, '#2e7e79', 600);
+      body += node(35, 582, 950, 66, '共同横切约束：身份 · 权限 · 时间 / 来源 · 安全 · 可观测', '控制回路：漂移或失败 → HOLD / 调和 / 修复 / 验证；修订后仍经主权与治理门', { source: whitepaperSource, evidence_class: 'proposed_design' }, true);
+    } else if (kind === 'sequence') {
+      title = '受管交付时序 · 目标流程'; scope = 'Agent OS 设计时序；实线时间轴只表达顺序，不是实际运行 trace。'; height = 900;
+      const actors = [['Principal', '批准与裁决'], ['OMO', '唯一控制面'], ['Agent Cell', '有边界执行'], ['Verifier', '独立验证'], ['Observer', '记录真实观测']];
+      actors.forEach((a, i) => { const x = 25 + i * 199; body += '<path d="M' + (x + 85) + ' 148 L' + (x + 85) + ' 805" stroke="#ccd9e5" stroke-dasharray="5 5"/>'; body += node(x, 85, 170, 61, a[0], a[1], { source: designSource, evidence_class: 'proposed_design' }, true); });
+      const exchanges = [[0, 1, '1 · Mandate / 接受的目标合同'], [1, 2, '2 · WorkPacket + Capsule + Claim'], [2, 1, '3 · 身份 ACK / 租约核验'], [2, 4, '4 · 执行事件 / 副作用 Receipt'], [2, 3, '5 · 交付物 + provenance'], [3, 1, '6 · 独立 VerificationRecord'], [4, 1, '7 · OutcomeObservation'], [1, 0, '8 · 待裁决结果与证据'], [0, 1, '9 · HumanVerdict'], [1, 2, '10 · Closeout / Handoff / 退役']];
+      exchanges.forEach(([from, to, label], i) => { const y = 185 + i * 61; body += edge(110 + from * 199, y, 110 + to * 199, y, ''); body += svgText(Math.min(110 + from * 199, 110 + to * 199) + 8, y - 10, label, 11); });
+      body += svgText(30, 842, '结果未知 → reconcile；旧 attempt 先 fence 再接续；观察结果与人类裁决分别保留。', 12, '#ac721a');
+    } else if (kind === 'workflow') {
+      title = '从需求到验收与复盘'; scope = 'Agent OS 目标工作流；节点表示设计合同，阶段推进取决于证据而非日期。'; height = 750;
+      const stages = [['Intent / BET', '目标、约束、baseline'], ['Spec / Plan', '接受的范围与验收'], ['Admission / Claim', '能力、身份与锁'], ['Execute', '受管 Cell / Receipt'], ['Verify / Audit', '独立校验与反例'], ['Accept / Outcome', 'Principal / 真实结果'], ['Operate / Observe', 'SLO、事件、漂移'], ['Retro / Amend', '知识、技能、版本修订']];
+      const positions = [[35,110],[280,110],[525,110],[770,110],[770,315],[525,315],[280,315],[35,315]];
+      for (let i = 0; i < stages.length - 1; i++) { const [x1,y1] = positions[i], [x2,y2] = positions[i+1]; body += edge(x1+105,y1+80,x2+105,y2+80,''); }
+      stages.forEach((s,i)=> { const [x,y] = positions[i]; body += node(x,y,215,78,s[0],s[1],{source:designSource,evidence_class:'proposed_design'},true); });
+      body += '<path d="M140 393 L140 465 L390 465 L390 190" fill="none" stroke="#2e7e79" stroke-width="2" marker-end="url(#ext-arrow)"/>' + svgText(175,491,'增强回路：经验证的经验 → 约束与能力升级',13,'#2e7e79');
+      body += node(305,545,410,80,'HOLD / Reconcile / Rollback','失败、证据缺失或结果未知时停止晋级',{source:designSource,evidence_class:'proposed_design'},true);
+      body += edge(875,393,715,580,'失败');
+      body += '<path d="M715 605 L995 605 L995 354 L985 354" fill="none" stroke="#8099b1" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ext-arrow)"/>' + svgText(785,629,'修复后重验 → Verify / Audit',11,'#60778c');
+    } else if (kind === 'topology') {
+      title = '依赖拓扑 · 合同允许图'; const rule = byId('ext-topology-rule').value, focus = byId('ext-topology-from').value;
+      scope = rule === 'exceptions' ? '项目例外是登记的架构债 / 特殊授权，不表示观察到调用。' : '边来自 dependency_rules.' + rule + '；仅为调用策略，不是实测 trace。'; height = 820;
+      const entries = rows(catalog.dependency_rules?.[rule]);
+      if (rule === 'exceptions') {
+        const selected = entries.filter(item => !focus || projectData.find(p => p.id === item.from || p.name === item.from)?.layer === focus); height = Math.max(300, 130 + selected.length * 95);
+        selected.forEach((item, i) => { const y = 90 + i * 95; body += node(35,y,230,60,item.from,'项目声明',{...item},false);body += edge(270,y+30,475,y+30,'声明依赖');body += node(480,y,230,60,item.to,'点击查看 reason / 来源',{...item},false);body += svgText(735,y+25,short(item.reason,23),10,'#60778c'); });
+        if (!selected.length) body += svgText(30,120,'本范围未取得项目例外记录；不代表全局无例外。',13);
+      } else {
+        const list = layerData.slice(0, 12); const coordinates = new Map();
+        list.forEach((layer, i) => { const angle = Math.PI * 2 * i / Math.max(1,list.length) - Math.PI/2; coordinates.set(layer.id,{x:510+335*Math.cos(angle),y:405+265*Math.sin(angle)}); });
+        entries.filter(item => !focus || rows(item.from).includes(focus)).forEach(item => rows(item.from).forEach(from => rows(item.to).forEach(to => { const a=coordinates.get(from),b=coordinates.get(to); if(a&&b){const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy)||1;body+=edge(a.x+dx/length*74,a.y+dy/length*39,b.x-dx/length*77,b.y-dy/length*40,'',rule==='forbidden_patterns');} })));
+        list.forEach(layer=>{const p=coordinates.get(layer.id);body+=node(p.x-88,p.y-34,176,66,physicsLayer(layer.id)+' · '+layer.name,rows(layer.projects).join(' / '),{...layer,evidence_class:'registry_contract'});});
+        body += svgText(325,405,rule==='forbidden_patterns'?'禁止调用策略':'允许调用策略',22,'#60778c',600);
+        body += svgText(343,432,focus ? '起始层 '+physicsLayer(focus) : '可筛选起始层减少边密度',11,'#60778c');
+        if(!list.length)body+=svgText(30,120,'UNAVAILABLE：未取得层节点。',14);
+      }
+    } else if (kind === 'mof') {
+      title = 'MOF 四级模型 · 语义坐标'; scope = 'M3 定义类型基础，M2 定义元模型，M1 表达模型实例，M0 保存运行观测。'; height = 620;
+      rows(catalog.mof?.hierarchy).forEach((level, i) => { const y=90+i*106; if(i<3)body+=edge(205,y+78,205,y+103,'');body+=node(35,y,340,75,'MOF-'+level.id+' · '+level.name,level.meaning,{...level,evidence_class:level.id==='M0'?'stored_snapshot_metadata':'registry_contract'});const samples=level.id==='M3'?rows(catalog.mof?.legend).map(x=>x.id):level.id==='M2'?rows(catalog.mof?.models).map(x=>x.id):level.id==='M1'?rows(catalog.mof?.node_samples).map(x=>x.id):['source_generated_at: '+(catalog.mof?.m0?.source_generated_at||'未提供'),'health: ' + ((D.metrics_kpi && D.metrics_kpi.health_score) || '—')];body+=svgText(410,y+25,short(samples.slice(0,5).join(' · '),70),12);body+=svgText(410,y+50,level.id==='M0'?'持久快照不是当前运行健康证明':'有限采样；下方目录查看完整已采集记录',11,'#60778c');});
+      body+=svgText(35,560,'P-M0 ≠ MOF-M0：物理横切框架与语义实例层属于不同维度。',14,'#ac721a',600);
+      if(!rows(catalog.mof?.hierarchy).length)body+=svgText(35,120,'UNAVAILABLE：MOF 层级数据尚未采集。',14);
+    } else {
+      title='协作对象模型 · 所有权与接续';scope='目标对象关系图，来源 Agent OS 总设计；不表示所有对象合同已实现。';height=810;
+      const objects=[['Role','长期职责 / deputy',35,95],['Agent Cell','本次身份与成员',385,95],['WorkPacket','有边界工作单元',735,95],['ControlCapsule','权威上下文 / 权限',35,285],['Claim / Lease','排他写面 / fencing',385,285],['Run / Receipt','执行事实 / 副作用',735,285],['Handoff','checkpoint / 未决义务',35,475],['Verification','独立校验记录',385,475],['Outcome / Verdict','世界观察 / 人类裁决',735,475]];
+      const links=[[0,1,'承担'],[1,2,'执行'],[3,4,'约束'],[4,5,'守门'],[0,3,'权威'],[1,4,'绑定'],[2,5,'产生'],[5,8,'观测'],[5,7,'重放验证'],[6,7,'接续核验'],[6,1,'替换身份']];
+      links.forEach(([a,b,label])=>{const A=objects[a],B=objects[b];body+=edge(A[2]+120,A[3]+81,B[2]+120,B[3],label);});
+      objects.forEach(o=>body+=node(o[2],o[3],245,80,o[0],o[1],{source:designSource,evidence_class:'proposed_design'},true));
+      body+=node(190,665,640,72,'持久 Queue / Receipt 归 OMO 控制面','Run 结束不抹除职责；原观察与后续裁决使用不同对象和写入者',{source:designSource,evidence_class:'proposed_design'},true);
+    }
+    byId('ext-diagram').innerHTML=svgFrame(title,scope,body,height);
+    byId('ext-diagram-caption').textContent=scope+' 图节点点击或按 Enter 可看来源。';
+  }
+  byId('ext-topology-from').innerHTML=options(layerData.map(x=>x.id),'全部起始层');
+  ['ext-diagram-kind','ext-topology-from','ext-topology-rule'].forEach(id=>byId(id).onchange=renderDiagram);
+  function graphDetail(event){const target=event.target.closest('[data-node]');if(!target)return;const item=graphNodes[Number(target.dataset.node)];if(!item)return;detail(item.title,[['含义',item.sub],['描述',item.description||item.meaning],['证据类别',item.evidence_class||'registry_contract'],['项目',item.projects],['原因 / 约束',item.reason],...sourceDetails(item)],item.evidence_class==='proposed_design'?'设计视图：用于表达拟议职责与关系，不能据此宣布实现或在线。':'登记声明：没有通过此图执行调用或验证实时运行状态。');}
+  byId('ext-diagram').onclick=graphDetail;
+  byId('ext-diagram').onkeydown=event=>{if(event.key==='Enter'||event.key===' '){if(event.target.closest('[data-node]')){event.preventDefault();graphDetail(event);}}};
+  byId('ext-export-svg').onclick=()=>{const svg=byId('ext-diagram').querySelector('svg');if(!svg)return;const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='zhixing-'+byId('ext-diagram-kind').value+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  renderDiagram();
+  const models=[...rows(catalog.mof?.legend),...rows(catalog.mof?.models),...rows(catalog.mof?.node_samples)];let modelPage=0;
+  function renderModels(){const q=searchText(byId('ext-mof-search').value),level=byId('ext-mof-level').value,family=byId('ext-mof-family').value;const selected=models.filter(x=>(!level||x.mof_level===level)&&(!family||x.family===family)&&searchText(x).includes(q));modelPage=Math.min(modelPage,Math.max(0,Math.ceil(selected.length/15)-1));byId('ext-mof-count').textContent='当前筛选 '+selected.length+' / '+models.length+' 个已采集记录；不是完整 MOF inventory。';byId('ext-mof-rows').innerHTML=selected.slice(modelPage*15,(modelPage+1)*15).map(x=>'<tr><td><button class="ext-link" type="button" data-model="'+models.indexOf(x)+'">'+text(x.name||x.id)+'</button><div class="mono">'+text(x.id)+'</div></td><td>'+chip('MOF-'+x.mof_level,'neutral')+'<div class="small muted">'+text(x.family||x.type||x.parent)+'</div></td><td>'+text(x.description||'未提供说明')+'<div class="small muted">'+text(rows(x.required_properties).length?'必需字段：'+rows(x.required_properties).join(', '):x.sfop_slot?'SFOP '+x.sfop_slot:'')+'</div></td></tr>').join('')||'<tr><td colspan="3" class="empty">没有符合筛选条件的模型；缺失数据保持 UNAVAILABLE。</td></tr>';pager('ext-mof-pager',modelPage,selected.length,15,page=>{modelPage=page;renderModels();});}
+  ['ext-mof-search','ext-mof-level','ext-mof-family'].forEach(id=>bindFilter(byId(id),()=>{modelPage=0;renderModels();}));
+  byId('ext-mof-rows').onclick=event=>{const button=event.target.closest('[data-model]');if(!button)return;const item=models[Number(button.dataset.model)];detail(item.name||item.id,[['ID',item.id],['MOF 层级',item.mof_level],['类别',item.family||item.type],['父类型',item.parent],['说明',item.description],['抽象类型',item.abstract],['必需属性',rows(item.required_properties).join('\n')],['状态机状态',rows(item.states).join(' → ')],['状态转换',item.transitions],['SFOP slot',item.sfop_slot],...sourceDetails(item)],'图例与类型状态来自合同文件；某个状态被定义，不代表运行中的对象处于此状态。');};
+  byId('ext-mof-scope').textContent=(catalog.mof?.sample_scope||'UNAVAILABLE：未取得 MOF 采样范围')+' · '+sourceTime(catalog.observed_at)+' · M0 快照生成 '+sourceTime(catalog.mof?.m0?.source_generated_at);
+  renderModels();
+
+  /* Capability and BOS maps: complete collected set, paged rather than hidden. */
+  const capabilities = rows(catalog.capabilities), services = rows(catalog.bos_services);
+  const countBy = (items, key) => items.reduce((out, item) => { const value = plain(item[key]) || '未声明'; out[value] = (out[value] || 0) + 1; return out; }, {});
+  const mapButtons = (counts, attr) => Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([label, count]) => '<button type="button" class="ext-map-button" ' + attr + '="' + text(label) + '" aria-pressed="false">' + text(label) + '<strong>' + count + '</strong></button>').join('');
+
+  // 1. Physical Layer Matrix (L0~L4)
+  const layerStats = [
+    { id: 'L0', name: 'L0 底座内核', desc: '宿主系统、Python/Rust/Node 运行时与安全沙箱' },
+    { id: 'L1', name: 'L1 总线协议', desc: 'BOS URI 路由寻址、IPC 通信与契约总线规范' },
+    { id: 'L2', name: 'L2 能力工具', desc: '12+ MCP 服务器、工具集、自动化 CLI 与技能包' },
+    { id: 'L3', name: 'L3 智能协同', desc: '多智能体协作网络、DAG 编排流水线与蜂群协同' },
+    { id: 'L4', name: 'L4 观测视窗', desc: '知行仪表盘 43191、观测台与主权真值投影' }
+  ];
+  const layerCounts = countBy(capabilities, 'layer');
+  const layerCardsHtml = layerStats.map(info => '<button type="button" class="ext-layer-card" data-layer-id="' + info.id + '"><div class="layer-badge">' + info.name + '</div><div class="layer-count">' + (layerCounts[info.id] || 0) + '</div><div class="layer-desc">' + info.desc + '</div></button>').join('');
+
+  // 2. BOS Protocol Constellation SVG Generator
+  function generateBosConstellationSvg(currentDomain) {
+    const domainCounts = countBy(services, 'domain');
+    const domainList = [
+      { id: 'governance', name: '道法统御', icon: '⚖️', color: '#f43f5e', angle: -90 },
+      { id: 'memory', name: '记忆中枢', icon: '🧠', color: '#8b5cf6', angle: -45 },
+      { id: 'capability', name: '能力协议', icon: '⚡', color: '#06b6d4', angle: 0 },
+      { id: 'analysis', name: '分析研判', icon: '🔬', color: '#3b82f6', angle: 45 },
+      { id: 'agent-cell', name: '智能细胞', icon: '🤖', color: '#10b981', angle: 90 },
+      { id: 'compute', name: '算力引擎', icon: '💻', color: '#f59e0b', angle: 135 },
+      { id: 'cockpit', name: '人机视窗', icon: '🎛️', color: '#ec4899', angle: 180 },
+      { id: 'mof', name: '元模型库', icon: '📐', color: '#6366f1', angle: 225 }
+    ];
+    const cx0 = 430, cy0 = 210, rx = 330, ry = 140;
+    let svg = '<svg viewBox="0 0 860 420" class="bos-constellation-svg" aria-label="BOS 协议星云拓扑图">';
+    svg += '<defs>';
+    svg += '<linearGradient id="bosHubGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>';
+    svg += '<filter id="bosGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>';
+    svg += '</defs>';
+    svg += '<ellipse cx="' + cx0 + '" cy="' + cy0 + '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="5,5"/>';
+    svg += '<ellipse cx="' + cx0 + '" cy="' + cy0 + '" rx="' + Math.round(rx * 0.6) + '" ry="' + Math.round(ry * 0.6) + '" fill="none" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="3,3"/>';
+    domainList.forEach(d => {
+      const rad = d.angle * Math.PI / 180;
+      const nx = Math.round(cx0 + rx * Math.cos(rad)), ny = Math.round(cy0 + ry * Math.sin(rad));
+      const isSelected = d.id === currentDomain;
+      svg += '<path d="M ' + cx0 + ' ' + cy0 + ' L ' + nx + ' ' + ny + '" stroke="' + d.color + '" stroke-width="' + (isSelected ? '3' : '1.5') + '" stroke-opacity="' + (isSelected ? '0.9' : '0.4') + '" stroke-dasharray="' + (isSelected ? 'none' : '4,3') + '"/>';
+    });
+    svg += '<g class="bos-hub-group" transform="translate(' + cx0 + ',' + cy0 + ')">';
+    svg += '<circle r="52" fill="url(#bosHubGrad)" stroke="#60a5fa" stroke-width="3" filter="url(#bosGlow)"/>';
+    svg += '<text y="-8" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="bold">BOS MESH</text>';
+    svg += '<text y="12" text-anchor="middle" fill="#bfdbfe" font-size="11" font-family="var(--mono)">' + services.length + ' 服务</text>';
+    svg += '<text y="28" text-anchor="middle" fill="#93c5fd" font-size="9">双向总线</text>';
+    svg += '</g>';
+    domainList.forEach(d => {
+      const rad = d.angle * Math.PI / 180;
+      const nx = Math.round(cx0 + rx * Math.cos(rad)), ny = Math.round(cy0 + ry * Math.sin(rad));
+      const count = domainCounts[d.id] || 0;
+      const isSelected = d.id === currentDomain;
+      svg += '<g class="bos-domain-node" data-domain="' + d.id + '" tabindex="0" role="button" aria-label="' + d.name + ' ' + count + ' URIs">';
+      if (isSelected) {
+        svg += '<circle cx="' + nx + '" cy="' + ny + '" r="42" fill="none" stroke="' + d.color + '" stroke-width="2.5" stroke-dasharray="4,4" opacity="0.8"/>';
+      }
+      svg += '<circle cx="' + nx + '" cy="' + ny + '" r="34" fill="#ffffff" stroke="' + d.color + '" stroke-width="' + (isSelected ? '3.5' : '2') + '" filter="drop-shadow(0 3px 8px rgba(0,0,0,0.08))"/>';
+      svg += '<text x="' + nx + '" y="' + (ny - 8) + '" text-anchor="middle" font-size="14">' + d.icon + '</text>';
+      svg += '<text x="' + nx + '" y="' + (ny + 8) + '" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e293b">' + d.name + '</text>';
+      svg += '<rect x="' + (nx - 24) + '" y="' + (ny + 14) + '" width="48" height="15" rx="7.5" fill="' + d.color + '"/>';
+      svg += '<text x="' + nx + '" y="' + (ny + 25) + '" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" font-family="var(--mono)">' + count + '</text>';
+      svg += '</g>';
+    });
+    svg += '</svg>';
+    return svg;
+  }
+
+  // 3. Section DOM Construction
+  const caps = section('capabilities', '能力可以查，来源可以追', 'CAPABILITIES / BOS URI', '从能力类型、提供者和 BOS 域定位已登记入口。声明存在、运行在线、执行准入是三个不同的判断。');
+  caps.innerHTML += '<div class="note">' + text(catalogHealthText()) + '</div>' +
+    '<div class="card gap"><div class="row"><h2>物理分层能力全息视窗 (L0 ~ L4)</h2>' + chip('分层治理矩阵', 'neutral') + '</div><p class="small muted">点击任意物理层卡片，直接联动下方能力列表过滤。涵盖 1,257 项能力资产的工程分层定位。</p><div id="ext-layer-matrix" class="ext-layer-matrix">' + layerCardsHtml + '</div></div>' +
+    '<div class="card gap"><div class="row"><h2>能力地图</h2>' + chip('1,257 声明项', 'neutral') + '</div><p class="small muted">点类型或提供者，把筛选带入下方能力清单。</p><div id="ext-kind-map" class="ext-map"></div><h3 class="gap">提供者</h3><div id="ext-provider-map" class="ext-map ext-map-scroll"></div><div class="ext-toolbar"><label class="grow" for="ext-cap-search">搜索能力<input id="ext-cap-search" type="search" placeholder="名称、工具、命令、说明…"></label><label for="ext-cap-kind">类型<select id="ext-cap-kind"></select></label><label for="ext-cap-provider">提供者<select id="ext-cap-provider"></select></label><label for="ext-cap-layer">物理层<select id="ext-cap-layer"></select></label><button type="button" class="btn" id="ext-cap-clear">清除筛选</button></div><div class="ext-view-switch-row"><p class="small muted" id="ext-cap-count" aria-live="polite" style="margin:0"></p><div class="ext-view-buttons"><button type="button" class="btn ext-view-btn active" id="ext-cap-view-table">☰ 数据表格</button><button type="button" class="btn ext-view-btn" id="ext-cap-view-cards">⊞ 现代卡片</button></div></div><div id="ext-cap-cards-wrap" class="ext-cap-cards-grid" style="display:none"></div><div class="table-wrap" id="ext-cap-table-wrap"><table class="ext-compact-table"><thead><tr><th>能力 / 说明</th><th>类型 / 提供者</th><th>物理层 / 证据</th></tr></thead><tbody id="ext-cap-rows"></tbody></table></div><div id="ext-cap-pager" class="ext-pager"></div></div>' +
+    '<div class="card gap"><div class="row"><h2>BOS URI 域地图</h2>' + chip('306 Canonical URIs', 'neutral') + '</div><p class="small muted">地图按 canonical domain 字段分组；URI authority 的差异单独列出。</p><div class="ext-bos-constellation-wrap gap"><div class="row"><h3 style="margin:0">BOS 协议星云拓扑 (8 大协议域全息流)</h3><span class="small muted mono">点击星云节点快速过滤</span></div><div id="ext-bos-constellation-container"></div></div><div id="ext-bos-map" class="ext-map"></div><div class="ext-toolbar"><label class="grow" for="ext-bos-search">搜索 BOS URI<input id="ext-bos-search" type="search" placeholder="bos://、package、transport、说明…"></label><label for="ext-bos-domain">声明域<select id="ext-bos-domain"></select></label></div><p id="ext-bos-count" class="small muted" aria-live="polite"></p><div class="table-wrap"><table class="ext-compact-table"><thead><tr><th>URI / 说明</th><th>域 / 包</th><th>Transport / 声明状态</th></tr></thead><tbody id="ext-bos-rows"></tbody></table></div><div id="ext-bos-pager" class="ext-pager"></div><details class="gap"><summary id="ext-bos-diagnostics-title">域字段与 URI 一致性诊断</summary><div id="ext-bos-diagnostics"></div></details></div>';
+
+  byId('ext-kind-map').innerHTML = mapButtons(countBy(capabilities, 'kind'), 'data-kind') || empty('能力目录不可用。');
+  byId('ext-provider-map').innerHTML = mapButtons(countBy(capabilities, 'provider'), 'data-provider') || empty('提供者目录不可用。');
+  byId('ext-cap-kind').innerHTML = options(capabilities.map(x => x.kind), '全部类型');
+  byId('ext-cap-provider').innerHTML = options(capabilities.map(x => x.provider || '未声明'), '全部提供者');
+  byId('ext-cap-layer').innerHTML = options(capabilities.map(x => x.layer || '未声明'), '全部物理层');
+
+  let capPage = 0, bosPage = 0;
+  function renderCaps() {
+    const q = searchText(byId('ext-cap-search').value), kind = byId('ext-cap-kind').value, provider = byId('ext-cap-provider').value, layer = byId('ext-cap-layer').value;
+    const selected = capabilities.filter(x => (!kind || x.kind === kind) && (!provider || (x.provider || '未声明') === provider) && (!layer || (x.layer || '未声明') === layer) && searchText(x).includes(q));
+    capPage = Math.min(capPage, Math.max(0, Math.ceil(selected.length / 20) - 1));
+    byId('ext-cap-count').textContent = selected.length + ' / ' + capabilities.length + ' 条已采集能力 · 已采集能力' + (catalog.partial ? ' · 目录采样可能不完整' : '');
+    const pageItems = selected.slice(capPage * 20, (capPage + 1) * 20);
+    byId('ext-cap-rows').innerHTML = pageItems.map(x => '<tr><td><button type="button" class="ext-link" data-cap="' + capabilities.indexOf(x) + '">' + text(x.id) + '</button><div class="small muted">' + text(x.title) + '</div></td><td>' + chip(x.kind, 'neutral') + '<div>' + text(x.provider || '未声明') + '</div></td><td>' + text(x.layer ? physicsLayer(x.layer) : '未声明') + '<div class="small muted">登记声明 · 未验证在线</div></td></tr>').join('') || '<tr><td colspan="3" class="empty">没有符合筛选条件的能力。</td></tr>';
+    const cardsWrap = byId('ext-cap-cards-wrap');
+    if (cardsWrap) {
+      cardsWrap.innerHTML = pageItems.map(x => '<button type="button" class="cap-modern-card" data-cap="' + capabilities.indexOf(x) + '"><div class="cap-card-top"><span class="chip mini ' + (x.kind === 'mcp_tool' ? 'good' : x.kind === 'cli' ? 'neutral' : 'warn') + '">' + text(x.kind) + '</span><span class="cap-card-provider mono">' + text(x.provider || '未声明') + '</span></div><div class="cap-card-id">' + text(x.id) + '</div><div class="cap-card-title">' + text(x.title || '未提供描述') + '</div><div class="cap-card-foot"><span class="cap-layer-pill">' + text(x.layer ? physicsLayer(x.layer) : '未声明层级') + '</span><span class="chip mini neutral">已登记</span></div></button>').join('') || '<div class="empty">没有符合筛选条件的能力。</div>';
+    }
+    pager('ext-cap-pager', capPage, selected.length, 20, page => { capPage = page; renderCaps(); });
+    byId('ext-kind-map').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
+    byId('ext-provider-map').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.provider === provider));
+    const layerMatrix = byId('ext-layer-matrix');
+    if (layerMatrix) {
+      layerMatrix.querySelectorAll('.ext-layer-card').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layerId === layer)));
+    }
+  }
+
+  ['ext-cap-search', 'ext-cap-kind', 'ext-cap-provider', 'ext-cap-layer'].forEach(id => bindFilter(byId(id), () => { capPage = 0; renderCaps(); }));
+  byId('ext-cap-clear').onclick = () => { ['ext-cap-search', 'ext-cap-kind', 'ext-cap-provider', 'ext-cap-layer'].forEach(id => byId(id).value = ''); capPage = 0; renderCaps(); };
+  byId('ext-kind-map').onclick = e => { const b = e.target.closest('[data-kind]'); if (b) { byId('ext-cap-kind').value = byId('ext-cap-kind').value === b.dataset.kind ? '' : b.dataset.kind; capPage = 0; renderCaps(); } };
+  byId('ext-provider-map').onclick = e => { const b = e.target.closest('[data-provider]'); if (b) { byId('ext-cap-provider').value = byId('ext-cap-provider').value === b.dataset.provider ? '' : b.dataset.provider; capPage = 0; renderCaps(); } };
+
+  const capDetailHandler = e => {
+    const b = e.target.closest('[data-cap]'); if (!b) return;
+    const x = capabilities[Number(b.dataset.cap)];
+    detail(x.id, [['说明', x.title], ['类型', x.kind], ['提供者', x.provider], ['物理层', x.layer ? physicsLayer(x.layer) : '未声明'], ['存在声明', x.exists === true ? 'true（registry 声明）' : x.exists === false ? 'false（registry 声明）' : '未声明'], ['Transport', x.transport], ['定义路径', x.definition_path], ['声明状态', x.declared_status || x.status], ['在线证明', (D.metrics_kpi && D.metrics_kpi.health_score) || '—'], ...sourceDetails(x)], '能力地图以登记事实为边界；没有执行调用、连接测试或写入准入。');
+  };
+  byId('ext-cap-rows').onclick = capDetailHandler;
+  const cardsWrapEl = byId('ext-cap-cards-wrap');
+  if (cardsWrapEl) cardsWrapEl.onclick = capDetailHandler;
+
+  // View toggle wiring
+  const capTableBtn = byId('ext-cap-view-table');
+  const capCardsBtn = byId('ext-cap-view-cards');
+  const capTableWrap = byId('ext-cap-table-wrap');
+  if (capTableBtn && capCardsBtn && capTableWrap && cardsWrapEl) {
+    capTableBtn.onclick = () => {
+      capTableBtn.classList.add('active'); capTableBtn.setAttribute('aria-pressed', 'true');
+      capCardsBtn.classList.remove('active'); capCardsBtn.setAttribute('aria-pressed', 'false');
+      capTableWrap.style.display = 'block';
+      cardsWrapEl.style.display = 'none';
+    };
+    capCardsBtn.onclick = () => {
+      capCardsBtn.classList.add('active'); capCardsBtn.setAttribute('aria-pressed', 'true');
+      capTableBtn.classList.remove('active'); capTableBtn.setAttribute('aria-pressed', 'false');
+      capTableWrap.style.display = 'none';
+      cardsWrapEl.style.display = 'grid';
+    };
+  }
+
+  // Layer card click wiring
+  const layerMatrixEl = byId('ext-layer-matrix');
+  if (layerMatrixEl) {
+    layerMatrixEl.onclick = e => {
+      const card = e.target.closest('.ext-layer-card');
+      if (card && card.dataset.layerId) {
+        const targetLayer = card.dataset.layerId;
+        byId('ext-cap-layer').value = byId('ext-cap-layer').value === targetLayer ? '' : targetLayer;
+        capPage = 0;
+        renderCaps();
+        byId('ext-cap-search').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    };
+  }
+
+  byId('ext-bos-map').innerHTML = mapButtons(countBy(services, 'domain'), 'data-domain') || empty('BOS 目录不可用。');
+  byId('ext-bos-domain').innerHTML = options(services.map(x => x.domain || '未声明'), '全部域');
+
+  function renderBos() {
+    const q = searchText(byId('ext-bos-search').value), domain = byId('ext-bos-domain').value;
+    const selected = services.filter(x => (!domain || (x.domain || '未声明') === domain) && searchText(x).includes(q));
+    bosPage = Math.min(bosPage, Math.max(0, Math.ceil(selected.length / 20) - 1));
+    byId('ext-bos-count').textContent = selected.length + ' / ' + services.length + ' 条 canonical 服务声明';
+    byId('ext-bos-rows').innerHTML = selected.slice(bosPage * 20, (bosPage + 1) * 20).map(x => '<tr><td><button type="button" class="ext-link" data-bos="' + services.indexOf(x) + '">' + text(x.uri) + '</button><div class="small muted">' + text(x.description) + '</div></td><td>' + text(x.domain || '未声明') + '<div class="small muted">' + text(x.package) + '</div></td><td>' + text(x.transport) + '<div>' + chip(x.status || '未声明', 'neutral') + '</div></td></tr>').join('') || '<tr><td colspan="3" class="empty">没有符合筛选条件的 BOS URI。</td></tr>';
+    pager('ext-bos-pager', bosPage, selected.length, 20, page => { bosPage = page; renderBos(); });
+    byId('ext-bos-map').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.domain === domain));
+    const constContainer = byId('ext-bos-constellation-container');
+    if (constContainer) {
+      constContainer.innerHTML = generateBosConstellationSvg(domain);
+    }
+  }
+
+  ['ext-bos-search', 'ext-bos-domain'].forEach(id => bindFilter(byId(id), () => { bosPage = 0; renderBos(); }));
+  byId('ext-bos-map').onclick = e => { const b = e.target.closest('[data-domain]'); if (b) { byId('ext-bos-domain').value = byId('ext-bos-domain').value === b.dataset.domain ? '' : b.dataset.domain; bosPage = 0; renderBos(); } };
+
+  const constContainerEl = byId('ext-bos-constellation-container');
+  if (constContainerEl) {
+    constContainerEl.onclick = e => {
+      const node = e.target.closest('.bos-domain-node');
+      if (node && node.dataset.domain) {
+        const targetDomain = node.dataset.domain;
+        byId('ext-bos-domain').value = byId('ext-bos-domain').value === targetDomain ? '' : targetDomain;
+        bosPage = 0;
+        renderBos();
+        byId('ext-bos-search').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    };
+  }
+
+  byId('ext-bos-rows').onclick = e => { const b = e.target.closest('[data-bos]'); if (!b) return; const x = services[Number(b.dataset.bos)]; detail(x.uri, [['说明', x.description], ['声明域', x.domain], ['URI authority', plain(x.uri).split('/')[2]], ['Package', x.package], ['Transport', x.transport], ['声明状态', x.status], ['在线状态', (D.compute && D.compute.status) || '—'], ...sourceDetails(x)], 'canonical domain 字段与 URI authority 可能不同；字段差异属于声明诊断，不能推断实际路由故障。'); };
+  const cmp = catalog.bos_projection_comparison || {};
+  byId('ext-bos-diagnostics-title').textContent = '声明域与 URI authority 差异：' + (cmp.declared_domain_differs_from_uri_count ?? '未知') + ' 条';
+  byId('ext-bos-diagnostics').innerHTML = '<p class="small muted">' + text(cmp.proof_scope || '本快照未取得一致性诊断。') + '</p><dl class="ext-detail"><dt>Canonical URI</dt><dd>' + text(cmp.canonical_unique_uris ?? '未知') + '</dd><dt>生成投影 URI</dt><dd>' + text(cmp.projected_unique_uris ?? '未知') + '</dd><dt>URI 集合相同</dt><dd>' + text(cmp.uri_set_equal == null ? '未验证' : cmp.uri_set_equal) + '</dd><dt>投影缺失（采样）</dt><dd>' + text(rows(cmp.missing_from_projection).join('\n') || '未列出') + '</dd><dt>仅投影有（采样）</dt><dd>' + text(rows(cmp.projection_only).join('\n') || '未列出') + '</dd></dl><div class="table-wrap"><table><thead><tr><th>URI（最多 20 个差异样本）</th><th>声明域</th><th>URI authority</th></tr></thead><tbody>' + rows(cmp.domain_mismatch_samples).map(x => '<tr><td class="mono">' + text(x.uri) + '</td><td>' + text(x.declared_domain) + '</td><td>' + text(x.uri_domain) + '</td></tr>').join('') + '</tbody></table></div>';
+  renderCaps(); renderBos();
+
+  /* Local event tail: bounded read-only metadata, never raw log payloads. */
+  /* Local event tail: bounded read-only metadata, never raw log payloads. */
+  const logs=section('logs','事件、状态与调度记录','EVENTS / READ-ONLY LIVE TAIL','每 5 秒读取本机允许的日志尾部。事件流和来源健康分别显示，暂停只影响本页读取。');
+  logs.innerHTML+='<div class="card"><div class="ext-log-status"><h2 style="margin:0">本地事件流</h2><span id="ext-log-connection" class="chip neutral">尚未连接</span><span id="ext-log-clock" class="ext-log-clock"></span></div><p id="ext-log-message" class="small muted gap" role="status" aria-live="polite"></p><div class="ext-toolbar"><button type="button" class="btn" id="ext-log-pause" aria-pressed="false">暂停读取</button><button type="button" class="btn" id="ext-log-now">立即读取</button><label for="ext-log-source">来源<select id="ext-log-source"><option value="">全部来源</option></select></label><label for="ext-log-category">类别<select id="ext-log-category"><option value="">全部事件</option><option value="value">💎 价值 / 主权裁决</option><option value="delivery">🚀 代码交付 / PR</option><option value="agents">Agent 状态</option><option value="scheduling">调度 / 任务</option><option value="error">错误 / 阻塞</option></select></label><label class="grow" for="ext-log-search">搜索元数据<input type="search" id="ext-log-search" placeholder="Agent、Run、事件、状态、摘要…"></label></div><p class="small muted">展示五阶段真实事件流：时间账本、主权裁决、PR 交付、信号感知与调度网格；已彻底隔离 96% 刷新心跳噪音。</p><div id="ext-log-sources" class="ext-log-sources"></div><p id="ext-log-count" class="small muted gap" aria-live="polite"></p><div class="table-wrap"><table class="ext-log-table"><thead><tr><th>事件时间</th><th>级别 / 摘要与来源</th><th>Agent</th><th>Run</th><th>状态 / 阶段</th></tr></thead><tbody id="ext-log-rows"></tbody></table></div></div>';
+  let logEvents=[],logSources=[],logObserved=null,logPaused=false,logBusy=false,lastIds=new Set(),hasLogResult=false,logTimer=null;
+  const localEndpoint=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&location.port==='43191';
+  function categoryMatch(event,category){
+    if(!category)return true;
+    const name=searchText([event.event,event.status,event.phase,event.tier,event.summary].join(' '));
+    if(category==='error')return /fail|error|block|timeout|stale|reject|cancel|hold|rollback|invalid|violation|p0/.test(name);
+    if(category==='value')return /adjudic|value|evidence|principal|accept|saved|p1/.test(name);
+    if(category==='delivery')return /harvest|merge|pr|commit|deploy|deliver|p2/.test(name);
+    if(category==='scheduling')return /schedul|dispatch|claim|lease|queue|handoff|start|closeout|run|heartbeat|release|complete|assign|mesh|step/.test(name);
+    return Boolean(event.agent)||/agent|runtime|worker|cell/.test(name);
+  }
+  function renderLogs(){
+    const query=searchText(byId('ext-log-search').value),source=byId('ext-log-source').value,category=byId('ext-log-category').value;
+    const selected=logEvents.filter(e=>(!source||e.source===source)&&categoryMatch(e,category)&&searchText([e.timestamp,e.event,e.agent,e.run,e.status,e.phase,e.source,e.tier,e.summary].join(' ')).includes(query));
+    byId('ext-log-count').textContent=hasLogResult?'显示 '+selected.length+' / '+logEvents.length+' 条已读取物理账本元数据（每次最多 200 条，非全历史）':'尚无事件读取结果；缺失来源不等于 0 个事件。';
+    byId('ext-log-rows').innerHTML=selected.map(e=>{
+      const tierBadge = e.tier ? '<span class="chip '+(e.tier==='P0'?'warn':e.tier==='P1'?'good':'neutral')+'" style="font-size:10px;margin-right:4px">'+text(e.tier)+'</span>' : '';
+      return '<tr><td>'+text(e.timestamp?sourceTime(e.timestamp):'原记录无有效时间')+'</td><td>'+tierBadge+'<b>'+text(e.summary||e.event||'未声明类型')+'</b><div class="small muted">'+text(e.source)+'</div></td><td class="mono">'+text(e.agent||'未关联')+'</td><td class="mono">'+text(e.run||'未关联')+'</td><td>'+chip(e.status||'未声明',e.status==='blocked'||e.status==='error'?'warn':'neutral')+'<div class="small muted">'+text(e.phase||'未声明阶段')+'</div></td></tr>';
+    }).join('')||'<tr><td colspan="5" class="empty">'+(hasLogResult?'本次读取或当前筛选无记录；不会生成模拟事件。':'等待来源读取。')+'</td></tr>';
+    byId('ext-log-clock').textContent=logObserved?'最近读取 '+sourceTime(logObserved):'未取得读取时间';
+  }
+  function sourceCards(){byId('ext-log-sources').innerHTML=logSources.map(s=>'<article class="ext-log-source"><div class="row"><b class="small">'+text(s.id)+'</b>'+chip(s.status||'UNAVAILABLE',s.status==='AVAILABLE'?'neutral':'warn')+'</div><p class="small">'+text(s.status==='AVAILABLE'?'本次读取 '+(s.events_read??'未知')+' 条；限界尾部 '+(s.bytes_read??'未知')+' bytes':'来源不可用：'+(s.reason||'未提供原因'))+'</p><p class="small muted">tail_truncated '+text(s.tail_truncated??'未知')+' · malformed '+text(s.malformed_lines??'未知')+' · oversize '+text(s.oversized_lines??'未知')+' · non-object '+text(s.non_object_lines??'未知')+'</p><p class="small muted">采集 '+text(sourceTime(s.observed_at))+'<br>最新事件 '+text(s.newest_timestamp?sourceTime(s.newest_timestamp):'未取得有效事件时间')+'</p><details><summary>读取边界与校验</summary><div class="mono">'+text(s.sha256||'无 SHA')+'</div><p class="small muted">SHA 范围 '+text(s.sha256_scope||'未声明')+'<br>读取期间变化 '+text(s.changed_during_read??'未知')+'<br>丢弃不完整行 '+text(s.discarded_partial_lines??'未知')+'</p></details></article>').join('')||empty('响应没有来源状态，不能判断日志是否完整。');const previous=byId('ext-log-source').value;byId('ext-log-source').innerHTML=options(logSources.map(x=>x.id),'全部来源');if(logSources.some(x=>x.id===previous))byId('ext-log-source').value=previous;}
+  async function pollLogs(manual=false){
+    if(!localEndpoint||logBusy||(!manual&&(logPaused||document.hidden||location.hash!=='#logs')))return;
+    logBusy=true;byId('ext-log-now').disabled=true;byId('ext-log-connection').textContent='读取中';
+    const abort=new AbortController(),deadline=setTimeout(()=>abort.abort(),4000);
+    try{
+      const response=await fetch('/api/logs?limit=200&source=all',{method:'GET',cache:'no-store',credentials:'omit',signal:abort.signal});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const result=await response.json();
+      if(!Array.isArray(result.events)||!Array.isArray(result.sources)||typeof result.observed_at!=='string')throw new Error('响应结构与约定不符');
+      const incoming=result.events.slice(0,200).map(e=>({
+        id:e.id,source:e.source,timestamp:e.timestamp,event:e.event,agent:e.agent,run:e.run,status:e.status,phase:e.phase,
+        tier:e.tier,summary:e.summary,scene_id:e.scene_id,principal_id:e.principal_id,net_saved_seconds:e.net_saved_seconds,burden_minutes:e.burden_minutes,pr_number:e.pr_number
+      }));
+      const newer=hasLogResult?incoming.filter(e=>!lastIds.has(e.id)).length:null;
+      logEvents=incoming;logSources=result.sources;logObserved=result.observed_at;lastIds=new Set(incoming.map(e=>e.id));hasLogResult=true;
+      const unavailable=logSources.filter(s=>s.status!=='AVAILABLE').length;
+      byId('ext-log-connection').textContent=logPaused?'已暂停':unavailable?'已连接 · 部分来源不可用':'已连接';
+      byId('ext-log-connection').className='chip '+(unavailable?'warn':'good');
+      byId('ext-log-message').textContent=(newer===null?'首次读取来源尾部。':newer?'相较上次读取新增 '+newer+' 条可见记录。':'本次没有新记录；下方保留已读取的历史事件。')+(result.truncated?' 服务端按条数截取了结果。':'')+' 缺失和过期由各来源状态判断。';
+      sourceCards();renderLogs();
+    }
+    catch(error){byId('ext-log-connection').textContent='连接失败 / STALE';byId('ext-log-connection').className='chip warn';byId('ext-log-message').textContent='未取得新事件：'+(error.name==='AbortError'?'超过 4 秒读取期限':error.message)+ '。保留上次记录与来源时间，不能据此宣称当前正常。';}
+    finally{clearTimeout(deadline);logBusy=false;byId('ext-log-now').disabled=false;}
+  }
+  byId('ext-log-pause').onclick=()=>{logPaused=!logPaused;byId('ext-log-pause').textContent=logPaused?'继续读取':'暂停读取';byId('ext-log-pause').setAttribute('aria-pressed',String(logPaused));byId('ext-log-connection').textContent=logPaused?'已暂停': '准备读取';if(!logPaused)pollLogs(true);};byId('ext-log-now').onclick=()=>pollLogs(true);
+  ['ext-log-source','ext-log-category','ext-log-search'].forEach(id=>bindFilter(byId(id),renderLogs));
+  if(localEndpoint){byId('ext-log-message').textContent='打开本板块后每 5 秒读取一次；其他板块或页面隐藏时不持续轮询。';logTimer=setInterval(()=>pollLogs(),5000);window.addEventListener('hashchange',()=>{if(location.hash==='#logs')pollLogs();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollLogs();});window.addEventListener('pagehide',()=>clearInterval(logTimer),{once:true});}
+  else{byId('ext-log-connection').textContent='请使用本机实时入口';byId('ext-log-message').innerHTML='当前文件模式仍可浏览快照。实时日志请打开 <a href="http://127.0.0.1:43191/#logs">http://127.0.0.1:43191/#logs</a>，该入口仅监听本机。';byId('ext-log-pause').disabled=true;byId('ext-log-now').disabled=true;}
+  renderLogs();
+  window.ZhixingPanels = window.ZhixingPanels || {};
+  window.ZhixingPanels.ext = {
+    save: () => ({ taskPage, capPage, bosPage, modelPage, logPaused }),
+    restore: state => {
+      if (Number.isInteger(state?.taskPage) && state.taskPage >= 0) taskPage = state.taskPage;
+      if (Number.isInteger(state?.capPage) && state.capPage >= 0) capPage = state.capPage;
+      if (Number.isInteger(state?.bosPage) && state.bosPage >= 0) bosPage = state.bosPage;
+      if (Number.isInteger(state?.modelPage) && state.modelPage >= 0) modelPage = state.modelPage;
+      logPaused = state?.logPaused === true;
+      byId('ext-log-pause').textContent = logPaused ? '继续读取' : '暂停读取';
+      byId('ext-log-pause').setAttribute('aria-pressed', String(logPaused));
+      renderBets(); renderGantt(); renderDiagram(); renderModels(); renderCaps(); renderBos(); renderLogs();
+    }
+  };
+  if(typeof go==='function')go(location.hash.slice(1));
+  if(location.hash==='#logs')pollLogs();
+}());

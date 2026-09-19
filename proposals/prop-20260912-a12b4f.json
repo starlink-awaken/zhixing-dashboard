@@ -1,0 +1,30 @@
+{
+  "id": "prop-20260912-a12b4f",
+  "agent_id": "Resident-AutoHealer[business]",
+  "proposal_type": "self_healing",
+  "title": "[自愈] 修复业务面：场景卡 inbox-to-decision 已达 30 样本",
+  "description": "【自动检出漂移】业务面：场景卡 inbox-to-decision 已达 30 样本\n\n【影响分析】处于 shadow 阶段，已满足晋级 assisted/supervised 条件\n\n【建议措施】通过 Agent 提案工作台提交晋级申请，请求Principal主权裁决\n【自愈修复命令】`mcp: zhixing_submit_proposal(proposal_type='scene_card_promotion', ...)`",
+  "payload": {
+    "impact_summary": "消除 business 面漂移，预计提升健康度评分至 100%",
+    "diff_summary": "--- a/.omo/standards/scene-cards-v3.yaml\n+++ b/.omo/standards/scene-cards-v3.yaml\n@@ -82,2 +82,3 @@\n-  lifecycle_stage: shadow\n+  lifecycle_stage: assisted\n+  calibrated_samples: 30\n",
+    "actions": [
+      "pre_flight_check: health_radar --verify-drift drift-02",
+      "execute_remediation: mcp: zhixing_submit_proposal(proposal_type='scene_card_promotion', ...)",
+      "post_verification: make ssot-guardian && make ssot-sync"
+    ],
+    "tags": [
+      "#autonomous-healing",
+      "#active-drift",
+      "#drift:drift-02",
+      "#business"
+    ],
+    "drift_id": "drift-02",
+    "remediation_cmd": "mcp: zhixing_submit_proposal(proposal_type='scene_card_promotion', ...)"
+  },
+  "status": "approved",
+  "created_at": "2026-09-12T14:04:10.516517+00:00",
+  "adjudicated_at": "2026-09-15T07:08:08.316745+00:00",
+  "adjudicator": "Principal",
+  "reviewer_note": "Approved by Sovereign Owner Principal (符合治理准入规范，准予固化)",
+  "audit_digest": "sha256:69201582add9a168fd3c237f44fad39e48fe5b392918c00d382423300101feea"
+}

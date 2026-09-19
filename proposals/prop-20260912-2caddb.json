@@ -1,0 +1,30 @@
+{
+  "id": "prop-20260912-2caddb",
+  "agent_id": "Resident-AutoHealer[knowledge]",
+  "proposal_type": "self_healing",
+  "title": "[自愈] 修复知识面：历史临时文档已收敛至归档区",
+  "description": "【自动检出漂移】知识面：历史临时文档已收敛至归档区\n\n【影响分析】需确保所有顶层引用均是指针化路径\n\n【建议措施】运行 `make ssot-guardian` 确保 SSOT 索引一致\n【自愈修复命令】`make ssot-guardian && make ssot-sync`",
+  "payload": {
+    "impact_summary": "消除 knowledge 面漂移，预计提升健康度评分至 100%",
+    "diff_summary": "--- a/governance/remediation.sh\n+++ b/governance/remediation.sh\n@@ -1,2 +1,3 @@\n+ # Auto-generated healing patch for drift-03\n+ make ssot-guardian && make ssot-sync\n",
+    "actions": [
+      "pre_flight_check: health_radar --verify-drift drift-03",
+      "execute_remediation: make ssot-guardian && make ssot-sync",
+      "post_verification: make ssot-guardian && make ssot-sync"
+    ],
+    "tags": [
+      "#autonomous-healing",
+      "#active-drift",
+      "#drift:drift-03",
+      "#knowledge"
+    ],
+    "drift_id": "drift-03",
+    "remediation_cmd": "make ssot-guardian && make ssot-sync"
+  },
+  "status": "approved",
+  "created_at": "2026-09-12T14:04:10.516628+00:00",
+  "adjudicated_at": "2026-09-15T07:08:25.671783+00:00",
+  "adjudicator": "Principal",
+  "reviewer_note": "Approved by Sovereign Owner Principal (符合治理准入规范，准予固化)",
+  "audit_digest": "sha256:0c1014da9d290b37cd637c5c1222ce9d8f7bddbef4f4c17413d0353d6bfc4575"
+}
