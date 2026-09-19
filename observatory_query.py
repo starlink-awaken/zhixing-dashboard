@@ -838,44 +838,45 @@ class ObservationIndex:
                 'honesty': 'counts derived from current snapshot; missing fields remain null/NO_DATA',
             }
         elif operation in ('agent/next-actions', 'next-actions'):
-            actions = [
-                {
-                    'id': 'ACT-NEXT-001',
-                    'title': '顶栏浅色设计系统重构与视觉一致性收敛',
-                    'plane': 'asset',
-                    'status': 'completed',
-                    'prerequisites': ['A1-A5 基础环境就绪'],
-                    'recommended_command': 'node test_topline_light_theme_e2e.cjs',
-                    'blocking_sentinel': None,
-                    'owner': 'antigravity'
-                },
-                {
-                    'id': 'ACT-NEXT-002',
-                    'title': 'Agent 全景感知能力 API 注册与全域只读自省',
+            pending_src = mapping(self.snapshot.get('pending_publications'))
+            pending_items = rows(pending_src.get('items'))
+            actions = []
+            for item in pending_items:
+                if not isinstance(item, dict) or item.get('verification') != 'READY_FOR_OPERATION_SPECIFIC_HUMAN_AUTHORIZATION':
+                    continue
+                actions.append({
+                    'id': 'ACT-AUTH-' + text(item.get('id') or 'publication'),
+                    'title': '等待精确人工授权：' + text(item.get('id') or 'publication'),
+                    'plane': 'governance',
+                    'status': 'authorization_required',
+                    'prerequisites': [
+                        'commit=' + text(item.get('commit')),
+                        'patch=' + text(item.get('patch_digest')),
+                        'dirty=' + text(item.get('dirty_count')),
+                    ],
+                    'recommended_command': None,
+                    'blocking_sentinel': 'operation_specific_human_authorization_unproven',
+                    'owner': 'principal',
+                })
+            for raw in rows(self.snapshot.get('next_actions')):
+                if not isinstance(raw, dict):
+                    continue
+                actions.append({
+                    'id': text(raw.get('id') or stable_id('action', text(raw.get('title') or raw.get('detail') or 'action'))),
+                    'title': text(raw.get('title') or raw.get('id') or 'legal action'),
                     'plane': 'delivery',
-                    'status': 'in_progress',
-                    'prerequisites': ['ACT-NEXT-001'],
-                    'recommended_command': 'node test_agent_api_e2e.cjs',
+                    'status': text(raw.get('state') or 'required'),
+                    'prerequisites': [],
+                    'recommended_command': raw.get('recommended_command'),
                     'blocking_sentinel': None,
-                    'owner': 'antigravity'
-                },
-                {
-                    'id': 'ACT-NEXT-003',
-                    'title': '三年战略规划 Y1Q4-T10-158 闭环与采纳署名',
-                    'plane': 'evolution',
-                    'status': 'candidate',
-                    'prerequisites': ['ACT-NEXT-002', '全量回归测试 PASS'],
-                    'recommended_command': 'python3 bin/agent-workflow.py closeout',
-                    'blocking_sentinel': None,
-                    'owner': 'principal'
-                }
-            ]
+                    'owner': text(raw.get('owner') or raw.get('source') or 'omo'),
+                })
             data = {
                 'service': 'zhixing-agent-next-actions',
                 'read_only': True,
                 'legal_actions': actions,
                 'total_actions': len(actions),
-                'active_action_id': 'ACT-NEXT-002'
+                'active_action_id': actions[0]['id'] if actions else None
             }
         elif operation in ('agent/entity',):
             identity = params.get('id', '')
