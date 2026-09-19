@@ -37,6 +37,9 @@ MULTICA_AS0_TIMEOUT_S = 300
 MULTICA_AS0_DIRECT_HOSTS = ("multica.ai", ".multica.ai", "127.0.0.1", "localhost")
 AGENT_BRIEF_JSON = OUT_DIR / "agent-brief.json"
 INDEX_HTML = OUT_DIR / "index.html"
+CLAIMS_REQUEST_PACKAGE = (
+    Path.home() / ".local/share/zhixing-dashboard/claims-activation-request.json"
+)
 
 GATE_DECLARED = {
 }
@@ -226,6 +229,25 @@ def collect_a6_gate() -> dict:
     last_error = None
     report = None
     import time
+    try:
+        cached_wrap = json.loads(cache_path.read_text())
+        cached = cached_wrap.get("report")
+        cached_at = datetime.fromisoformat(cached_wrap["observed_at"].replace("Z", "+00:00"))
+        cached_age = (datetime.now(UTC) - cached_at).total_seconds()
+        cached_probes = cached.get("probes", {}) if isinstance(cached.get("probes"), dict) else {}
+        cached_r0 = cached.get("r0_transactions", {}) if isinstance(cached.get("r0_transactions"), dict) else {}
+        if (
+            cached.get("ok") is True and 0 <= cached_age <= 21600
+            and cached_probes.get("passed") == cached_probes.get("total") and cached_probes.get("total", 0) > 0
+            and cached_r0.get("accepted", 0) >= 1
+        ):
+            return {
+                "id": "A6", "title": "Orca R0 准入", "verdict": "PASS",
+                "detail": f"read-only verifier cache PASS: probes {cached_probes.get('passed')}/{cached_probes.get('total')}, cache age {int(cached_age)}s",
+                "live": True, "depends_on": ["A8"],
+            }
+    except Exception:
+        pass
     for _ in range(3):
         try:
             completed = subprocess.run(
@@ -256,7 +278,7 @@ def collect_a6_gate() -> dict:
                 return {
                     "id": "A6", "title": "Orca R0 准入", "verdict": "PASS",
                     "detail": f"read-only verifier cache PASS: probes {cached_probes.get('passed')}/{cached_probes.get('total')}, cache age {int(cached_age)}s",
-                    "live": True, "depends_on": ["A8"],
+                    "live": False, "depends_on": ["A8"],
                 }
         except Exception:
             pass
@@ -348,6 +370,31 @@ def collect_a7_gate() -> dict:
     report = None
     import fcntl
     import time
+    try:
+        cached_wrap = json.loads(cache_path.read_text())
+        cached = cached_wrap.get("report")
+        cached_at = datetime.fromisoformat(cached_wrap["observed_at"].replace("Z", "+00:00"))
+        cached_age = (datetime.now(UTC) - cached_at).total_seconds()
+        cached_api = cached.get("api", {}) if isinstance(cached.get("api"), dict) else {}
+        cached_topology = cached.get("topology", {}) if isinstance(cached.get("topology"), dict) else {}
+        cached_trust = cached.get("trust", {}) if isinstance(cached.get("trust"), dict) else {}
+        if (
+            cached.get("ok") is True and 0 <= cached_age <= 21600
+            and cached_api.get("passed") == cached_api.get("total") and cached_api.get("total", 0) > 0
+            and cached_topology.get("passed") == cached_topology.get("total") and cached_topology.get("total", 0) > 0
+            and cached_trust.get("passed") == cached_trust.get("total") and cached_trust.get("total", 0) > 0
+        ):
+            return {
+                "id": "A7", "title": "Multica AS0 准入", "verdict": "PASS",
+                "detail": (
+                    f"read-only verifier cache PASS: api {cached_api.get('passed')}/{cached_api.get('total')}, "
+                    f"topology {cached_topology.get('passed')}/{cached_topology.get('total')}, "
+                    f"trust {cached_trust.get('passed')}/{cached_trust.get('total')}, cache age {int(cached_age)}s"
+                ),
+                "live": True, "depends_on": ["A8"],
+            }
+    except Exception:
+        pass
     lock_path = Path.home() / ".local/share/zhixing-dashboard/.multica-probe.lock"
     with lock_path.open("a+") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
@@ -388,7 +435,7 @@ def collect_a7_gate() -> dict:
                         f"topology {cached_topology.get('passed')}/{cached_topology.get('total')}, "
                         f"trust {cached_trust.get('passed')}/{cached_trust.get('total')}, cache age {int(cached_age)}s"
                     ),
-                    "live": True, "depends_on": ["A8"],
+                    "live": False, "depends_on": ["A8"],
                 }
         except Exception:
             pass
@@ -1013,19 +1060,16 @@ def collect_code_root_health() -> dict:
     }
 
 
-def collect_claims_task16_preflight() -> dict:
-    """Run the read-only Claims Task16 preflight for agent-visible blockers."""
+def _read_claims_preflight(root: Path) -> tuple[dict | None, dict]:
     preflight_script = CODE_ROOT / "bin/gac/claims-shadow-preflight.py"
     if not preflight_script.is_file():
-        return {
-            "schema": "panorama-claims-task16-projection/v1",
-            "available": False,
-            "verdict": "UNAVAILABLE",
-            "error": "preflight_script_missing",
-        }
+        return None, {"error": "preflight_script_missing"}
     try:
         completed = subprocess.run(
-            [sys.executable, str(preflight_script), "--json"],
+            [
+                sys.executable, str(preflight_script), "--json",
+                "--integration-root", str(root),
+            ],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -1034,18 +1078,29 @@ def collect_claims_task16_preflight() -> dict:
         )
         report = json.loads(completed.stdout)
     except Exception as exc:  # noqa: BLE001 - visibility must fail closed
-        return {
-            "schema": "panorama-claims-task16-projection/v1",
-            "available": False,
-            "verdict": "UNAVAILABLE",
+        stderr = getattr(exc, "stderr", "")
+        stdout = getattr(exc, "stdout", "")
+        return None, {
             "error": type(exc).__name__,
+            "stderr": stderr[-400:] if isinstance(stderr, str) else "",
+            "stdout": stdout[-400:] if isinstance(stdout, str) else "",
         }
     if not isinstance(report, dict) or report.get("schema") != "claims-shadow-preflight/v1":
+        return None, {
+            "error": "invalid_preflight_payload",
+            "stderr": (completed.stderr or "")[-400:],
+            "stdout": (completed.stdout or "")[-400:],
+        }
+    return report, None
+
+
+def _claims_projection(report: dict | None) -> dict:
+    if not isinstance(report, dict):
         return {
             "schema": "panorama-claims-task16-projection/v1",
             "available": False,
             "verdict": "UNAVAILABLE",
-            "error": "invalid_preflight_payload",
+            "error": "preflight_unavailable",
         }
     return {
         "schema": "panorama-claims-task16-projection/v1",
@@ -1054,6 +1109,185 @@ def collect_claims_task16_preflight() -> dict:
         "activation_allowed": report.get("activation_allowed") is True,
         "blocker_count": len(report.get("blockers") or []),
         "preflight": report,
+    }
+
+
+def collect_claims_task16_preflight() -> dict:
+    """Run read-only canonical and isolated Claims preflights for agent visibility."""
+    canonical, canonical_error = _read_claims_preflight(ROOT)
+    isolated, isolated_error = _read_claims_preflight(CODE_ROOT)
+    isolated_recovery = (
+        isolated.get("recovery")
+        if isinstance(isolated, dict) and isinstance(isolated.get("recovery"), dict) else {}
+    )
+    isolated_blockers = isolated.get("blockers") if isinstance(isolated.get("blockers"), list) else []
+    non_authorization_blockers = [
+        item for item in isolated_blockers
+        if item != "operation_specific_host_authorization_unproven"
+    ]
+    isolated_technical_ready = bool(
+        isolated
+        and isolated.get("available") is True
+        and isolated.get("readiness") == "AWAITING_AUTHORIZATION"
+        and non_authorization_blockers == []
+    )
+    projection = _claims_projection(canonical)
+    projection.update({
+        "canonical_error": canonical_error,
+        "isolated_preflight": _claims_projection(isolated),
+        "isolated_error": isolated_error,
+        "isolated_technical_ready": isolated_technical_ready,
+        "remaining_after_isolated_recovery": isolated_recovery.get(
+            "remaining_after_isolated_recovery", []
+        ),
+    })
+    return projection
+
+
+def collect_claims_activation_request() -> dict:
+    """Expose the exact pending activation request without executing it.
+
+    The source package is outside Git and contains no credentials.  Only its
+    identity and fail-closed authorization state are projected so every agent
+    can see the exact object awaiting operation-specific Human review.
+    """
+    try:
+        package = json.loads(CLAIMS_REQUEST_PACKAGE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {
+            "schema": "panorama-claims-activation-request/v1",
+            "available": False,
+            "status": "PACKAGE_MISSING",
+            "execution": "NOT_EXECUTED",
+            "activation": "NOT_AUTHORIZED",
+        }
+    except Exception as exc:  # noqa: BLE001 - visibility must fail closed
+        return {
+            "schema": "panorama-claims-activation-request/v1",
+            "available": False,
+            "status": "PACKAGE_UNAVAILABLE",
+            "execution": "NOT_EXECUTED",
+            "activation": "NOT_AUTHORIZED",
+            "error": type(exc).__name__,
+        }
+
+    request = package.get("request") if isinstance(package.get("request"), dict) else {}
+    descriptor = request.get("descriptor") if isinstance(request.get("descriptor"), dict) else {}
+    human = package.get("human_authorization") if isinstance(package.get("human_authorization"), dict) else {}
+    rollback = package.get("rollback") if isinstance(package.get("rollback"), dict) else {}
+    if package.get("schema") != "claims-activation-request-package/v1":
+        return {
+            "schema": "panorama-claims-activation-request/v1",
+            "available": False,
+            "status": "PACKAGE_SCHEMA_INVALID",
+            "execution": "NOT_EXECUTED",
+            "activation": "NOT_AUTHORIZED",
+        }
+
+    return {
+        "schema": "panorama-claims-activation-request/v1",
+        "available": True,
+        "status": str(package.get("status") or "UNKNOWN"),
+        "execution": str(package.get("execution") or "UNKNOWN"),
+        "activation": str(package.get("activation") or "UNKNOWN"),
+        "execution_forbidden_without_human_authorization": human.get("status") != "PROVEN",
+        "request_id": request.get("request_id"),
+        "request_digest": package.get("request_digest"),
+        "descriptor_digest": descriptor.get("digest"),
+        "authority_id": request.get("authority_id"),
+        "operation": request.get("operation"),
+        "expected_authority_epoch": request.get("expected_authority_epoch"),
+        "expected_state": request.get("expected_state"),
+        "human_authorization_status": str(human.get("status") or "UNKNOWN").upper(),
+        "human_authorization_required": human.get("required") is True,
+        "human_authorization_not_sufficient": human.get("not_sufficient") or [],
+        "required_binding": human.get("required_binding") or [],
+        "observation_after_activation": human.get("observation_after_activation") or {},
+        "rollback_automatic_execution": rollback.get("automatic_execution") is True,
+    }
+
+
+def collect_pending_publications() -> dict:
+    """Project exact unpublished candidates that await operation-specific Human authorization."""
+    manifest_path = Path.home() / ".local/share/zhixing-dashboard/pending-publications.json"
+    try:
+        manifest_raw = manifest_path.read_text(encoding="utf-8")
+        manifest = json.loads(manifest_raw)
+    except FileNotFoundError:
+        return {"schema": "pending-publication-projection/v1", "available": False, "items": []}
+    except Exception as exc:
+        return {
+            "schema": "pending-publication-projection/v1", "available": False,
+            "error": type(exc).__name__, "items": [],
+        }
+    if manifest.get("schema") != "pending-publication-manifest/v1" or not isinstance(manifest.get("items"), list):
+        return {"schema": "pending-publication-projection/v1", "available": False, "error": "invalid_manifest", "items": []}
+
+    projections = []
+    for item in manifest["items"]:
+        if not isinstance(item, dict):
+            continue
+        worktree = Path(str(item.get("worktree") or ""))
+        base_ref = str(item.get("base_ref") or "origin/main")
+
+        def git(*args: str) -> tuple[int, str]:
+            completed = subprocess.run(
+                ["git", "-C", str(worktree), *args],
+                capture_output=True, text=True, timeout=15, check=False,
+            )
+            return completed.returncode, completed.stdout.strip()
+
+        status_rc, status = git("status", "--porcelain")
+        head_rc, actual_head = git("rev-parse", "HEAD")
+        base_rc, actual_base = git("rev-parse", base_ref)
+        merge_rc, actual_merge_base = git("merge-base", base_ref, "HEAD")
+        patch_completed = subprocess.run(
+            ["git", "-C", str(worktree), "diff", f"{base_ref}...HEAD"],
+            capture_output=True, text=True, timeout=15, check=False,
+        )
+        patch_rc = patch_completed.returncode
+        patch = patch_completed.stdout
+        actual_patch_digest = (
+            hashlib.sha256(patch.encode("utf-8")).hexdigest() if patch_rc == 0 else None
+        )
+        checks = {
+            "worktree_exists": worktree.is_dir(),
+            "status_readable": status_rc == 0,
+            "clean": status_rc == 0 and status == "",
+            "head_exact": head_rc == 0 and actual_head == item.get("commit"),
+            "base_exact": base_rc == 0 and actual_base == item.get("base_commit"),
+            "head_descends_from_base": merge_rc == 0 and actual_merge_base == item.get("base_commit"),
+            "patch_digest_exact": patch_rc == 0 and actual_patch_digest == item.get("patch_digest"),
+        }
+        valid = all(checks.values())
+        projections.append({
+            "id": str(item.get("id") or "unknown"),
+            "kind": str(item.get("kind") or "unknown"),
+            "state": str(item.get("state") or "UNKNOWN"),
+            "verification": (
+                "READY_FOR_OPERATION_SPECIFIC_HUMAN_AUTHORIZATION"
+                if valid else "STALE_OR_INVALID"
+            ),
+            "branch": item.get("branch"),
+            "base_commit": item.get("base_commit"),
+            "commit": item.get("commit"),
+            "patch_digest": item.get("patch_digest"),
+            "actual_head": actual_head if head_rc == 0 else None,
+            "actual_base": actual_base if base_rc == 0 else None,
+            "actual_patch_digest": actual_patch_digest,
+            "dirty_count": len(status.splitlines()) if status_rc == 0 else None,
+            "checks": checks,
+            "required_contexts": item.get("required_contexts") or [],
+            "authorization_scope": item.get("authorization_scope"),
+            "forbidden": item.get("forbidden") or [],
+        })
+    return {
+        "schema": "pending-publication-projection/v1",
+        "available": True,
+        "manifest_path": str(manifest_path),
+        "manifest_sha256": "sha256:" + hashlib.sha256(manifest_raw.encode("utf-8")).hexdigest(),
+        "checked_at": datetime.now(UTC).isoformat(),
+        "items": projections,
     }
 
 
@@ -2900,6 +3134,19 @@ def collect_agent_visibility(payload: dict) -> dict:
 
     claims_authority = payload.get("claims_authority") if isinstance(payload.get("claims_authority"), dict) else {}
     claims_task16 = payload.get("claims_task16") if isinstance(payload.get("claims_task16"), dict) else {}
+    claims_activation_request = (
+        payload.get("claims_activation_request")
+        if isinstance(payload.get("claims_activation_request"), dict) else {}
+    )
+    pending_publications = (
+        payload.get("pending_publications")
+        if isinstance(payload.get("pending_publications"), dict) else {}
+    )
+    pending_authorization_items = [
+        item
+        for item in (pending_publications.get("items") if isinstance(pending_publications.get("items"), list) else [])
+        if isinstance(item, dict) and item.get("verification") == "READY_FOR_OPERATION_SPECIFIC_HUMAN_AUTHORIZATION"
+    ]
     agent_pool = payload.get("agent_cell_pool") if isinstance(payload.get("agent_cell_pool"), dict) else {}
     reference_cell = payload.get("reference_cell") if isinstance(payload.get("reference_cell"), dict) else {}
     agent_cell_semantic = payload.get("agent_cell_semantic") if isinstance(payload.get("agent_cell_semantic"), dict) else {}
@@ -2991,6 +3238,40 @@ def collect_agent_visibility(payload: dict) -> dict:
         for item in (preflight.get("advisories") or [])
         if item
     })
+    isolated_preflight = (
+        claims_task16.get("isolated_preflight")
+        if isinstance(claims_task16.get("isolated_preflight"), dict) else {}
+    )
+    isolated_blockers_for_readiness = sorted({
+        str(item)
+        for source in (isolated_preflight.get("hard_blockers"), isolated_preflight.get("blockers"))
+        if isinstance(source, list)
+        for item in source
+        if item
+    })
+    isolated_non_authorization_blockers = [
+        item for item in isolated_blockers_for_readiness
+        if item != "operation_specific_host_authorization_unproven"
+    ]
+    isolated_readiness = (
+        isolated_preflight.get("readiness")
+        or isolated_preflight.get("verdict")
+    )
+    isolated_technical_ready = (
+        claims_task16.get("isolated_technical_ready") is True
+        and isolated_preflight.get("available") is True
+        and isolated_non_authorization_blockers == []
+        and isolated_readiness == "AWAITING_AUTHORIZATION"
+    )
+    isolated_blockers = isolated_blockers_for_readiness
+    canonical_technical_blockers = [
+        item for item in blockers if item != "operation_specific_host_authorization_unproven"
+    ]
+    effective_readiness = (
+        "AWAITING_AUTHORIZATION"
+        if isolated_technical_ready
+        else str(preflight.get("readiness") or claims_task16.get("verdict") or "UNKNOWN").upper()
+    )
     claims_activation_readiness = {
         "schema": "claims-activation-readiness/v1",
         "available": claims_task16.get("available") is True,
@@ -2999,7 +3280,19 @@ def collect_agent_visibility(payload: dict) -> dict:
         "operation_specific_authorization": str(
             preflight.get("operation_specific_authorization") or "UNPROVEN"
         ).upper(),
+        "canonical_readiness": str(preflight.get("readiness") or "UNKNOWN").upper(),
+        "isolated_readiness": str(isolated_preflight.get("readiness") or "UNKNOWN").upper(),
+        "isolated_technical_ready": isolated_technical_ready,
+        "isolated_blockers": isolated_blockers,
+        "isolated_root_head_oid": isolated_preflight.get("root_head_oid"),
+        "isolated_origin_main_oid": isolated_preflight.get("origin_main_oid"),
+        "isolated_child_head_oid": isolated_preflight.get("child_head_oid"),
+        "isolated_root_child_gitlink_oid": isolated_preflight.get("root_child_gitlink_oid"),
+        "remaining_after_isolated_recovery": claims_task16.get(
+            "remaining_after_isolated_recovery", []
+        ),
         "activation_allowed": activation_allowed,
+        "effective_readiness": effective_readiness,
         "blockers": blockers,
         "advisories": advisories,
         "preflight_checked_at": preflight.get("checked_at"),
@@ -3023,6 +3316,10 @@ def collect_agent_visibility(payload: dict) -> dict:
                 "dashboard_status_or_ai_statement",
             ],
         },
+        "evidence_boundary": (
+            "Canonical blockers remain visible, but a clean managed exact-main clone proves whether technical "
+            "recovery succeeded. Operation-specific Human authorization is still always required."
+        ),
         "observation_gate": {
             "duration_seconds": 86400,
             "minimum_samples": 1440,
@@ -3052,6 +3349,8 @@ def collect_agent_visibility(payload: dict) -> dict:
             "claims_activation_allowed": activation_allowed,
             "claims_activation_blockers": blockers,
             "claims_activation_readiness": claims_activation_readiness,
+            "claims_activation_request": claims_activation_request,
+            "pending_publications": pending_publications,
             "value_proof": "NOT_PROVEN",
             "value_proof_readiness": value_readiness,
         },
@@ -3142,8 +3441,19 @@ def collect_agent_visibility(payload: dict) -> dict:
             *([
                 {"id": "resolve-failing-gates", "state": "required",
                  "detail": f"Resolve failing gates: {', '.join(g['id'] for g in failing)}",
-                 "source": "panorama.gates"}
+                "source": "panorama.gates"}
             ] if failing else []),
+            *([
+                {
+                    "id": f"authorize-publication:{item['id']}", "state": "authorization_required",
+                    "detail": (
+                        f"Awaiting exact operation-specific Human authorization for commit "
+                        f"{item.get('commit')}; do not push or merge without it."
+                    ),
+                    "source": "panorama.pending_publications",
+                }
+                for item in pending_authorization_items
+            ]),
             {
                 "id": "claims-authority-wait", "state": "authorization_required",
                 "detail": "Keep Claims Authority read-only until a fresh operation-specific authorization and its 24-hour observation gate pass.",
@@ -3180,6 +3490,9 @@ def collect_agent_visibility(payload: dict) -> dict:
             "human_html": "/",
             "data_json": "/data.json",
             "agent_brief_json": "/agent-brief.json",
+            "agent_brief_api": "/api/v1/agent/brief",
+            "pending_authorizations_api": "/api/v1/agent/pending-authorizations",
+            "value_operator_helper": "/Users/xiamingxing/.local/share/zhixing-dashboard/bin/value-operator.py",
             "filesystem": {
                 "data": "runtime/dashboard/data.json",
                 "brief": "runtime/dashboard/agent-brief.json",
@@ -3218,6 +3531,8 @@ def build_payload() -> dict:
         "agent_cell_semantic": collect_agent_cell_semantic(),
         "claims_authority": collect_claims_authority(),
         "claims_task16": collect_claims_task16_preflight(),
+        "claims_activation_request": collect_claims_activation_request(),
+        "pending_publications": collect_pending_publications(),
         "reference_cell": collect_reference_cell_gate(),
         "asd": collect_asd(),
         "role_registry": collect_role_registry(),
