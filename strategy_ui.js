@@ -117,10 +117,19 @@
     nav.replaceChildren(fragment);
   }
 
-  const panorama = panel('panorama', 'STRATEGY / PROVENANCE MAP', '从纲领看见合法路径', '用四个镜头阅读目的、体系、控制与执行。图上的线是有来源的设计关系，不是运行遥测或正式绑定。');
+  // panorama/metrics/loops each already have a richer, hand-authored static
+  // counterpart in template.html with the SAME id (a long-standing dual-
+  // render duplicate-id situation, not introduced here). Both halves were
+  // already displaying together via go()'s per-element id===name toggle
+  // (see template.html), so nothing was hidden -- but sharing an id is
+  // invalid HTML and silently breaks any future getElementById('metrics')-
+  // style lookup. Giving this half its own id (kept in sync with the
+  // primary route via go()'s RELATED_SECTIONS alias table) fixes that
+  // without changing what's visible on either route.
+  const panorama = panel('panorama-atlas', 'STRATEGY / PROVENANCE MAP', '从纲领看见合法路径', '用四个镜头阅读目的、体系、控制与执行。图上的线是有来源的设计关系，不是运行遥测或正式绑定。');
   const trace = panel('trace', 'EXECUTION / TRACEABILITY', '每个对象都有来路，也允许断链', '搜索全部已采集实体，沿明确关系查看上下游；循环、缺引用和未关联对象不会被隐藏。');
-  const metrics = panel('metrics', 'EVIDENCE / SIX-DIMENSION VECTOR', '度量证据，不合成愿景进度', '只把有明确标准化和直接数值证明的结果画入六维向量。未知不是零，诊断健康也不是最终目标。');
-  const loops = panel('loops', 'ARCHITECTURE / FEEDBACK LOOPS', '区分设计中的闭环与运行中的反馈', '逐个查看传感、控制、执行、反馈、延迟与刹车。未取得直接运行证据时，成熟度保持未证明。');
+  const metrics = panel('metrics-evidence', 'EVIDENCE / SIX-DIMENSION VECTOR', '度量证据，不合成愿景进度', '只把有明确标准化和直接数值证明的结果画入六维向量。未知不是零，诊断健康也不是最终目标。');
+  const loops = panel('loops-feedback', 'ARCHITECTURE / FEEDBACK LOOPS', '区分设计中的闭环与运行中的反馈', '逐个查看传感、控制、执行、反馈、延迟与刹车。未取得直接运行证据时，成熟度保持未证明。');
   const learning = panel('learning', 'KNOWLEDGE / EVOLUTION', '把问题变成可审议的学习输入', '问题、复盘、知识、报告和候选在这里保持来源与权威边界；本页不写 Ledger、Memory、规则或调度队列。');
 
   const sourceStates = list(strategy.source_states);
