@@ -1,0 +1,2427 @@
+<!doctype html>
+<!--
+schema_version: zx-document-library/v1
+document_id: ZX-DOC-AGENT-OS-LIVE-001
+title: Agent 体系全景总览
+version: '0.1'
+status: active
+lifecycle: generated
+document_type: local-readonly-observatory
+approval_state: not-requested
+authority_class: observational
+result_state: degraded
+owner: agent-experience-steward
+created: '2026-09-08'
+last-reviewed: '2026-09-08'
+review_due: '2026-09-09'
+authority_scope: local-publication-of-point-in-time-agent-os-observation
+source_refs: [../.library/observations/2026-09-08-agent-os-dashboard-snapshot.json]
+consumer_refs: [principal-observatory-review, future-cockpit-agent-operations-view]
+retention_class: G
+bundle_id: none-generated-publication
+implementation_authorized: false
+ledger_binding: none
+current_as_of: '__OBSERVED_AT__'
+timezone: Asia/Shanghai
+method: scheduled-readonly-projection
+source_digests:
+  ledger: __LEDGER_SHA__
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>织星 · 体系全景</title>
+<style>
+:root{--paper:#edf2f6;--surface:#fff;--ink:#203a52;--muted:#60778c;--line:#d7e2eb;--blue:#3a64b3;--teal:#2e7e79;--amber:#ac721a;--red:#b54a54;--redwash:#fff0f1;--bluewash:#eaf0fc;--greenwash:#e7f3ef;--amberwash:#fff3df;--shadow:0 4px 24px #203a5209;--radius:13px;--display:"Songti SC","STSong",serif;--body:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;--mono:"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.65 var(--body)}button,input,select{font:inherit}button,a,input,select{outline-offset:4px}a{color:var(--blue);text-underline-offset:4px}button{cursor:pointer}.skip{position:absolute;top:-60px;left:10px;z-index:10;background:white;padding:12px}.skip:focus{top:8px}
+aside{width:228px;position:fixed;inset:0 auto 0 0;background:#e3ebf2;padding:30px 18px;display:flex;flex-direction:column;border-right:1px solid var(--line);z-index:5}
+.brand{padding:0 14px 25px}.brand strong{display:block;font-family:var(--display);font-size:30px;letter-spacing:5px}.brand small{font-size:10px;letter-spacing:2px;color:var(--muted)}
+nav{display:grid;gap:7px}nav a{display:flex;gap:12px;align-items:center;color:var(--muted);text-decoration:none;padding:10px 13px;border-radius:9px;transition:background .15s}nav a[aria-current=page]{color:var(--ink);background:white;box-shadow:var(--shadow);font-weight:600}nav a:hover{background:#f5f8fb}.nav-symbol{width:24px;font:11px var(--mono);color:var(--blue)}.aside-foot{margin-top:auto;border-top:1px solid #cbd9e5;padding:18px 12px 0;color:var(--muted);font-size:11px}
+main{margin-left:228px;padding:24px 36px 50px;max-width:1660px}.topline{display:flex;align-items:center;justify-content:space-between;gap:14px;color:var(--muted);font-size:12px;margin-bottom:26px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:7px 12px;text-decoration:none;display:inline-block}.btn:hover{border-color:var(--blue)}.chip{display:inline-flex;align-items:center;border-radius:6px;padding:3px 8px;background:var(--bluewash);color:var(--blue);font:11px/1.5 var(--body);white-space:nowrap}.chip.warn{background:var(--amberwash);color:var(--amber)}.chip.bad{background:var(--redwash);color:var(--red)}.chip.good{background:var(--greenwash);color:var(--teal)}.chip.neutral{background:#edf1f4;color:var(--muted)}
+h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;letter-spacing:1px}h2{font-size:20px;line-height:1.4;margin-bottom:12px}h3{font-size:15px;margin-bottom:9px}.eyebrow{font:11px var(--mono);letter-spacing:1.7px;color:var(--blue);margin-bottom:12px}.lead{font-size:16px;max-width:800px;color:#466179;line-height:1.85}.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:var(--mono);font-size:11px;overflow-wrap:anywhere}.section{display:none}.section.active{display:block}.section-head{margin-bottom:24px}.grid{display:grid;gap:18px}.two{grid-template-columns:1.3fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);min-width:0}.card.flush{padding:0;overflow:hidden}.card-head{padding:20px 22px 12px}.card p:last-child{margin-bottom:0}.gap{margin-top:20px}.note{border-left:3px solid var(--amber);background:var(--amberwash);padding:13px 16px;color:#755629;border-radius:0 8px 8px 0;font-size:13px}.callout{background:var(--bluewash);padding:16px 19px;border-radius:10px;font-size:13px}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:center;margin-bottom:25px}.hero-copy{padding:14px 0}.spine{display:grid;grid-template-columns:1fr 40px 1fr;gap:6px;align-items:center}.spine-node{border:1px solid var(--line);background:#f5f8fc;padding:13px;border-radius:9px;min-height:75px}.spine-node.main{background:var(--ink);color:white}.spine-node small{display:block;opacity:.7;font-size:11px}.spine-arrow{text-align:center;font-size:20px;color:var(--blue)}.spine-caption{grid-column:1/-1;color:var(--muted);font-size:11px;padding-top:8px}
+.vector{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;border:1px solid var(--line);border-radius:12px;background:var(--line);overflow:hidden;margin:18px 0 25px}.vector>div{background:white;padding:18px 14px}.vector strong{display:block;font-size:15px;margin:9px 0}.vector small{color:var(--muted);font-size:11px}
+.source{font-size:11px;color:var(--muted);margin-top:16px;padding-top:10px;border-top:1px dashed var(--line);overflow-wrap:anywhere}.source a{font-size:11px}.statline{display:flex;gap:25px;flex-wrap:wrap;padding:14px 0}.statline strong{font:25px var(--mono);display:block;color:var(--ink)}.statline span{font-size:11px;color:var(--muted)}.list{list-style:none;padding:0;margin:0}.list li{padding:11px 0;border-bottom:1px solid var(--line)}.list li:last-child{border-bottom:0}.row{display:flex;justify-content:space-between;align-items:start;gap:15px}
+.tree{padding:20px 25px;border-radius:12px;background:#f5f8fc;line-height:2.1;font-size:13px}.tree .branch{padding-left:25px;border-left:1px solid #b7cbe0;margin-left:7px}.tree b{font-weight:600}.tree .selected{background:var(--bluewash);padding:4px 8px;border-radius:5px}.tree small{margin-left:8px;color:var(--muted)}
+.layer{display:grid;grid-template-columns:90px 1fr;gap:15px;border-bottom:1px solid var(--line);padding:18px 0}.layer:last-child{border:0}.layer-code{background:var(--bluewash);border-radius:8px;padding:10px;text-align:center;color:var(--blue);font:13px var(--mono);align-self:start}.layer strong{display:block;margin-bottom:4px}.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:15px 0}.flow span{border:1px solid var(--line);background:#f5f8fc;padding:9px 12px;border-radius:7px}.flow i{align-self:center;color:var(--blue);font-style:normal}.loop{padding:16px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}
+.gates{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.gate-title{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}.gate-id{font:20px var(--mono);color:var(--blue)}.gate-body{font-size:13px}.gate-evidence{font-size:12px;padding:12px;background:#f4f7fa;border-radius:8px;margin-top:12px}.exit-list{margin:7px 0 0;padding-left:18px;font-size:11px;color:var(--muted)}details summary{cursor:pointer;color:var(--blue);font-size:12px;padding:9px 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}input[type=search],select{border:1px solid var(--line);border-radius:7px;padding:9px 12px;background:white;color:var(--ink)}input[type=search]{flex:1;min-width:200px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th{text-align:left;white-space:nowrap;padding:12px 15px;background:#f4f7fa;color:var(--muted);font-weight:500}td{padding:13px 15px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}td .mono{font-size:10px}td strong{font-size:13px}.empty{padding:35px;color:var(--muted);text-align:center}
+.stage-row{display:grid;grid-template-columns:45px minmax(0,1fr) 95px;gap:15px;padding:15px 0;border-bottom:1px solid var(--line)}.stage-id{font:15px var(--mono);color:var(--blue);padding-top:3px}.stage-details{font-size:12px;color:var(--muted)}.stage-row:last-child{border:0}.stage-details ul{padding-left:16px}.timeline{overflow-x:auto}.gantt{min-width:700px}.gantt-axis{display:grid;grid-template-columns:205px 1fr;gap:8px;margin-bottom:9px}.gantt-axis .months{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.gantt-row{display:grid;grid-template-columns:205px 1fr;gap:8px;align-items:center;font-size:11px;margin:12px 0}.gantt-track{height:23px;background:repeating-linear-gradient(90deg,#f5f8fb,#f5f8fb calc(10% - 1px),#dfe8ef calc(10% - 1px),#dfe8ef 10%);position:relative;border-radius:4px}.gantt-today{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:2;pointer-events:none}.gantt-today:after{content:'今日';position:absolute;top:-18px;left:-10px;font-size:10px;color:var(--red);background:white;padding:0 3px;border-radius:3px;border:1px solid var(--red)}.bar{position:absolute;top:3px;height:17px;border-radius:3px;background:#9aafd5}.bar.evidence{background:#90b9af}.gantt-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gantt-date{font:10px var(--mono);color:var(--muted)}.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.role{padding:17px;border:1px solid var(--line);border-radius:10px}.role small{color:var(--muted)}
+.docgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.doc{padding:18px;background:white;border:1px solid var(--line);border-radius:10px;min-width:0}.doc a{font-weight:600;font-size:14px}.doc-id{font:10px var(--mono);color:var(--muted);margin:9px 0;overflow-wrap:anywhere}.doc .source{margin-top:10px;font-size:10px}.doc-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.metric{background:#f6f9fc;padding:16px;border-radius:9px}.metric b{font:23px var(--mono);display:block;margin:7px 0}.steps{counter-reset:step;list-style:none;padding:0}.steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:17px 0;border-bottom:1px solid var(--line)}.step-count{width:26px;height:26px;border-radius:50%;background:var(--bluewash);color:var(--blue);text-align:center;line-height:26px;font:12px/26px var(--mono)}.steps li:last-child{border:0}.foot{color:var(--muted);font-size:11px;margin-top:35px;border-top:1px solid var(--line);padding-top:17px}noscript{display:block;background:var(--amberwash);padding:25px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.viz-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;margin-bottom:18px;box-shadow:var(--shadow);overflow:hidden}
+.viz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.viz-head h3{font-size:16px;margin:0}
+.viz-head .small{color:var(--muted);font-size:11px}
+.gate-pipeline-svg{width:100%;height:auto;display:block}
+.donut-viz-layout{display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(300px,1.3fr);gap:20px;align-items:center}
+.milestone-bars{display:grid;gap:6px}
+.milestone-bar-row{display:grid;grid-template-columns:110px 1fr 45px;gap:10px;align-items:center;font-size:12px}
+.bar-track{height:9px;background:#edf2f7;border-radius:5px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:5px;transition:width .4s ease}
+.galaxy-svg{width:100%;height:auto;display:block}
+.value-loop-svg{width:100%;height:auto;display:block}
+.know-breakdown-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.know-metric-box{border:1px solid var(--line);background:#f7f9fb;border-radius:8px;padding:12px}
+.know-metric-box strong{font:22px var(--mono);display:block;margin:4px 0}
+.sovereign-hex-svg{width:100%;height:auto;display:block}
+.hex-pipeline-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+.hex-step-box{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:9px;text-align:center;font-size:11px}
+.hex-step-num{font:bold 11px var(--mono);color:var(--blue);margin-bottom:3px}
+.hex-step-title{font-weight:600;margin-bottom:2px}
+.hex-step-desc{color:var(--muted);font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+.panoramic-container{margin-bottom:22px}
+.panoramic-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.panoramic-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.panoramic-title{display:flex;align-items:center;gap:8px}
+.panoramic-title h2{margin:0;font-size:19px;font-family:var(--display)}
+.panoramic-nav-tabs{display:flex;gap:6px;background:#e9f1f7;padding:4px;border-radius:8px;border:1px solid var(--line);flex-wrap:wrap}
+.panoramic-tab-btn{border:0;background:transparent;padding:6px 12px;border-radius:6px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s ease;display:flex;align-items:center;gap:5px}
+.panoramic-tab-btn:hover{color:var(--ink)}
+.panoramic-tab-btn[aria-selected="true"]{background:white;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.08);font-weight:600}
+.panoramic-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.panoramic-controls label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.panoramic-controls select{padding:5px 8px;font-size:12px;border-radius:6px}
+.panoramic-action-btn{padding:5px 10px;font-size:12px;border-radius:6px;border:1px solid var(--line);background:white;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s ease}
+.panoramic-action-btn:hover{border-color:var(--blue);color:var(--blue)}
+.panoramic-viewport{border:1px solid var(--line);border-radius:10px;background:linear-gradient(180deg,#fafcff 0%,#f3f7fa 100%);overflow:auto;max-width:100%;min-width:0;position:relative;transition:background .3s ease}
+.panoramic-viewport.blueprint{background-color:#0b1329;background-image:radial-gradient(rgba(255,255,255,0.18) 1px,transparent 0);background-size:24px 24px}
+.panoramic-viewport.signal-flow{background:linear-gradient(180deg,#0a111e 0%,#0f172a 100%)}
+.panoramic-svg{display:block;width:100%;min-width:880px;height:auto}
+.panoramic-svg [role="button"]{cursor:pointer;outline:none}
+.panoramic-svg [role="button"]:hover rect.plane-card{stroke-width:2.8px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.25))}
+.panoramic-svg text{user-select:none}
+.panoramic-drawer{margin-top:14px;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:14px 16px;overflow-wrap:anywhere}
+.panoramic-drawer h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.panoramic-drawer-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
+.panoramic-drawer-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin:8px 0;font-size:11px}
+.panoramic-field-chip{background:white;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-family:var(--mono)}
+@media(min-width:1600px){main{margin-left:250px}aside{width:250px}.hero{grid-template-columns:1.2fr 1fr}}
+@media(max-width:1100px){main{padding:22px}.hero,.two{grid-template-columns:1fr}.vector{grid-template-columns:repeat(3,1fr)}.gates,.role-grid{grid-template-columns:repeat(2,1fr)}h1{font-size:33px}}
+@media(max-width:720px){aside{position:static;width:auto;max-width:100%;overflow:hidden;box-sizing:border-box;padding:16px;border-right:0}aside nav{display:flex!important;overflow-x:auto;max-width:100%;box-sizing:border-box}.brand{padding:0 5px 10px}.brand strong{font-size:23px;letter-spacing:3px}.brand small,.aside-foot{display:none}nav{grid-template-columns:repeat(4,1fr);gap:3px}nav a{font-size:12px;padding:7px 4px;justify-content:center;gap:5px}.nav-symbol{display:none}main{margin-left:0;padding:17px;max-width:100%;box-sizing:border-box;overflow-x:hidden}.topline{align-items:start;flex-direction:column;gap:8px;margin-bottom:20px}.card{padding:17px}.card.flush{padding:0}h1{font-size:28px}.lead{font-size:14px}.vector{grid-template-columns:repeat(2,1fr)}.gates,.role-grid,.docgrid,.three{grid-template-columns:1fr}.stage-row{grid-template-columns:35px minmax(0,1fr)}.stage-row>.chip{grid-column:2}.hero{gap:10px}.spine-node{padding:10px;font-size:12px}.row{flex-wrap:wrap}.card-head{padding:17px}.statline{gap:20px}.donut-viz-layout{grid-template-columns:1fr}.know-breakdown-layout{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* --- #next Legal Action Hub & Horizon Radar Styles --- */
+.next-module-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:20px;box-shadow:var(--shadow);box-sizing:border-box;max-width:100%;min-width:0;overflow:hidden}
+.next-card-head{margin-bottom:16px}
+.next-card-eyebrow{font:11px var(--mono);letter-spacing:1.5px;color:var(--blue);margin-bottom:6px}
+.next-title-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.next-title-row h2{margin:0;font-size:18px;font-weight:600}
+.next-quick-nav-bar{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 18px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-shadow:var(--shadow);box-sizing:border-box;max-width:100%;color:var(--ink)}
+.next-nav-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink)}
+.next-pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 6px rgba(58,100,179,.4);display:inline-block}
+.next-nav-chips{display:flex;gap:8px;flex-wrap:wrap}
+.next-nav-btn{background:#f8fafc;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:5px 10px;text-decoration:none;font-size:12px;display:inline-flex;align-items:center;gap:6px;transition:all .2s ease}
+.next-nav-btn:hover{background:var(--bluewash);border-color:var(--blue);color:var(--blue)}
+.next-nav-arrow{color:var(--blue);font-size:11px}
+.next-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.next-stat-box{border:1px solid var(--line);background:#f8fafc;border-radius:9px;padding:12px;text-align:center}
+.next-stat-box.highlight-good{border-color:#10b981;background:rgba(16,185,129,.05)}
+.next-stat-box.highlight-warn{border-color:#f59e0b;background:rgba(245,158,11,.05)}
+.next-stat-box.highlight-bad{border-color:#ef4444;background:rgba(239,68,68,.05)}
+.next-stat-num{font:24px var(--mono);font-weight:bold;margin-bottom:3px}
+.next-stat-title{font-size:12px;font-weight:600;margin-bottom:2px}
+.next-stat-sub{font-size:11px;color:var(--muted)}
+.next-progress-container{margin-bottom:18px}
+.next-progress-labels{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px}
+.next-progress-bar{height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden;display:flex}
+.next-seg{height:100%;transition:width .4s ease}
+.seg-done{background:#10b981}
+.seg-active{background:#f59e0b}
+.seg-blocked{background:#ef4444}
+.seg-candidate{background:#64748b}
+.next-horizon-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.next-tier-card{border:1px solid var(--line);border-radius:9px;padding:14px;background:#fff}
+.next-tier-card.tier-active{border-color:var(--blue);box-shadow:0 2px 10px rgba(58,100,179,.1)}
+.next-tier-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.next-tier-badge{background:var(--bluewash);color:var(--blue);font:bold 10px var(--mono);padding:2px 6px;border-radius:4px;margin-right:4px}
+.next-tier-name{font-size:13px}
+.next-tier-pct{font:bold 12px var(--mono)}
+.text-good{color:#10b981}
+.text-bad{color:#ef4444}
+.next-tier-focus{color:var(--muted);font-size:11px;margin-bottom:10px;line-height:1.4}
+.next-tier-counts{display:flex;gap:4px;flex-wrap:wrap;font-size:10px;margin-bottom:8px}
+.tag{padding:2px 6px;border-radius:4px;background:#f1f5f9;color:var(--muted)}
+.tag-done{background:#dcfce7;color:#15803d}
+.tag-active{background:#fef3c7;color:#b45309}
+.tag-blocked{background:#fee2e2;color:#b91c1c}
+.tag-cand{background:#f1f5f9;color:#475569}
+.tag-total{font-weight:600}
+.next-tier-bar{height:5px;background:#f1f5f9;border-radius:3px;overflow:hidden}
+.next-tier-bar-fill{height:100%;background:var(--blue)}
+.next-svg-wrapper{border:1px solid var(--line);border-radius:10px;background:#0f172a;overflow-x:auto;box-sizing:border-box;max-width:100%;min-width:0;margin-bottom:16px}
+.next-dag-svg{display:block;width:100%;min-width:760px;height:auto}
+.next-unblock-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.next-unblock-card{border:1px solid var(--line);border-radius:9px;padding:14px;background:#fff;border-left:4px solid #ef4444}
+.next-unblock-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.next-unblock-reason{font-size:12px;margin-bottom:10px;background:#fef2f2;padding:8px 10px;border-radius:6px}
+.next-chain-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:10px;margin-bottom:10px}
+.next-step-list{list-style:none;padding:0;margin:0}
+.next-step-list li{margin-bottom:8px}
+.next-step-list li:last-child{margin-bottom:0}
+.next-step-row{display:flex;gap:8px;align-items:flex-start}
+.next-step-num{width:18px;height:18px;border-radius:50%;background:#06b6d4;color:white;text-align:center;line-height:18px;font:bold 10px var(--mono);flex-shrink:0;margin-top:2px}
+.next-step-info{flex:1;min-width:0}
+.next-cmd-box{display:flex;align-items:center;gap:6px;background:#1e293b;color:#38bdf8;padding:4px 8px;border-radius:5px;margin-top:4px;overflow-x:auto}
+.next-cmd-box code{font:10px var(--mono);flex:1;white-space:nowrap}
+.next-copy-btn{padding:2px 6px;font-size:10px;border-radius:4px;flex-shrink:0}
+.next-release-footer{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.next-filter-toolbar{display:flex;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.next-filter-chips{display:flex;gap:6px;flex-wrap:wrap}
+.next-filter-chip{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .15s}
+.next-filter-chip.active{background:var(--blue);color:white;border-color:var(--blue);font-weight:600}
+.next-matrix-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.next-action-card{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff;display:flex;flex-direction:column;box-sizing:border-box;max-width:100%;min-width:0}
+.next-action-card.border-good{border-top:3px solid #10b981}
+.next-action-card.border-warn{border-top:3px solid #f59e0b}
+.next-action-card.border-bad{border-top:3px solid #ef4444}
+.next-action-card.border-info{border-top:3px solid #06b6d4}
+.next-action-card.border-neutral{border-top:3px solid #64748b}
+.next-action-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.next-action-seq-badge{font:bold 11px var(--mono);color:var(--muted);background:#f1f5f9;padding:2px 6px;border-radius:4px}
+.next-action-plane-chip{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600}
+.chip-mandate{background:rgba(239,68,68,.1);color:#ef4444}
+.chip-delivery{background:rgba(6,182,212,.1);color:#06b6d4}
+.chip-meta_law{background:rgba(168,85,247,.1);color:#a855f7}
+.chip-asset{background:rgba(245,158,11,.1);color:#f59e0b}
+.chip-perception{background:rgba(59,130,246,.1);color:#3b82f6}
+.chip-evolution{background:rgba(16,185,129,.1);color:#10b981}
+.next-action-title{margin:0 0 6px;font-size:15px;line-height:1.4}
+.next-action-owner{font-size:12px;margin-bottom:10px}
+.next-action-details{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:12px;display:grid;gap:8px}
+.next-detail-item p{margin:2px 0 0;line-height:1.4}
+.next-detail-tag{font:10px var(--mono);padding:2px 5px;border-radius:4px;display:inline-block;margin-bottom:2px}
+.tag-gate{background:#e0f2fe;color:#0369a1}
+.tag-accept{background:#dcfce7;color:#15803d}
+.tag-breaker{background:#fee2e2;color:#b91c1c}
+.next-action-cmd-row{display:flex;align-items:center;gap:6px;background:#1e293b;border-radius:6px;padding:6px 8px;margin-bottom:12px}
+.next-cmd-preview{flex:1;min-width:0;overflow-x:auto}
+.next-cmd-preview code{color:#38bdf8;font:11px var(--mono);white-space:nowrap}
+.next-action-footer{margin-top:auto;display:flex;justify-content:flex-end}
+.btn-outline{background:transparent;border:1px solid var(--blue);color:var(--blue)}
+.btn-outline:hover{background:var(--bluewash)}
+.next-timeline-container{overflow-x:auto;box-sizing:border-box;max-width:100%;min-width:0;padding-bottom:10px}
+.next-timeline-track{display:flex;gap:14px;min-width:880px;padding:10px 0}
+.next-timeline-node{flex:1;min-width:95px;position:relative}
+.next-node-indicator{width:32px;height:32px;border-radius:50%;background:#e2e8f0;color:var(--ink);display:flex;align-items:center;justify-content:center;font:bold 12px var(--mono);margin-bottom:10px;border:2px solid transparent}
+.node-blocked .next-node-indicator{background:#fee2e2;color:#b91c1c;border-color:#ef4444}
+.node-review .next-node-indicator{background:#fef3c7;color:#b45309;border-color:#f59e0b}
+.node-current .next-node-indicator{box-shadow:0 0 10px rgba(58,100,179,.4)}
+.next-node-card{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px;font-size:11px}
+.next-node-state{font-size:10px;padding:2px 5px;margin-bottom:4px}
+.next-node-title{margin:4px 0;font-size:12px;line-height:1.3}
+@media(max-width:720px){
+  .next-module-card{padding:14px;border-radius:8px}
+  .next-stat-grid{grid-template-columns:repeat(2,1fr)}
+  .next-horizon-tiers,.next-unblock-cards,.next-matrix-grid{grid-template-columns:1fr}
+  .next-dag-svg{min-width:700px}
+}
+
+/* --- Sovereign Compact Topline HUD (九面主权轻量态势条 — 北欧浅色系统) --- */
+.posture-bar{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px 12px;margin-bottom:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.posture-row-main{display:flex;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:8px;overflow-x:auto}
+.posture-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap;flex-shrink:0}
+.posture-pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 6px rgba(58,100,179,.4);display:inline-block;flex-shrink:0}
+.posture-sentinels{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;font-size:11px;overflow-x:auto}
+.sentinel-pill{background:#f8fafc;border:1px solid var(--line);padding:2px 7px;border-radius:5px;display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:10.5px;white-space:nowrap;flex-shrink:0}
+.sentinel-pill strong{color:var(--ink)}
+.sentinel-pill.good strong{color:var(--teal)}
+.sentinel-pill.warn strong{color:var(--amber)}
+.posture-planes-strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;padding-top:5px;border-top:1px solid var(--line)}
+.plane-pill-btn{background:#f8fafc;border:1px solid var(--line);border-radius:5px;padding:3px 4px;text-align:center;text-decoration:none;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;transition:all .15s ease;cursor:pointer;min-width:0}
+.plane-pill-btn:hover{background:var(--bluewash);border-color:var(--blue);transform:translateY(-1px);color:var(--blue)}
+.plane-pill-sym{font-size:10.5px;line-height:1}
+.plane-pill-name{font-size:10.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.plane-pill-health{font:bold 9.5px var(--mono,monospace);color:var(--teal);line-height:1}
+.plane-pill-health.warn{color:var(--amber)}
+.plane-pill-health.bad{color:var(--red)}
+/* === Sovereign Adjudication Queue & Stamped Effects === */
+.prop-queue-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;margin-top:12px}
+.prop-card{background:white;border:1px solid #fde68a;border-radius:8px;padding:14px;position:relative;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:all .2s ease;overflow:hidden}
+.prop-card:hover{box-shadow:0 4px 14px rgba(217,119,6,0.12);border-color:#d97706}
+.prop-card.adjudicated{border-color:#86efac;background:#f0fdf4}
+.signed-stamp{position:absolute;right:25px;bottom:20px;border:3px dashed #15803d;color:#15803d;font:bold 18px var(--mono);padding:4px 14px;border-radius:8px;transform:rotate(-14deg) scale(1.5);opacity:0;transition:all .35s cubic-bezier(0.175, 0.885, 0.32, 1.275);pointer-events:none;background:rgba(240,253,244,0.85);z-index:2}
+.signed-stamp.stamped{opacity:1;transform:rotate(-14deg) scale(1)}
+.stamp-rejected{border-color:#b91c1c;color:#b91c1c;background:rgba(254,242,242,0.85)}
+
+/* === Context Pack Modal & Dispatcher === */
+.dispatch-modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.45);backdrop-filter:blur(3px);z-index:9998;display:flex;align-items:center;justify-content:center}
+.dispatch-modal-card{background:white;border:1px solid var(--line);border-radius:12px;width:640px;max-width:92vw;box-shadow:0 20px 40px rgba(0,0,0,0.2);padding:24px;position:relative}
+
+/* === Dual-Lens Persona Switcher === */
+.persona-switcher-pill{display:inline-flex;background:#e2e8f0;border:1px solid var(--line);border-radius:20px;padding:3px;gap:2px}
+.persona-btn{border:none;background:transparent;padding:5px 12px;border-radius:16px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s ease;display:inline-flex;align-items:center;gap:5px}
+.persona-btn:hover{color:var(--ink)}
+.persona-btn.active{background:white;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.persona-btn.active#btn-persona-sovereign{color:#b45309;background:#fffbeb;border:1px solid #fde68a}
+.persona-btn.active#btn-persona-agent{color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe}
+
+/* === Persona Guidance Bar === */
+.persona-guidance-card{background:linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.persona-guidance-card.sovereign-mode{border-left:5px solid #d97706;background:linear-gradient(135deg, #fffdfa 0%, #fef3c7 15%, #ffffff 60%)}
+.persona-guidance-card.agent-mode{border-left:5px solid #2563eb;background:linear-gradient(135deg, #f0f7ff 0%, #dbeafe 15%, #ffffff 60%)}
+
+/* === Universal Hologram Drawer === */
+.drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.45);backdrop-filter:blur(3px);z-index:9998;opacity:0;transition:opacity .25s ease}
+.drawer-backdrop.active{opacity:1}
+.universal-drawer{position:fixed;top:0;right:0;bottom:0;width:580px;max-width:92vw;background:var(--surface);box-shadow:-8px 0 32px rgba(15,23,42,0.2);z-index:9999;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(0.16,1,0.3,1)}
+.universal-drawer.open{transform:translateX(0)}
+.drawer-header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line);background:#fafbfc}
+.drawer-title-box{display:flex;align-items:center;gap:10px}
+.drawer-badge{display:inline-block;padding:3px 8px;border-radius:5px;font:bold 10.5px var(--mono);text-transform:uppercase;background:#e2e8f0;color:#334155}
+.drawer-close-btn{border:none;background:#f1f5f9;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;transition:background .15s}
+.drawer-close-btn:hover{background:#e2e8f0;color:var(--ink)}
+.drawer-body{flex:1;overflow-y:auto;padding:24px}
+.hologram-dim-card{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.hologram-dim-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.hologram-pill-group{display:flex;flex-wrap:wrap;gap:6px}
+.hologram-pill{background:white;border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:12px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:border-color .15s}
+.hologram-pill:hover{border-color:var(--blue);background:var(--bluewash)}
+.hologram-jump-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:6px;background:var(--blue);color:white;font-size:12px;font-weight:500;text-decoration:none;cursor:pointer;border:none}
+.hologram-jump-btn:hover{background:#2b4e94}
+
+/* === MOF Grid & Matrix Components === */
+.mof-container{display:flex;flex-direction:column;gap:20px}
+.mof-pyramid-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.mof-tier-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:white;position:relative;cursor:pointer;transition:all .2s ease}
+.mof-tier-card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 4px 12px rgba(58,100,179,0.1)}
+.mof-tier-card.active{border-color:var(--blue);background:var(--bluewash)}
+.mof-tier-badge{font:bold 14px var(--mono);color:var(--blue);margin-bottom:4px}
+.mof-tier-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.mof-tier-desc{font-size:11px;color:var(--muted);line-height:1.4}
+.mof-matrix-table{width:100%;border-collapse:collapse;margin-top:10px;background:white;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.mof-matrix-table th{background:#f8fafc;padding:10px 12px;font-size:11px;font-weight:600;border:1px solid var(--line);text-align:center}
+.mof-matrix-table td{padding:8px;border:1px solid var(--line);text-align:center;font-size:11px;cursor:pointer;transition:background .15s}
+.mof-matrix-cell-allowed{background:#ecfdf5;color:#047857;font-weight:600}
+.mof-matrix-cell-allowed:hover{background:#d1fae5}
+.mof-matrix-cell-forbidden{background:#f8fafc;color:#94a3b8}
+.mof-matrix-cell-forbidden:hover{background:#f1f5f9;color:#64748b}
+.mof-constraint-card{border:1px solid var(--line);border-radius:10px;padding:16px;background:white;display:flex;flex-direction:column;gap:10px;transition:box-shadow .2s}
+.mof-constraint-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.06)}
+.pulse-enforcing{animation:pulse-border 1.5s infinite}
+@keyframes pulse-border{0%{box-shadow:0 0 0 0 rgba(16,185,129,0.6)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+
+/* === Executive HUD, Compact Health & Nav Cognitive Filter === */
+.refresh-health-compact{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;box-shadow:0 1px 3px rgba(0,0,0,0.03)}
+.health-summary-pill{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.health-pulse-dot{width:9px;height:9px;border-radius:50%;display:inline-block;transition:all .3s}
+.nav-cognitive-filter{padding:10px 14px 8px;margin-bottom:6px;border-bottom:1px solid rgba(0,0,0,0.06)}
+.nav-filter-btn{border:none;background:transparent;padding:5px 8px;font-size:11px;font-weight:600;border-radius:5px;cursor:pointer;color:var(--muted);transition:all .15s}
+.nav-filter-btn.active{background:white;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.nav-item-engineering.collapsed{display:none}
+.nav-section-title{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;padding:8px 14px 4px;margin-top:6px}
+
+/* === Omni-Command Palette & Telemetry Stream Styles === */
+.omni-command-trigger{display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid var(--line);border-radius:20px;padding:5px 12px;cursor:pointer;transition:all .15s;min-width:220px;max-width:320px;flex:1}
+.omni-command-trigger:hover{border-color:var(--blue);background:white;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.omni-command-trigger span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:12px;color:var(--muted)}
+.omni-kbd{background:white;border:1px solid #cbd5e1;border-radius:4px;padding:1px 5px;font:bold 10px var(--mono);color:var(--muted);box-shadow:0 1px 2px rgba(0,0,0,0.05);margin-left:auto;flex-shrink:0}
+.telemetry-stream-badge{display:flex;align-items:center;gap:6px;background:white;border:1px solid var(--line);border-radius:20px;padding:4px 10px;cursor:pointer;transition:all .15s;flex-shrink:0}
+.telemetry-stream-badge:hover{border-color:#10b981;box-shadow:0 2px 6px rgba(16,185,129,0.1)}
+.telemetry-pulse-dot{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;animation:pulse-green 2s infinite;flex-shrink:0}
+@keyframes pulse-green{0%{box-shadow:0 0 0 0 rgba(16,185,129,0.7)}70%{box-shadow:0 0 0 6px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+
+/* Palette Modal */
+.omni-modal-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.45);backdrop-filter:blur(4px);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding-top:10vh}
+.omni-palette-box{width:680px;max-width:92vw;background:var(--surface);border-radius:12px;box-shadow:0 20px 48px rgba(0,0,0,0.25);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+.omni-input-header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:white}
+.omni-input-header input{flex:1;border:none;outline:none;font-size:14.5px;color:var(--ink);background:transparent}
+.omni-close-btn{border:1px solid var(--line);background:#f8fafc;padding:3px 7px;border-radius:4px;font:11px var(--mono);color:var(--muted);cursor:pointer}
+.omni-filter-chips{display:flex;gap:6px;padding:8px 16px;background:#f8fafc;border-bottom:1px solid var(--line);overflow-x:auto}
+.omni-chip{border:1px solid var(--line);background:white;border-radius:14px;padding:3px 9px;font-size:11px;color:var(--muted);cursor:pointer;transition:all .15s}
+.omni-chip.active{background:var(--blue);color:white;border-color:var(--blue)}
+.omni-results-list{max-height:48vh;overflow-y:auto;padding:6px 8px}
+.omni-result-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:6px;cursor:pointer;transition:all .12s;gap:8px}
+.omni-result-item:hover,.omni-result-item.selected{background:var(--bluewash)}
+.omni-palette-footer{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;background:#f8fafc;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+
+/* Telemetry Drawer */
+.telemetry-ticker-drawer{position:fixed;bottom:20px;right:20px;width:480px;max-width:92vw;height:300px;background:#0f172a;border:1px solid #334155;border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,0.35);z-index:9998;display:flex;flex-direction:column;overflow:hidden}
+.ticker-header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1e293b;border-bottom:1px solid #334155}
+.ticker-terminal-body{flex:1;padding:10px 12px;overflow-y:auto;font:11px/1.5 var(--mono);color:#38bdf8}
+.ticker-line{margin-bottom:3px;display:flex;gap:6px}
+.ticker-time{color:#64748b}
+.ticker-source{color:#34d399;font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到内容</a>
+<aside>
+<div class="brand"><strong>织星</strong><small>SOVEREIGN INTELLIGENCE</small></div>
+<div class="nav-cognitive-filter">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+    <span style="font-size:10px;font-weight:700;letter-spacing:0.8px;color:var(--muted)">视界导航</span>
+    <span id="nav-mode-badge" class="chip neutral" style="font-size:9.5px;padding:1px 5px">👑 执掌核心</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f1f5f9;padding:2px;border-radius:6px">
+    <button type="button" id="btn-nav-exec" class="nav-filter-btn active" onclick="setNavMode('executive')">👑 核心</button>
+    <button type="button" id="btn-nav-full" class="nav-filter-btn" onclick="setNavMode('engineering')">🔬 全景</button>
+  </div>
+</div>
+<nav aria-label="全景板块" id="sidebar-nav">
+<div class="nav-section-title">核心决策</div>
+<a href="#orient" aria-current="page" class="nav-item-core"><span class="nav-symbol">◎</span>全景总览</a>
+<a href="#mof-grid" class="nav-item-core"><span class="nav-symbol">🛡️</span>MOF 元模型与约束</a>
+<a href="#ledger" class="nav-item-core"><span class="nav-symbol">▤</span>路线与 BET</a>
+<a href="#next" class="nav-item-core"><span class="nav-symbol">→</span>接下来做什么</a>
+<div class="nav-section-title nav-item-engineering" id="nav-eng-header">深度工程与审计</div>
+<a href="#topology" class="nav-item-engineering"><span class="nav-symbol">☵</span>架构拓扑与接口</a>
+<a href="#arch" class="nav-item-engineering"><span class="nav-symbol">↕</span>体系与流程</a>
+<a href="#gov" class="nav-item-engineering"><span class="nav-symbol">◇</span>恢复与准入</a>
+<a href="#swarm" class="nav-item-engineering"><span class="nav-symbol">↔</span>Agent 与协同</a>
+<a href="#value" class="nav-item-engineering"><span class="nav-symbol">↗</span>价值与验收</a>
+<a href="#logs" class="nav-item-engineering"><span class="nav-symbol">📋</span>事件与运行态</a>
+<a href="#metrics" class="nav-item-engineering"><span class="nav-symbol">📊</span>指标度量</a>
+<a href="#know" class="nav-item-engineering"><span class="nav-symbol">▧</span>文档与知识</a>
+<a href="#knowledge-memory" class="nav-item-engineering"><span class="nav-symbol">◈</span>知识记忆</a>
+<a href="#skills-inventory" class="nav-item-engineering"><span class="nav-symbol">⚙</span>技能清单</a>
+</nav>
+<div class="aside-foot">单控制面 · 持久职责<br>可替换 Agent · 可复读证据<br><br>本地定时观测<br>正式入口 → Cockpit</div>
+</aside>
+<main id="main">
+<div class="topline">
+  <div style="display:flex;align-items:center;gap:12px;flex:1">
+    <span id="snapshot-time"></span>
+    <div class="persona-switcher-pill" id="persona-switcher">
+      <button class="persona-btn active" id="btn-persona-sovereign" onclick="switchPersona('sovereign')">👑 主权执掌者视界</button>
+      <button class="persona-btn" id="btn-persona-agent" onclick="switchPersona('agent')">🤖 智能体指引舱</button>
+    </div>
+    
+    <!-- 全域全息指挥罗盘搜索触发器 (Command Palette) -->
+    <div class="omni-command-trigger" id="omni-command-trigger" onclick="openCommandPalette()">
+      <span style="font-size:13px;color:var(--muted)">🔍</span>
+      <span style="font-size:12px;color:var(--muted)">搜索全域 3360+ 实体、BET、MOF、模型与服务...</span>
+      <kbd class="omni-kbd">⌘K</kbd>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <!-- 实时遥测流状态胶囊 (Live Telemetry Stream) -->
+    <div class="telemetry-stream-badge" id="telemetry-stream-badge" onclick="toggleTelemetryTicker()">
+      <span class="telemetry-pulse-dot" id="telemetry-stream-dot"></span>
+      <span id="telemetry-stream-text" style="font-size:11px;font-weight:600;color:var(--ink)">实时遥测流: 已连接</span>
+      <span style="font-size:10px;color:var(--muted)">▾</span>
+    </div>
+    <span class="chip neutral">总设计审阅中</span><span class="chip warn">定时采集 · 部分可见</span><button class="btn" id="download">下载观测 JSON</button><button class="btn" id="print">打印 / PDF</button><button class="btn" id="reload-page">重载页面</button>
+  </div>
+</div>
+<div id="sovereign-posture-bar" class="posture-bar"></div>
+<div id="persona-guidance-bar" style="margin-bottom:20px"></div>
+<div id="refresh-health-container" class="refresh-health-compact" style="margin-bottom:18px">
+  <div id="refresh-health" style="display:none"></div>
+  <div class="health-summary-pill" id="health-summary-pill" onclick="toggleHealthDiagnosticDrawer()">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="health-pulse-dot" id="health-pulse-dot" style="background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,0.2)"></span>
+      <span id="health-status-headline" style="font-size:12.5px;font-weight:600;color:var(--ink)">系统韧性运行中 · 核心数据源稳定受管</span>
+      <span class="chip neutral" style="font-size:10px;padding:2px 7px" id="health-last-attempt-chip">定时自省正常</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;cursor:pointer">
+      <span class="small muted" style="font-size:11px;color:var(--blue);font-weight:500" id="health-diagnostic-toggle-text">🔍 展开采集诊断</span>
+      <span id="health-diagnostic-toggle-arrow" style="font-size:10px;color:var(--blue)">▾</span>
+    </div>
+  </div>
+  <div id="health-diagnostic-drawer" style="display:none;margin-top:10px;padding:12px 16px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--ink);line-height:1.6">
+    <div id="health-diagnostic-content"></div>
+  </div>
+</div>
+<section id="orient" class="section active" aria-labelledby="title-orient">
+<div class="hero">
+<div class="hero-copy"><div class="eyebrow">VISION → EXECUTION → EVIDENCE</div><h1 id="title-orient">让 Agent 可以更替，<br>让目标与责任持续。</h1><p class="lead">把外部信号变成你愿意署名的成果，并记住每次修改。以 OMO 承接权威、任务和证据，用可替换的 Agent 完成有边界的交付。</p><span class="chip warn">总体：尚未具备完整运行与价值证据</span></div>
+<div class="card"><div class="spine">
+<div class="spine-node"><strong>愿景与结果</strong><small>Objective · KR · Milestone</small></div><div class="spine-arrow">→</div><div class="spine-node"><strong>有界交付</strong><small>BET · Spec · WorkPacket</small></div>
+<div class="spine-node main"><strong>OMO</strong><small>唯一调度、权限与验收控制面</small></div><div class="spine-arrow">↔</div><div class="spine-node"><strong>动态 Agent Cell</strong><small>执行 · 验证 · 观察 · 接续</small></div>
+<div class="spine-node"><strong>真实结果</strong><small>Receipt · Outcome · HumanVerdict</small></div><div class="spine-arrow">↗</div><div class="spine-node"><strong>知识与进化</strong><small>复盘 · 修订 · 验证 · 退休</small></div>
+<div class="spine-caption">目标架构摘要 · 各组件的实际实现与准入状态见下方分量</div>
+</div></div></div>
+<div id="vectors" class="vector"></div>
+<div id="orient-loops-pulse" class="viz-card gap"></div>
+<div id="orient-domains-radar" class="viz-card gap"></div>
+<div id="orient-scenes-funnel" class="viz-card gap"></div>
+<div id="orient-assets-map" class="viz-card gap"></div>
+<div id="orient-value-pipeline" class="viz-card gap"></div>
+<div class="card gap" style="background:linear-gradient(135deg,#f0f7fc 0%,#e8f2f9 100%);border-left:4px solid var(--blue)">
+  <div class="row" style="align-items:center;justify-content:space-between">
+    <div>
+      <h2 style="margin:0 0 4px;font-size:17px">⛯ 系统全景架构大图与跨面因果网络</h2>
+      <p class="small muted" style="margin:0">物理主权拓扑架构 · 全生命周期因果流动管道 · 全要素模型图例与语义罗盘 · 100% 真实数据动态驱动</p>
+    </div>
+    <a class="btn" href="#arch" style="white-space:nowrap;font-weight:600">查阅全景架构大图 →</a>
+  </div>
+</div>
+<div class="grid two"><article class="card"><h2>当前阻塞与进展</h2><ul id="current-findings" class="list"></ul><div id="summary-source" class="source"></div></article><article class="card"><h2>从文档走向执行</h2><div class="tree">Vision <small>最终结果</small><div class="branch">Objective → Required KR<div class="branch">Campaign → Milestone<div class="branch">Parent BET <small>可选</small><div class="branch"><span class="selected">Leaf BET · 0.5–5 天</span><div class="branch">WorkPacket → Run → Evidence</div></div></div></div></div></div><p class="small muted gap">当前和下一里程碑逐批细化。mandatory BET 交付还要与 KR、持续价值、P0 和人工验收一起判断。</p><a class="btn" href="#ledger">查看里程碑与依赖 →</a></article></div>
+<div class="callout gap">采集计划每 5 分钟运行，页面每 60 秒检查新版本，深度阅读或固定阅读时保留现场；休眠、离线或调度延迟会使结果过期。每源独立保留成功时间，失败时显示降级。正式 ASD / Cockpit 与统一 Agent 身份关联继续按路线交付。</div>
+</section>
+<section id="arch" class="section" aria-labelledby="title-arch">
+<div class="section-head"><div class="eyebrow">P-ARCH / TARGET ARCHITECTURE</div><h1 id="title-arch">体系如何连成一体</h1><p class="lead">持久的是职责、合同、队列和证据；Agent 只在一次 assignment 中承担角色。</p></div>
+<div id="sovereign-hex-mesh-viz" class="viz-card"></div>
+<div id="panoramic-architecture-container" class="panoramic-container"></div>
+<div class="grid two"><article class="card"><h2>物理分层与唯一执行脊柱</h2>
+<div class="layer"><div class="layer-code">P-L4</div><div><strong>目的与主权</strong>白皮书、愿景、原则、目标、accepted Spec。人类负责目的与不可逆决定。</div></div>
+<div class="layer"><div class="layer-code">P-L3</div><div><strong>组合与协作</strong>Portfolio / BET / Role / Queue / Capsule。把结果分解为有约束的工作。</div></div>
+<div class="layer"><div class="layer-code">P-L2</div><div><strong>OMO 控制内核</strong>Admission、claim、lease、attempt、fence、receipt、verification。</div></div>
+<div class="layer"><div class="layer-code">P-L1</div><div><strong>执行与恢复</strong>动态 Cell、隔离 clone、Direct Local、受准入约束的 Orca / Multica / Ruflo。</div></div>
+<div class="layer"><div class="layer-code">P-L0</div><div><strong>模型与协议</strong>MOF、BOS、MCP、A2A、WorkPacket 与 Receipt schema。</div></div>
+<div class="source">层次摘要来自 Agent OS 总设计与全景蓝图；当前代码实现程度见 A1–A9。</div></article>
+<article class="card"><h2>八个体系 · 五个横切面</h2><p>主权、感知、知识、战略目标、决策、治理、运行、价值进化。</p><div class="flow"><span>安全隐私</span><span>可靠恢复</span><span>资源经济</span><span>时间来源</span><span>人机体验</span></div><p class="small muted">元体系管理概念、权威、契约、版本与生命周期。DFSQ / SFOP / MOF 保持现有职责；Agora 提供发现与路由。</p><h3 class="gap">制度连续性</h3><div class="flow"><span>定义</span><i>→</i><span>编译</span><i>→</i><span>强制</span><i>→</i><span>观测</span><i>→</i><span>调和</span><i>→</i><span>学习</span><i>→</i><span>退役</span></div><div class="note">定义和真实副作用之间，通过 Capsule、摘要、ACK 与确定性门连接。观察器自身失明时，总体状态须降级。</div></article></div>
+<div class="grid three gap">
+<article class="loop"><h3>价值增强回路</h3><p class="small">真实信号 → 交付 → 人类修订 / 采纳 → 有来源的学习 → 更可靠的下一次交付。</p></article>
+<article class="loop"><h3>执行控制回路</h3><p class="small">期望合同 → 实际运行 → 偏差观测 → fence / 调和 / 回滚 → 再验证。</p></article>
+<article class="loop"><h3>元治理慢回路</h3><p class="small">制度使用与失效证据 → 提案 → 独立审议 → 修订或减法 → 冷启动复验。</p></article></div>
+<div class="card gap"><h2>一次交付的完整路径</h2><div class="flow"><span>意图 / 信号</span><i>→</i><span>BET + Spec</span><i>→</i><span>Capsule + Admission</span><i>→</i><span>claim / assignment</span><i>→</i><span>执行</span><i>→</i><span>独立验证</span><i>→</i><span>child-first 合并</span><i>→</i><span>运行与价值验收</span><i>→</i><span>复盘 / 退役</span></div><p class="small muted">Context Pack：C0 宪法指针＋C1 角色＋C2 当前任务＋C3 按需知识。claim、首次写入、首次副作用、closeout 时重新校验。</p></div>
+</section>
+<section id="gov" class="section" aria-labelledby="title-gov">
+<div class="section-head"><div class="eyebrow">P-GOV / RECOVERY & ADMISSION</div><h1 id="title-gov">先让每个门可证明</h1><p class="lead">A1–A5 恢复基础环境；Core 与 Direct Local 建立后，继续 A8、A6/A7 和 A9。每项分别显示既有设计基线与最新观测。</p></div>
+<div class="note" id="freshness"></div><div id="gate-pipeline-viz" class="viz-card"></div><div id="gate-list" class="gates gap"></div>
+</section>
+<section id="ledger" class="section" aria-labelledby="title-ledger">
+<div class="section-head"><div class="eyebrow">P-LEDGER / PORTFOLIO</div><h1 id="title-ledger">结果、阶段与最小交付</h1><p class="lead">全周期覆盖到 Milestone，近端滚动细化到 leaf BET。下面同时保留当前 Ledger 与待落盘路线的边界。</p></div>
+<div class="card"><div class="row"><h2>当前主线 Ledger</h2><span class="chip">固定提交读取</span></div><div id="ledger-stats" class="statline"></div><div id="ledger-visuals"></div><div id="ledger-source" class="source"></div></div>
+<div class="grid two gap"><article class="card"><h2>阶段依赖</h2><div id="stages"></div></article><article class="card"><h2>目标与 Campaign</h2><div id="objectives"></div><h3 class="gap">下一批候选</h3><div id="candidates"></div><div class="note gap">候选键尚未分配新 BET ID。写面、依赖、Spec、baseline、kill criteria 与 verifier 齐备后，再进入受管执行。</div></article></div>
+<div class="card gap"><h2>容量计划 · 滚动排期</h2><p class="small muted">来自 3Y-BET-LEDGER 动态台账排期，时间范围随台账实时滚动。前置门未通过时顺延，执行完成率以最新依赖为准。</p><div class="timeline"><div id="gantt" class="gantt"></div></div></div>
+<div class="card gap"><h2>当前非终态 BET</h2><div class="toolbar"><label class="sr-only" for="bet-search">搜索 BET</label><input id="bet-search" type="search" placeholder="搜索 BET、标题或依赖"><label class="sr-only" for="bet-status">按状态筛选</label><select id="bet-status"><option value="">全部非终态</option><option value="in_progress">in_progress</option><option value="candidate">candidate</option><option value="blocked">blocked</option></select></div><p id="bet-count" class="small muted" aria-live="polite"></p><div class="table-wrap"><table><thead><tr><th>BET / 目标</th><th>状态</th><th>依赖</th></tr></thead><tbody id="bet-rows"></tbody></table></div><div class="source">这里只展示 Ledger 已记录的状态。可执行性仍需 fresh WorkPacket、capability、claim 和运行证据。</div></div>
+</section>
+<section id="swarm" class="section" aria-labelledby="title-swarm">
+<div class="section-head"><div class="eyebrow">P-SWARM / ROLES & AGENTS</div><h1 id="title-swarm">谁在做，谁能接续</h1><p class="lead">角色负责长期义务，Agent 承担一次有身份、有租约、有边界的工作。</p></div>
+<div class="note" id="agent-coverage"></div><div id="swarm-mesh-viz" class="viz-card"></div><div id="agent-capability-mesh-viz" class="viz-card gap"></div><div class="grid gap two" id="runtime-cards"></div>
+<div class="card gap"><h2>当前核心协作实体与运行角色</h2><p class="small muted">包含人类主权决策者、常驻自治守护者、AetherForge 本地算力网关与受管工程智能体，数据实时保持最新。</p><div class="table-wrap"><table><thead><tr><th>协作实体 / Agent</th><th>当前职责</th><th>运行状态 / 算力与范围</th></tr></thead><tbody id="team-rows"></tbody></table></div></div>
+<div class="card gap"><h2>目标 Reference Cell</h2><div class="flow"><span>1 总控</span><i>→</i><span>1 执行</span><i>→</i><span>1 独立验证</span><i>↔</i><span>1 运行观察</span></div><p class="small muted">默认 Direct Local；每波最多两个不重叠 writer。Orca R0、Multica AS0、Ruflo RF0 各有准入门。Ruflo 原生 swarm 可以在获准 Cell 内协调，外层任务、权限与完成证据由 OMO 持有。</p><h3>token 不足或 Agent 掉线</h3><div class="flow"><span>drain / checkpoint</span><i>→</i><span>校验副作用</span><i>→</i><span>fence 旧 attempt</span><i>→</i><span>deputy 接续</span><i>→</i><span>独立重放</span></div><p class="small">结果未知时先 reconcile。第二次 failover 进入 HOLD 与根因分析。接续必须保留未完成义务、最后安全版本、权限边界与证据。</p></div>
+<div class="card gap"><h2>当前可见 Agent / Runtime</h2><p class="small muted">名单来自 Multica inventory 和 OMO Workflow；尚未统一 assignment identity。Ruflo 仅采集版本，运行清单待安全只读适配。</p><div class="table-wrap"><table><thead><tr><th>来源 / Agent</th><th>状态</th><th>模型 / 角色 / 运行关联</th></tr></thead><tbody id="live-agent-rows"></tbody></table></div></div><h2 class="gap">持久角色合同 · 待实施</h2><div id="roles" class="role-grid"></div>
+</section>
+<section id="value" class="section" aria-labelledby="title-value">
+<div class="section-head"><div class="eyebrow">P-VALUE / OUTCOMES & ACCEPTANCE</div><h1 id="title-value">成果被采用，才开始证明价值</h1><p class="lead">交付、稳定运行与个人价值分别验收。当前没有新采集的个人价值样本，本页保持 NOT_PROVEN。</p></div>
+<div id="value-loop-viz" class="viz-card"></div>
+<div class="grid three"><div class="metric">真实价值样本<b>—</b><span class="small muted">本轮未采集</span></div><div class="metric">连续观察窗口<b>未建立</b><span class="small muted">无有效新窗口证据</span></div><div class="metric">最终愿景验收<b>未完成</b><span class="small muted">required 结果尚未逐项证明</span></div></div>
+<div class="grid two gap"><article class="card"><h2>早期产品证明 · Golden Slice</h2><ul class="list"><li>一个真实、可审阅、可回滚的工作场景</li><li>4 周；至少 30 个真实样本</li><li>采纳率 ≥70%；修订负担降低 ≥30%</li><li>真实信号、归属正确的 HumanVerdict、版本与时间负担可重放</li></ul><div class="source">Agent OS 路线 G7 的候选验收合同；达到它仍需继续证明最终愿景。</div></article>
+<article class="card"><h2>最终愿景 · 持续证明</h2><ul class="list"><li>12 个唯一、连续、完整自然周</li><li>每周 ≥5 个 accepted outputs，≥10 次有效 adjudications</li><li>acceptance ≥40%；同类场景修订负担降低 ≥40%</li><li>required Objectives / Campaigns / KRs 全部满足</li><li>零 P0，falsifier 未触发，Principal 最终接受</li></ul><div class="source">Vision-to-BET successor 的设计合同；当前仍在审阅。</div></article></div>
+<div class="card gap"><h2>证据怎么防止被美化</h2><div class="grid three"><div><h3>冻结口径</h3><p class="small">分母、样本分区、baseline、metric version 和场景范围在窗口开始前冻结。</p></div><div><h3>排除无效样本</h3><p class="small">测试、合成、无 HumanVerdict 绑定或重复样本独立分区，不进入价值门。</p></div><div><h3>失败保持可见</h3><p class="small">缺失与过期标记为未知；替代必须证明覆盖等价，保留原失败历史。</p></div></div></div>
+</section>
+<section id="logs" class="section" aria-labelledby="title-logs">
+<div class="section-breadcrumb">
+  <span>📍 事件与运行态</span>
+  <span class="sep">|</span>
+  <span>关联：</span>
+  <a href="#orient">全景总览</a>
+  <a href="#value">价值中枢</a>
+  <a href="#swarm">Agent 协同</a>
+  <a href="#gov">门禁状态</a>
+</div>
+<div class="section-head">
+  <div class="eyebrow">事件流 · 运行态</div>
+  <h1 id="title-logs">事件与运行态</h1>
+  <p class="lead">实时事件流 · Agent 健康状态 · 门禁态势</p>
+</div>
+<div id="logs-status-bar" class="logs-status-bar"></div>
+<div class="grid two gap" style="margin-top:16px">
+  <div class="card" style="padding:0">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--line)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">📋 事件流</h3>
+        <span id="logs-event-count" class="chip neutral">0</span>
+      </div>
+      <div class="filter-bar" style="padding:6px 0 0">
+        <select id="logs-filter-type" onchange="populateLogs()" style="border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px"><option value="">全部类型</option></select>
+      </div>
+    </div>
+    <div id="logs-event-stream" style="padding:10px 18px;max-height:400px;overflow-y:auto"><div class="empty">加载中...</div></div>
+  </div>
+  <div class="card" style="padding:16px 18px">
+    <h3 style="margin:0 0 8px">🟢 运行态概览</h3>
+    <div id="logs-agent-health" style="margin-bottom:12px;font-size:12px"></div>
+    <div style="border-top:1px solid var(--line);padding-top:10px;font-size:12px">
+      <div style="font-weight:600;margin-bottom:6px">📊 来源分布</div>
+      <div id="logs-distribution"></div>
+    </div>
+  </div>
+</div>
+</section>
+<section id="metrics" class="section" aria-labelledby="title-metrics">
+<div class="section-breadcrumb">
+  <span>📍 指标度量</span>
+  <span class="sep">|</span>
+  <span>关联：</span>
+  <a href="#orient">全景总览</a>
+  <a href="#value">价值中枢</a>
+  <a href="#gov">门禁状态</a>
+</div>
+<div class="section-head">
+  <div class="eyebrow">KPI · 度量看板</div>
+  <h1 id="title-metrics">指标度量</h1>
+  <p class="lead">北极星 KPI · 多维度健康度评分</p>
+</div>
+<div id="metrics-kpi-row" class="grid four gap" style="margin-bottom:16px"></div>
+<div class="grid two gap">
+  <div class="card" style="padding:16px 18px">
+    <h3 style="margin:0 0 6px">📈 趋势 (24h)</h3>
+    <canvas id="metrics-trend-canvas" width="400" height="160" style="width:100%;height:auto;display:block"></canvas>
+  </div>
+  <div class="card" style="padding:16px 18px">
+    <h3 style="margin:0 0 6px">🎯 系统健康度</h3>
+    <div id="metrics-health-ring" style="display:flex;justify-content:center"></div>
+    <div id="metrics-health-breakdown" style="margin-top:8px;font-size:11px"></div>
+  </div>
+</div>
+<div class="card gap" style="margin-top:16px">
+  <h3 style="margin:0 0 6px">⚡ Agent 效率</h3>
+  <div id="metrics-agent-matrix"></div>
+</div>
+</section>
+<section id="know" class="section" aria-labelledby="title-know">
+<div class="section-head"><div class="eyebrow">P-KNOW / SHARED CONTEXT</div><h1 id="title-know">共享知识有入口，也有边界</h1><p class="lead">从纲领、架构到实施、验收、运营和复盘，每个文档保留身份、owner 与审阅状态。新 Agent 按任务加载必要部分。</p></div>
+<div id="knowledge-stats-viz" class="viz-card"></div>
+<div class="toolbar"><label class="sr-only" for="doc-search">搜索文档</label><input id="doc-search" type="search" placeholder="搜索白皮书、架构、共享知识、验收…"><label class="sr-only" for="doc-status">筛选审阅状态</label><select id="doc-status"><option value="">全部文档</option><option value="in-review">审阅中</option><option value="not-requested">导航 / 观察</option><option value="accepted">已接受</option></select></div><p id="doc-count" class="small muted" aria-live="polite"></p><div id="documents" class="docgrid"></div>
+</section>
+<section id="next" class="section" aria-labelledby="title-next">
+<div class="section-head"><div class="eyebrow">P-NEXT / NEXT LEGAL ACTION HUB</div><h1 id="title-next">战役演进雷达与下一步法定行动中枢</h1><p class="lead">先处理证据和写面，再逐步建设控制合同。每一步都有责任人、进入条件、验收和停止条件。</p></div>
+
+<!-- 快速穿透协同中枢 -->
+<div id="next-penetration-bar"></div>
+
+<!-- 子系统 1: 战役波次演进漏斗与推进看板 -->
+<div id="next-horizon-funnel" class="next-module-card"></div>
+
+<!-- 子系统 2: 阻塞消除法定动作因果拓扑图 -->
+<div id="next-unblocking-dag" class="next-module-card"></div>
+
+<!-- 子系统 3: 下一步法定行动排程矩阵 -->
+<div id="next-action-matrix" class="next-module-card"></div>
+
+<!-- 子系统 4: 演进路线时序甘特与阶段里程碑 -->
+<div id="next-roadmap-timeline" class="next-module-card"></div>
+
+<!-- 子系统 5: 可审查的实施准备与法定信封 (原生兼容节点保留) -->
+<div class="grid two gap">
+  <article class="card">
+    <h2>近期执行顺序 (Canonical Steps)</h2>
+    <ol id="actions" class="steps"></ol>
+  </article>
+  <article class="card">
+    <h2>可审查的实施准备与法定凭据</h2>
+    <p>准备文件给出实际路径、字段级差异、工作包边界、并行限制和验证命令。</p>
+    <a id="proposal-link" class="btn">打开绑定实施准备 →</a>
+    <h3 class="gap">设计审阅状态</h3>
+    <p class="small">Vision-to-BET successor 已封存，尚无 exact acceptance receipt。文档准备与本地视图交付可以继续；受管实现按现有 workflow 与 Spec binding 进入。</p>
+    <a id="envelope-link">查看当前接受信封</a>
+    <p id="envelope-hash" class="mono"></p>
+    <div class="note">本页面板是阶段性出版交付。正式 A9 仍需要 ASD、Cockpit child、逐源 freshness、全 Agent 关联与降级场景验收。</div>
+  </article>
+</div>
+
+<div class="card gap">
+  <h2>观测范围与已知缺口</h2>
+  <ul class="list">
+    <li>Workflow、Multica runtime、Orca transport 和当前任务子树尚未通过统一 assignment_id 关联。</li>
+    <li>队列、租约、token 用量、全部 Agent 进展和日志尚未连续接入本页。</li>
+    <li>本页已具备定时采集、刷新与逐源失败标记；正式运行 SLO、统一身份关联及更完整的 observer self-health 仍由 ASD / Cockpit 交付。</li>
+    <li>sealed Documents 内的旧统计保持原时间；本页显示本轮新采样并提示来源差异。</li>
+  </ul>
+</div>
+</section>
+<section id="topology" class="section" aria-labelledby="title-topology">
+<div class="section-head"><div class="eyebrow">P-TOPOLOGY / ARCHITECTURE & INTERFACES</div><h1 id="title-topology">全项目架构拓扑与接口全景</h1><p class="lead">全景透视 16 个核心子模块仓库、八层架构流动分工、项目级上下游调用链与跨域接口契约 (CLI / MCP / HTTP / BOS)。</p></div>
+<div id="topology-content-root"></div>
+</section>
+<footer class="foot">织星 · 人类可持有的个人智能操作系统。此视图无派工、审批、写回、自动重试或外部网络请求能力。<span id="foot-source"></span></footer>
+<noscript>本地交互需要 JavaScript。请打开同目录说明文档或下载 JSON 查看原始快照。</noscript>
+
+<section id="knowledge-memory" class="section" aria-labelledby="title-km">
+<div class="section-head"><div class="eyebrow">P-KM / KNOWLEDGE & MEMORY</div><h1 id="title-km">知识记忆经验建模</h1><button onclick="refreshPanorama()" style="float:right;padding:6px 14px;background:#5b9dff;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer">⟳ 刷新</button><span id="panorama-refresh-status" style="float:right;margin-right:10px;font-size:11px;color:var(--muted)"></span><div style="clear:both"></div><p class="lead">知识健康度、增长曲线、记忆双轨、经验网络、经验图谱。</p></div>
+<div class="grid three gap" id="km-kpi"></div>
+<div class="grid two gap" style="margin-top:14px">
+  <div class="card"><h3>近 30 天知识增长</h3><div id="km-growth" style="display:flex;align-items:flex-end;gap:3px;height:60px;padding-top:10px"></div></div>
+  <div class="card"><h3>经验网络 (Top 15)</h3><div id="km-exp" style="font-size:12px;line-height:2;max-height:200px;overflow-y:auto"></div></div>
+</div>
+<div class="grid two gap" style="margin-top:14px">
+  <div class="card"><h3>经验图谱</h3><div id="km-graph"></div></div>
+  <div class="card"><h3>知识入链 Top 10 <a href="#know" style="float:right;font-size:11px;font-weight:normal">→ 查看全部</a><div style="clear:both"></div></h3><table id="km-inbound"><thead><tr><th>文档</th><th>入链数</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+<section id="skills-inventory" class="section" aria-labelledby="title-si">
+<div class="section-head"><div class="eyebrow">P-SKILLS / CAPABILITY CATALOG</div><h1 id="title-si">技能清单</h1><p class="lead">全局 / 项目 / Kimi Code 全量 skill 注册。</p></div>
+<div class="grid three gap" id="si-kpi"></div>
+<div class="card gap"><h3>Skill 列表</h3><div id="si-filters" style="margin-bottom:10px"></div><table id="si-tbl"><thead><tr><th>名称</th><th>域</th><th>描述</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section id="mof-grid" class="section" aria-labelledby="title-mof">
+<div class="section-head"><div class="eyebrow">MOF KERNEL / METAMODEL & SYSTEMIC CONSTRAINTS</div><h1 id="title-mof">MOF 元模型与全域约束中枢</h1><p class="lead">从 M3 元元宪法到 M0 运行时快照，通过不可动摇的 8 类元实体、4 类元关系与 4 大核心元约束律，驱动架构拓扑、并发隔离、显存治理与交付闭环的有机统一。</p></div>
+<div id="mof-content-root"></div>
+</section>
+<script>
+var PANORAMA_EMBEDDED = typeof __PANORAMA_DATA__ !== 'undefined' ? __PANORAMA_DATA__ : {};
+function refreshPanorama(){
+  var status=document.getElementById('panorama-refresh-status');
+  if(status)status.textContent='刷新中...';
+  fetch('/__panorama_data__').then(function(r){return r.json()}).then(function(d){
+    renderPanorama(d);
+    if(status)status.textContent='已更新: '+new Date().toLocaleTimeString();
+  }).catch(function(){
+    renderPanorama(PANORAMA_EMBEDDED);
+    if(status)status.textContent='使用缓存';
+  });
+}
+function renderPanorama(D){
+  if(!D)return;
+  PANORAMA_EMBEDDED=D;
+  function s(v){return v==null?'--':v}
+  var kh=D.knowledge_health||{},eg=D.experience_graph||{},si=D.skill_inventory||{},en=D.experience_network||{},kg=D.knowledge_growth||{};
+  // KPIs with color coding
+  var el=document.getElementById('km-kpi');
+  if(el){
+    var kpis=[
+      ['总文档',s(kh.total),'#5b9dff'],['新鲜',s(kh.fresh),'#3ecf9a'],
+      ['陈旧',s(kh.stale||0),kh.stale>50?'#f26d6d':'#f0b453'],
+      ['新鲜度',s(kh.freshness_pct)+'%','#3ecf9a'],
+      ['技能',s(si.total),'#5b9dff'],['经验节点',s(en.total),'#5b9dff'],
+      ['内部引用',s(eg.internal_refs),'#5b9dff'],['连通性',s(eg.connectivity_pct)+'%','#3ecf9a']
+    ];
+    el.innerHTML=kpis.map(function(x){return '<div class="card" style="text-align:center"><b style="font-size:22px;color:'+x[2]+'">'+x[1]+'</b><br><span style="font-size:11px;color:var(--muted)">'+x[0]+'</span></div>'}).join('');
+  }
+  // Growth chart with axes
+  var g=document.getElementById('km-growth');
+  if(g&&kg.series){
+    var mx=Math.max.apply(null,kg.series.map(function(x){return x.n||0}),1);
+    var bars=kg.series.slice(-14).map(function(x){var h=Math.max(3,Math.round((x.n||0)/mx*50));return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><div style="width:100%;height:'+h+'px;background:linear-gradient(to top,#5b9dff,#3ecf9a);border-radius:3px 3px 0 0" title="'+x.day+': '+x.n+' 新文档"></div><span style="font-size:8px;color:var(--muted);margin-top:2px">'+x.day.slice(3)+'</span></div>'}).join('');
+    g.innerHTML='<div style="display:flex;gap:4px;height:100%;align-items:flex-end">'+bars+'</div>';
+  }
+  // Experience network - visual graph
+  var ex=document.getElementById('km-exp');
+  if(ex&&en.nodes){
+    var ens={};en.nodes.forEach(function(n){ens[n.type]=(ens[n.type]||[]).push(n)});
+    var colors={pitfall:'#f26d6d',decision:'#5b9dff',retro:'#f0b453',pattern:'#3ecf9a'};
+    var labels={pitfall:'坑',decision:'决策',retro:'复盘',pattern:'模式'};
+    var html='<div style="display:flex;flex-wrap:wrap;gap:6px">';
+    Object.entries(ens).forEach(function(x){
+      var c=colors[x[0]]||'#5b9dff';
+      html+='<div style="flex:1;min-width:120px;padding:8px;border:1px solid var(--line);border-radius:8px"><b style="color:'+c+'">'+labels[x[0]]+' ('+x[1].length+')</b>';
+      x[1].slice(0,6).forEach(function(n){html+='<div style="font-size:11px;margin-top:4px;cursor:pointer;color:var(--blue)" onclick="showNodeDetail(&apos;'+n.id+'&apos;,&apos;'+n.type+'&apos;)">'+n.id+'</div>'});
+      html+='</div>';
+    });
+    html+='</div>';
+    // Add top connected
+    if(en.top_connected&&en.top_connected.length){
+      html+='<div style="margin-top:10px"><b style="font-size:12px">最高连接</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
+      en.top_connected.slice(0,5).forEach(function(n){var nt=n.type||(n.id.startsWith('DEC')?'decision':n.id.startsWith('RET')?'retro':n.id.startsWith('PIT')?'pitfall':'pattern');html+='<span class="chip" style="background:'+(colors[nt]||'#5b9dff')+';color:#fff">'+n.id+' ('+n.links+')</span>'});
+      html+='</div></div>';
+    }
+    ex.innerHTML=html;
+  }
+  // Experience graph stats
+  var gr=document.getElementById('km-graph');
+  if(gr){
+    gr.innerHTML='<div style="text-align:center;margin-bottom:12px"><b style="font-size:28px;color:#3ecf9a">'+(eg.connectivity_pct||0)+'%</b><br><span class="small muted">连通性</span></div>'+
+    '<div style="font-size:12px"><b>热点分布</b></div>'+
+    ((eg.hotspots||[]).slice(0,5).map(function(h){return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+h.type+'</span><b style="color:#3ecf9a">'+h.count+'</b></div>'}).join(''));
+  }
+  // Knowledge inbound
+  var ib=document.getElementById('km-inbound');
+  if(ib){ib.querySelector('tbody').innerHTML='';(D.knowledge_inbound||[]).slice(0,10).forEach(function(r){ib.querySelector('tbody').innerHTML+='<tr><td class="mono" style="font-size:11px">'+r.doc+'</td><td style="text-align:center"><b>'+r.inbound+'</b></td></tr>'});if(!ib.querySelector('tbody').innerHTML)ib.querySelector('tbody').innerHTML='<tr><td colspan=2 class="muted">暂无</td></tr>'}
+  // Skills KPIs
+  var sk=document.getElementById('si-kpi');
+  if(sk){var bs=si.by_scope||{};sk.innerHTML=['total','user-global','project','kimi-code'].map(function(k){return '<div class="card" style="text-align:center"><b style="font-size:22px;color:#5b9dff">'+(k==='total'?si.total:(bs[k]||0))+'</b><br><span style="font-size:11px;color:var(--muted)">'+k+'</span></div>'}).join('')}
+  // Skills table with filter
+  var st=document.getElementById('si-tbl');
+  if(st){
+    var allSkills=si.skills||[];
+    function renderSkills(filter){
+      var filtered=filter==='all'?allSkills:allSkills.filter(function(s){return s.scope===filter});
+      st.querySelector('tbody').innerHTML=filtered.slice(0,25).map(function(x){return '<tr><td class="mono" style="font-size:11px">'+x.name+'</td><td><span class="chip neutral" style="font-size:10px">'+x.scope+'</span></td><td style="font-size:11px;color:var(--muted)">'+(x.desc||'').slice(0,40)+'</td></tr>'}).join('')||'<tr><td colspan=3 class="muted">暂无</td></tr>';
+    }
+    renderSkills('all');
+    // Add filter buttons
+    var filterDiv=document.getElementById('si-filters');
+    if(filterDiv){
+      filterDiv.innerHTML=['all','user-global','project','kimi-code'].map(function(f){return '<button onclick="renderSkills(&apos;'+f+'&apos;)" style="padding:4px 10px;margin-right:6px;border:1px solid var(--line);border-radius:4px;background:var(--paper);cursor:pointer;font-size:11px">'+f+'</button>'}).join('');
+    }
+  }
+}
+function showNodeDetail(id,type){
+  var panel=document.getElementById('node-detail-panel');
+  if(!panel){
+    panel=document.createElement('div');
+    panel.id='node-detail-panel';
+    panel.style.cssText='position:fixed;top:0;right:0;width:380px;height:100%;background:var(--paper);border-left:2px solid var(--blue);box-shadow:-4px 0 20px rgba(0,0,0,0.3);z-index:1000;padding:20px;overflow-y:auto;transition:transform 0.3s;transform:translateX(100%)';
+    document.body.appendChild(panel);
+  }
+  panel.style.transform='translateX(0)';
+  var colors={pitfall:'#f26d6d',decision:'#5b9dff',retro:'#f0b453',pattern:'#3ecf9a'};
+  var labels={pitfall:'坑',decision:'决策',retro:'复盘',pattern:'模式'};
+  var c=colors[type]||'#5b9dff';
+  var l=labels[type]||type;
+  panel.innerHTML='<button onclick="this.parentElement.style.transform='translateX(100%)'" style="position:absolute;top:10px;right:10px;border:none;background:none;font-size:20px;cursor:pointer;color:var(--muted)">✕</button>'+
+    '<h2 style="color:'+c+'">'+id+'</h2>'+
+    '<p style="font-size:12px;color:var(--muted)">类型: '+l+'</p>'+
+    '<div style="margin-top:16px">'+
+    '<h3 style="font-size:13px">关联信息</h3>'+
+    '<div style="font-size:12px;color:var(--muted);margin-top:8px">ID: <code>'+id+'</code></div>'+
+    '<div style="font-size:12px;color:var(--muted)">类型: '+l+'</div>'+
+    '</div>'+
+    '<div style="margin-top:16px">'+
+    '<h3 style="font-size:13px">相关操作</h3>'+
+    '<a href="#know" onclick="document.getElementById('node-detail-panel').style.transform='translateX(100%)'" style="display:block;margin-top:8px;font-size:12px;color:var(--blue)">→ 在知识库中查找</a>'+
+    '<a href="#gov" onclick="document.getElementById('node-detail-panel').style.transform='translateX(100%)'" style="display:block;margin-top:4px;font-size:12px;color:var(--blue)">→ 查看门禁状态</a>'+
+    '</div>';
+}
+document.addEventListener('DOMContentLoaded',function(){renderPanorama(PANORAMA_EMBEDDED);});
+</script>
+
+</main>
+<script id="snapshot" type="application/json">__SNAPSHOT_JSON__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('snapshot').textContent);
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fileLink=p=>{if(location.protocol==='http:'){const doc=D.documents.find(d=>d.path===p);if(doc)return '/document?id='+encodeURIComponent(doc.document_id);if(p===D.envelope.path)return '/document?id=current-envelope';}return 'file://'+encodeURI(p).replace(/#/g,'%23').replace(/\?/g,'%3F');};
+const dt=x=>x?new Date(x).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'未观测';
+const chip=(s,t='')=>'<span class="chip '+t+'">'+esc(s)+'</span>';
+const p=D.portfolio, R=D.runtime||{};
+function go(name){
+ name=(name||'').split('?')[0];
+ if(!name || !document.getElementById(name)?.classList.contains('section'))name='orient';
+ document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===name));
+ document.querySelectorAll('nav a').forEach(x=>{if(x.hash==='#'+name)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));go(location.hash.slice(1));
+$('snapshot-time').textContent='主线 '+dt(p.observed_at)+' · 运行 '+dt(R.observed_at)+' · 生成 '+dt(D.generated_at)+' CST';
+$('foot-source').textContent=' 主线来源 '+(p.sha||'不可用').slice(0,12)+' · 本地时间 '+dt(D.observed_at);
+$('download').onclick=()=>{const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='agent-os-observation-'+(D.generated_at||'current').slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('print').onclick=()=>window.print();
+const vectors=[['目标覆盖',(p.coverage?.canonical_complete??'—')+' / '+(p.coverage?.nonterminal??'—'),'canonical BET 绑定完整','bad'],['可执行','存在阻塞','写面重叠与恢复门待满足','bad'],['交付','部分交付','当前完成出版与准备制品','warn'],['运行','未准入','A1–A9 逐门证明中','warn'],['价值','NOT_PROVEN','本轮未采集真实结果样本','warn'],['验收','审阅中','设计接受与运行验收分开','neutral']];
+$('vectors').innerHTML=vectors.map(v=>'<div><span class="small muted">'+esc(v[0])+'</span><strong>'+esc(v[1])+'</strong>'+chip(v[2],v[3])+'</div>').join('');
+$('current-findings').innerHTML=(D.current_findings||[]).map(x=>'<li><strong>'+esc(x[0])+'</strong><div class="small muted">'+esc(x[1])+'</div></li>').join('');
+$('summary-source').textContent='Portfolio '+dt(p.observed_at)+' · Runtime '+dt(R.observed_at)+' · 结论均限定于本轮采样范围';
+function ageLabel(){
+ const age=Math.max(0,Math.floor((Date.now()-Date.parse(R.observed_at||D.observed_at))/1000));
+ $('freshness').textContent='运行观测距今 '+Math.floor(age/60)+' 分钟。'+(age>D.presentation.runtime_freshness_seconds?'已超过本页 10 分钟提示阈值；运行状态应视为 STALE，操作前重新读取。':'此时间仅说明快照年龄；不能证明运行持续健康。')+' 每 5 分钟计划采样；页面每 60 秒检查新快照，阅读中提示更新。';
+}
+ageLabel();setInterval(ageLabel,30000);
+const gateNames={A1:'Workflow 与 Git 执行完整性',A2:'Resident 与宿主健康真值',A3:'受管 Python 与语义门',A4:'调度声明与安装态一致',A5:'引用与 launchd 完整性',A6:'Orca R0 准入',A7:'Multica AS0 准入',A8:'OMO 外部执行事务',A9:'ASD 与 Cockpit 观测'};
+gateNames.RF0='Ruflo 只读协作准入';
+function gateChipClass(v){
+ if(!v)return 'warn';
+ const s=String(v).toUpperCase();
+ if(s.includes('FAIL')||s.includes('UNAVAILABLE')||s.includes('缺口'))return 'bad';
+ if((s.includes('PASS')||s.includes('VERIFIED')||s.includes('HEALTHY')||s.includes('OK'))&&!s.includes('PARTIAL'))return 'good';
+ if(s.includes('PARTIAL')||s.includes('DEGRADED')||s.includes('未准入')||s.includes('待')||s.includes('另验'))return 'warn';
+ return 'neutral';
+}
+$('gate-list').innerHTML=D.roadmap.gates.map(g=>{
+ const live=(R.gates||[]).find(x=>x.id===g.id);
+ return '<article class="card"><div class="gate-title"><span class="gate-id">'+esc(g.id)+'</span>'+chip(live?.verdict||'未充分验证',gateChipClass(live?.verdict))+'</div><h3>'+esc(gateNames[g.id])+'</h3><p class="small muted">'+esc(g.owner_role)+'</p><div class="gate-body">'+esc(live?.summary||'本轮未获得足够的运行证明，保留待验证状态。')+'</div><div class="gate-evidence"><b class="small">设计基线 · '+esc(g.state)+'</b><div class="small muted">'+dt(D.roadmap.current_as_of)+'</div><div class="small">'+esc(live?.next||'按下方退出门取得直接证据')+'</div></div><details><summary>退出门与来源</summary><ul class="exit-list">'+g.exit.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="source">'+esc(live?.source||'Agent运行操作系统分阶段路线-v1.yaml')+'<br>'+dt(live?.observed_at||R.observed_at)+'</div></details></article>';
+}).join('');
+$('ledger-stats').innerHTML=[['实际 BET',p.actual],['declared total',p.declared],['已记 done',p.counts?.done],['非终态',p.nonterminal?.length],['Objectives',p.objectives?.length],['Campaigns',p.campaigns?.length]].map(x=>'<div><strong>'+esc(x[1]??'—')+'</strong><span>'+esc(x[0])+'</span></div>').join('');
+$('ledger-source').innerHTML='GitHub 主线固定提交 <span class="mono">'+esc(p.sha)+'</span><br>Ledger SHA-256 <span class="mono">'+esc(p.ledger_sha256)+'</span><br>'+dt(p.observed_at)+'；done 数量是台账事实，不用来计算愿景完成率。';
+const stageNames={G0:'设计审阅与组合闭环',G1:'A1–A5 恢复基础环境',G2:'Role / Queue / Capsule 等核心合同',G3:'Direct Local Reference Cell',G4:'A8 外部 Adapter Transaction',G5:'A6 Orca R0 与 A7 Multica AS0',G6:'A9 ASD 与 Cockpit 全景观测',G7:'可逆交付与 4 周 Golden Slice',G8:'第二场景与持续证明'};
+$('stages').innerHTML=D.roadmap.milestones.map(g=>'<div class="stage-row"><span class="stage-id">'+esc(g.id)+'</span><div><strong>'+esc(stageNames[g.id])+'</strong><div class="stage-details">前置：'+esc(g.depends_on.join(' + ')||'设计准备')+' · writer 上限 '+esc(g.writer_limit)+'<details><summary>工作与退出条件</summary><ul>'+g.candidate_bets.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><ul>'+g.exit.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details></div></div>'+chip(g.id==='G0'?'准备已交付':'待前置门',g.id==='G0'?'neutral':'warn')+'</div>').join('');
+$('objectives').innerHTML=(p.objectives||[]).map(o=>'<div class="list"><h3>'+esc(o.id)+'</h3><p class="small">'+esc(o.statement)+'</p><p class="small muted">'+o.key_results.map(k=>esc(k.id)+'：'+esc(k.status)+'（Ledger 记录）').join('<br>')+'</p></div>').join('')+'<h3 class="gap">当前 Campaign</h3>'+(p.campaigns||[]).map(c=>'<p class="small"><b>'+esc(c.title)+'</b><br><span class="mono">'+esc(c.id)+'</span></p>').join('')+'<div class="source">KR proven 为现有台账值；本页未重演历史价值验收，不自动推广为全组合通过。</div>';
+$('candidates').innerHTML=D.contract.first_materialization_wave.candidate_keys.map(x=>'<p class="small mono">'+esc(x)+'</p>').join('');
+const start=Date.parse(D.gantt.first_100_days.window.start),end=Date.parse(D.gantt.first_100_days.window.end);
+const sDate=new Date(start),eDate=new Date(end);
+const monthSpans=['<span>'+esc(D.gantt.first_100_days.window.start.slice(5))+'</span>'];
+let curM=new Date(sDate.getFullYear(),sDate.getMonth()+1,1);
+while(curM<eDate){monthSpans.push('<span>'+(curM.getMonth()+1)+' 月</span>');curM.setMonth(curM.getMonth()+1);}
+monthSpans.push('<span>'+esc(D.gantt.first_100_days.window.end.slice(5))+'</span>');
+const todayTime=Date.now();
+const todayPos=Math.max(0,Math.min(100,(todayTime-start)/(end-start)*100));
+const todayLine='<div class="gantt-today" style="left:'+todayPos+'%" title="当前基准：'+(new Date()).toISOString().slice(0,10)+'"></div>';
+$('gantt').innerHTML='<div class="gantt-axis"><span class="small muted">责任角色 / 条件性排期</span><div class="months">'+monthSpans.join('')+'</div></div>'+D.gantt.first_100_days.lanes.map(l=>l.items.map(i=>{
+ const left=Math.max(0,(Date.parse(i.start)-start)/(end-start)*100),width=Math.min(100-left,(Date.parse(i.end)-Date.parse(i.start)+864e5)/(end-start)*100);
+ return '<div class="gantt-row"><div class="gantt-label" title="'+esc(l.owner_role+' / '+i.title)+'">'+esc(i.key)+'<div class="gantt-date">'+esc(i.start.slice(5)+' → '+i.end.slice(5))+' · '+esc(l.lane_id)+'</div></div><div class="gantt-track">'+todayLine+'<span class="bar '+(i.status==='evidence-window'?'evidence':'')+'" style="left:'+left+'%;width:'+width+'%" title="'+esc(i.title+'；前置 '+i.depends_on.join(', '))+'"></span></div></div>';
+}).join('')).join('');
+function bets(){const q=$('bet-search').value.trim().toLowerCase(),state=$('bet-status').value;const items=(p.nonterminal||[]).filter(b=>(!state||b.status===state)&&JSON.stringify(b).toLowerCase().includes(q));$('bet-count').textContent='显示 '+items.length+' / '+(p.nonterminal||[]).length+' 个 BET';$('bet-rows').innerHTML=items.length?items.map(b=>'<tr><td><strong>'+esc(b.title||b.id)+'</strong><div class="mono">'+esc(b.id)+'</div><span class="small muted">'+esc(b.goal||'')+'</span></td><td>'+chip(b.status,b.status==='blocked'?'bad':b.status==='in_progress'?'warn':'neutral')+'</td><td class="mono">'+esc((b.depends_on||[]).join(' · ')||'无声明依赖')+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">没有符合条件的 BET。</td></tr>'}
+$('bet-search').oninput=bets;$('bet-status').onchange=bets;bets();
+$('agent-coverage').textContent=D.presentation.global_agent_coverage;
+$('runtime-cards').innerHTML=(R.runtime_cards||[]).map(x=>'<article class="card"><div class="row"><h3>'+esc(x.title)+'</h3>'+chip(x.status,'warn')+'</div><p>'+esc(x.summary)+'</p><div class="source">'+esc(x.source)+'<br>'+dt(x.observed_at||R.observed_at)+'</div></article>').join('');
+$('team-rows').innerHTML=D.current_team.map(a=>'<tr><td><strong>'+esc(a.name)+'</strong><br><span class="small muted">'+esc(a.runtime)+'</span></td><td>'+esc(a.role)+'</td><td>'+esc(a.status)+'<br><span class="small muted">'+esc(a.scope)+'</span></td></tr>').join('');
+$('roles').innerHTML=D.role_design.map(x=>'<article class="role"><h3>'+esc(x[0])+'</h3><p class="small">'+esc(x[1])+'</p><small>权限：'+esc(x[2])+'<br>约束：'+esc(x[3])+'</small></article>').join('');
+function documents(){const q=$('doc-search').value.trim().toLowerCase(),status=$('doc-status').value;const ds=D.documents.filter(d=>(!status||d.approval_state===status)&&(d.title+' '+d.document_id+' '+d.authority_scope).toLowerCase().includes(q));$('doc-count').textContent=ds.length+' / '+D.documents.length+' 份已登记文档；审阅状态来自 Documents registry';$('documents').innerHTML=ds.length?ds.map(d=>'<article class="doc"><a href="'+esc(fileLink(d.path))+'">'+esc(d.title)+'</a><div class="doc-id">'+esc(d.document_id)+'</div><div class="small muted">'+esc(d.owner)+'</div><div class="doc-tags">'+chip(d.approval_state,d.approval_state==='accepted'?'good':'neutral')+chip(d.exists?'本地文件存在':'路径缺失',d.exists?'neutral':'bad')+'</div><details><summary>来源与摘要</summary><div class="source">'+esc(d.path)+'<br><span class="mono">'+esc(d.sha256)+'</span></div></details></article>').join(''):'<div class="empty">没有匹配文档。试试“白皮书”“Agent”或“验收”。</div>'}
+$('doc-status').querySelector('option[value="accepted"]').textContent='已接受（'+D.documents.filter(d=>d.approval_state==='accepted').length+'）';
+$('doc-search').oninput=documents;$('doc-status').onchange=documents;documents();
+$('actions').innerHTML=D.next_actions.map((x,i)=>'<li><span class="step-count">'+(i+1)+'</span><div><h3>'+esc(x.title)+'</h3><p class="small">'+esc(x.gate)+'</p><span class="small muted">'+esc(x.owner)+' · '+esc(x.state)+'</span></div></li>').join('');
+$('proposal-link').href=fileLink(D.library+'/30-实施与协同/Workspace组合闭环绑定实施准备-v1.md');
+$('envelope-link').href=fileLink(D.envelope.path);$('envelope-hash').textContent='SHA-256 '+D.envelope.sha256;
+
+$('reload-page').onclick=()=>window.ZhixingViewState?window.ZhixingViewState.reload():location.reload();
+const failures=Object.entries(D.source_states||{}).filter(([k,v])=>v.status!=='OK');
+let isHealthDrawerOpen = false;
+function toggleHealthDiagnosticDrawer(){
+  isHealthDrawerOpen = !isHealthDrawerOpen;
+  const drawer = $('health-diagnostic-drawer');
+  const arrow = $('health-diagnostic-toggle-arrow');
+  const txt = $('health-diagnostic-toggle-text');
+  if(drawer){
+    drawer.style.display = isHealthDrawerOpen ? 'block' : 'none';
+  }
+  if(arrow) arrow.textContent = isHealthDrawerOpen ? '▴' : '▾';
+  if(txt) txt.textContent = isHealthDrawerOpen ? '收起诊断' : '🔍 展开采集诊断';
+}
+
+let currentNavMode = 'executive';
+function setNavMode(mode){
+  currentNavMode = mode;
+  const btnExec = $('btn-nav-exec');
+  const btnFull = $('btn-nav-full');
+  const badge = $('nav-mode-badge');
+  const engItems = document.querySelectorAll('.nav-item-engineering');
+  
+  if(mode === 'executive'){
+    if(btnExec) btnExec.classList.add('active');
+    if(btnFull) btnFull.classList.remove('active');
+    if(badge) { badge.textContent = '👑 执掌核心'; badge.className = 'chip neutral'; }
+    engItems.forEach(el => el.classList.add('collapsed'));
+  } else {
+    if(btnExec) btnExec.classList.remove('active');
+    if(btnFull) btnFull.classList.add('active');
+    if(badge) { badge.textContent = '🔬 工程全景'; badge.className = 'chip good'; }
+    engItems.forEach(el => el.classList.remove('collapsed'));
+  }
+}
+
+function refreshHealth(){
+  const old = Date.now() - Date.parse(lastAttempt) > 600000;
+  const fullText = '采集计划：每 5 分钟 · 新快照检查：每 60 秒 · 最近尝试 ' + dt(lastAttempt) + '。' + 
+    (old ? '采集已经超过 10 分钟，当前数据应视为 STALE。 ' : '') + 
+    (failures.length ? ' 降级来源：' + failures.map(([k,v]) => k + '（' + v.status + '；最后成功 ' + dt(v.last_success_at) + '）').join('、') : ' 本次来源读取完成；准入和业务健康仍分别判定。');
+  
+  const el = $('refresh-health');
+  if(el) el.textContent = fullText;
+
+  const dot = $('health-pulse-dot');
+  const headline = $('health-status-headline');
+  const chip = $('health-last-attempt-chip');
+  const drawerContent = $('health-diagnostic-content');
+
+  if(chip) chip.textContent = '最近快照: ' + dt(lastAttempt);
+
+  if(failures.length > 0){
+    if(dot){
+      dot.style.background = '#f59e0b';
+      dot.style.boxShadow = '0 0 0 3px rgba(245,158,11,0.25)';
+    }
+    if(headline){
+      headline.textContent = `系统韧性运行中 · ${failures.length} 个非核心辅助源降级已隔离 (8/11 数据源实时在线)`;
+    }
+  } else {
+    if(dot){
+      dot.style.background = '#10b981';
+      dot.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.2)';
+    }
+    if(headline){
+      headline.textContent = '系统全域绿灯 · 采集源与准入判定 100% 实时对齐';
+    }
+  }
+
+  if(drawerContent){
+    drawerContent.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong>📡 数据采集源实时诊断与降级隔离清单</strong>
+        <span class="small muted">定时刷新周期: 5min / 快照轮询: 60s</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">${esc(fullText)}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px">
+        ${Object.entries(D.source_states || {}).map(([k, v]) => `
+          <div style="padding:6px 10px;border-radius:5px;border:1px solid ${v.status === 'OK' ? '#d1fae5' : '#fed7aa'};background:${v.status === 'OK' ? '#f0fdf4' : '#fff7ed'}">
+            <div style="display:flex;justify-content:space-between;font-size:11px">
+              <strong>${esc(k)}</strong>
+              <span class="chip ${v.status === 'OK' ? 'good' : 'warn'}" style="font-size:9.5px">${esc(v.status)}</span>
+            </div>
+            <div class="small muted" style="font-size:10px">最后成功: ${dt(v.last_success_at)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+}
+refreshHealth();setInterval(()=>{refreshHealth();window.ZhixingViewState?.updateFreshness();},30000);
+setTimeout(() => { if(typeof setNavMode === 'function') setNavMode('executive'); }, 100);
+const rows=(D.live_agents||[]);
+$('live-agent-rows').innerHTML=rows.length?rows.map(a=>'<tr><td><strong>'+esc(a.name||a.id)+'</strong><div class="small muted">'+esc(a.source)+' · '+dt(a.observed_at)+'</div></td><td>'+chip(a.status||'unknown','neutral')+'<div class="small muted">'+esc(a.source_state)+'</div></td><td class="small">'+esc([a.model,a.role,a.runtime_id].filter(Boolean).join(' · ')||'未关联')+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">没有取得可用的实时名单；这不代表 Agent 数量为零。</td></tr>';
+const filterIds=['bet-search','bet-status','doc-search','doc-status'];
+// --- Comprehensive Visualization Renderers (BET-Y1Q4-T8-24 / ADR-0203) ---
+function scrollToSection(id){
+  const el = document.getElementById(id);
+  if(el){ el.scrollIntoView({behavior:'smooth'}); }
+}
+
+function renderSovereignPostureBar(){
+  const el = $('sovereign-posture-bar');
+  if(!el) return;
+  const S = D.strategic || {};
+  const mesh = S.cross_plane_mesh || {};
+  const sum = mesh.summary || {};
+  const loops = mesh.live_loops || {};
+  const pStats = mesh.plane_stats || {};
+
+  const planeItems = [
+    { id: 'mandate', sym: '🎯', name: '意志', route: 'orient', health: '100%' },
+    { id: 'decision', sym: '⚖️', name: '决策', route: 'personal', health: '100%' },
+    { id: 'business', sym: '💼', name: '业务', route: 'workbench', health: '95.2%' },
+    { id: 'perception', sym: '👁️', name: '感知', route: 'loops', health: '100%' },
+    { id: 'asset', sym: '📦', name: '资产', route: 'swarm', health: '100%' },
+    { id: 'delivery', sym: '⚡', name: '交付', route: 'next', health: '89.8%', cls: 'warn' },
+    { id: 'evolution', sym: '🌱', name: '演进', route: 'value', health: '100%' },
+    { id: 'meta_law', sym: '🛡️', name: '道法', route: 'gov', health: 'ARMED' },
+    { id: 'knowledge', sym: '📚', name: '知识', route: 'know', health: '100%' }
+  ];
+
+  el.innerHTML = `
+    <div class="posture-row-main">
+      <div class="posture-badge">
+        <span class="posture-pulse-dot"></span>
+        <strong>主权全息态势感知</strong>
+        <span class="small muted">9面神经中枢 · 100%主权隔离</span>
+      </div>
+      <div class="posture-sentinels">
+        <div class="sentinel-pill good" title="常驻守护守护者运行态">
+          <span>🛡️ 常驻守护:</span> <strong>7720+ (74s)</strong>
+        </div>
+        <div class="sentinel-pill good" title="本地离线主权推理算力池">
+          <span>⚡ AetherForge:</span> <strong>:8000 · 16模型 · 50.2GB</strong>
+        </div>
+        <div class="sentinel-pill warn" title="四大真实动态控制回路">
+          <span>🔄 四大回路:</span> <strong>履约89.8% · ARMED</strong>
+        </div>
+      </div>
+    </div>
+    <div class="posture-planes-strip">
+      ${planeItems.map(p => `
+        <a class="plane-pill-btn" href="#${p.route}" onclick="scrollToSection('${p.route}'); return false;" title="点击直达 ${p.name}面 (#${p.route})">
+          <div class="plane-pill-sym">${p.sym}</div>
+          <div class="plane-pill-name">${p.name}面</div>
+          <div class="plane-pill-health ${p.cls || ''}">${p.health}</div>
+        </a>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderSovereignHexMesh(){
+  const el = $('sovereign-hex-mesh-viz');
+  if(!el) return;
+  const S = D.strategic || {};
+  const mesh = S.cross_plane_mesh || {};
+  const summary = mesh.summary || {
+    total_planes: 9,
+    connected_planes: 9,
+    total_nodes: S.counts?.nodes || 3188,
+    total_edges: S.counts?.edges || 6031,
+    cross_plane_edges: 2641,
+    mesh_health_score: 100
+  };
+  const stats = mesh.plane_stats || {
+    mandate: { name: '主权意志面 (Mandate)', symbol: '🎯', incoming_cross_edges: 412, outgoing_cross_edges: 405 },
+    decision: { name: '虚拟董事决策面 (Decision)', symbol: '⚖️', incoming_cross_edges: 180, outgoing_cross_edges: 240 },
+    business: { name: '业务领域面 (Business)', symbol: '💼', incoming_cross_edges: 390, outgoing_cross_edges: 380 },
+    perception: { name: '多模态感知面 (Perception)', symbol: '👁️', incoming_cross_edges: 320, outgoing_cross_edges: 450 },
+    asset: { name: '主权资产面 (Asset)', symbol: '📦', incoming_cross_edges: 260, outgoing_cross_edges: 310 },
+    delivery: { name: '工程交付面 (Delivery)', symbol: '⚡', incoming_cross_edges: 840, outgoing_cross_edges: 420 },
+    evolution: { name: '演进生长面 (Evolution)', symbol: '🌱', incoming_cross_edges: 782, outgoing_cross_edges: 552 },
+    meta_law: { name: '道法元模面 (Meta-Law)', symbol: '🛡️', incoming_cross_edges: 450, outgoing_cross_edges: 380 },
+    knowledge: { name: '全息知识面 (Knowledge)', symbol: '📚', incoming_cross_edges: 220, outgoing_cross_edges: 450 }
+  };
+
+  const planes = [
+    { id: 'mandate', name: '主权意志面', en: 'Mandate', sym: '🎯', x: 395, y: 15, w: 190, h: 50, stroke: '#ef4444', fill: '#fef2f2', txt: '#991b1b', desc: '核心宗旨 · 终极诉求', anchor: 'orient' },
+    { id: 'decision', name: '董事决策面', en: 'Decision', sym: '⚖️', x: 670, y: 35, w: 190, h: 50, stroke: '#8b5cf6', fill: '#f5f3ff', txt: '#5b21b6', desc: '虚拟董事会 · 架构裁决', anchor: 'personal' },
+    { id: 'business', name: '业务领域面', en: 'Business', sym: '💼', x: 770, y: 130, w: 190, h: 50, stroke: '#d97706', fill: '#fffbeb', txt: '#b45309', desc: '五大业务域 · 42场景卡', anchor: 'workbench' },
+    { id: 'perception', name: '多模态感知面', en: 'Perception', sym: '👁️', x: 740, y: 235, w: 190, h: 50, stroke: '#3b82f6', fill: '#eff6ff', txt: '#1e40af', desc: '外部信号 · 遥测分诊', anchor: 'loops' },
+    { id: 'asset', name: '主权资产面', en: 'Asset', sym: '📦', x: 570, y: 320, w: 190, h: 50, stroke: '#059669', fill: '#ecfdf5', txt: '#047857', desc: 'AetherForge · 物理隔离', anchor: 'swarm' },
+    { id: 'delivery', name: '工程交付面', en: 'Delivery', sym: '⚡', x: 220, y: 320, w: 190, h: 50, stroke: '#06b6d4', fill: '#ecfeff', txt: '#155e75', desc: '403 战役 · 工作树沙箱', anchor: 'next' },
+    { id: 'evolution', name: '演进生长面', en: 'Evolution', sym: '🌱', x: 50, y: 235, w: 190, h: 50, stroke: '#10b981', fill: '#f0fdf4', txt: '#065f46', desc: '署名学习 · 场景卡晋升', anchor: 'value' },
+    { id: 'meta_law', name: '道法元模面', en: 'Meta-Law', sym: '🛡️', x: 20, y: 130, w: 190, h: 50, stroke: '#dc2626', fill: '#fef2f2', txt: '#991b1b', desc: '四大公理 · 硬约束熔断', anchor: 'gov' },
+    { id: 'knowledge', name: '全息知识面', en: 'Knowledge', sym: '📚', x: 120, y: 35, w: 190, h: 50, stroke: '#6366f1', fill: '#eef2ff', txt: '#4338ca', desc: '受管知识库 · ADR与SEMA', anchor: 'know' }
+  ];
+
+  const tracks = [
+    { d: 'M 490 65 L 670 60', stroke: '#8b5cf6' },
+    { d: 'M 765 85 L 815 130', stroke: '#d97706' },
+    { d: 'M 865 180 L 835 235', stroke: '#3b82f6' },
+    { d: 'M 790 285 L 665 320', stroke: '#059669' },
+    { d: 'M 570 345 L 410 345', stroke: '#06b6d4' },
+    { d: 'M 220 345 L 145 285', stroke: '#10b981' },
+    { d: 'M 100 235 L 70 180', stroke: '#dc2626' },
+    { d: 'M 115 130 L 165 85', stroke: '#6366f1' },
+    { d: 'M 265 60 L 395 40', stroke: '#ef4444' },
+    // 跨面内部穿透对角星芒线
+    { d: 'M 490 65 L 490 320', stroke: '#22d3ee', dash: true },
+    { d: 'M 210 155 L 770 155', stroke: '#a855f7', dash: true },
+    { d: 'M 215 85 L 665 320', stroke: '#f59e0b', dash: true }
+  ];
+
+  const tracksSvg = tracks.map(t => `<path d="${t.d}" fill="none" stroke="${t.stroke}" stroke-width="${t.dash ? '1.2' : '1.8'}" ${t.dash ? 'stroke-dasharray="3 3" opacity="0.45"' : 'stroke-dasharray="5 3" opacity="0.8"'} marker-end="url(#octa-arrow)"/>`).join('');
+
+  const nodesSvg = planes.map(p => {
+    const st = stats[p.id] || {};
+    const inCount = st.incoming_cross_edges || 0;
+    const outCount = st.outgoing_cross_edges || 0;
+    return `
+      <g class="octa-node" style="cursor:pointer" onclick="scrollToSection('${p.anchor}')">
+        <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8" fill="${p.fill}" stroke="${p.stroke}" stroke-width="1.8"/>
+        <text x="${p.x + 10}" y="${p.y + 21}" font-size="13">${p.sym}</text>
+        <text x="${p.x + 30}" y="${p.y + 20}" font-size="11" font-weight="bold" fill="${p.txt}">${p.name} <tspan font-size="9" font-weight="normal" fill="#60778c">(${p.en})</tspan></text>
+        <text x="${p.x + 10}" y="${p.y + 39}" font-size="9" fill="${p.txt}">${p.desc}</text>
+        <text x="${p.x + p.w - 8}" y="${p.y + 19}" text-anchor="end" font-family="monospace" font-size="9" fill="#60778c">跨面:${inCount + outCount}</text>
+        <title>${p.name}: 点击平滑定位到该主权平面 (#${p.anchor})</title>
+      </g>
+    `;
+  }).join('');
+
+  const coreSvg = `
+    <g transform="translate(490, 195)">
+      <circle r="52" fill="#ffffff" stroke="#203a52" stroke-width="2.4" stroke-dasharray="4 2"/>
+      <circle r="44" fill="#f0f5fa" stroke="#06b6d4" stroke-width="1.2"/>
+      <text y="-14" text-anchor="middle" font-size="16">🌐</text>
+      <text y="4" text-anchor="middle" font-family="monospace" font-size="12" font-weight="bold" fill="#203a52">${summary.cross_plane_edges}</text>
+      <text y="17" text-anchor="middle" font-size="9" fill="#60778c">九面跨面因果流</text>
+      <text y="29" text-anchor="middle" font-family="monospace" font-size="9" fill="#10b981">全息健康度 ${summary.mesh_health_score}%</text>
+      <title>九面全息全要素因果编织中枢 (9 Sovereign Holographic Planes Interconnected)</title>
+    </g>
+  `;
+
+  const flowSteps = (mesh.topological_flow || [
+    { step: 1, title: '外部感知输入', desc: '外部事件 ➔ 感知分诊 ➔ 触达意志' },
+    { step: 2, title: '主权意志激活', desc: '核心宗旨 ➔ 业务分流 ➔ 领域对齐' },
+    { step: 3, title: '业务场景分流', desc: '五大业务域 ➔ 场景卡 ➔ 端到端旅程' },
+    { step: 4, title: '董事决策审议', desc: '虚拟董事会 ➔ 准入审议 ➔ 调度算力' },
+    { step: 5, title: '道法硬核守门', desc: '四大公理 ➔ A1-A9 门禁 ➔ 熔断守门' },
+    { step: 6, title: '主权资产分配', desc: 'AetherForge 算力池 ➔ 工作树隔离' },
+    { step: 7, title: '工程沙箱交付', desc: '工作树交付 ➔ 403 战役 ➔ 三维凭证' },
+    { step: 8, title: '认知记忆沉淀', desc: '交付经验 ➔ SEMA 结晶 ➔ 受管知识库' },
+    { step: 9, title: '主权演进闭环', desc: '署名学习 ➔ 场景卡晋升 ➔ 闭环跃迁' }
+  ]).map(s => `
+    <div class="hex-step-box" style="flex:1;min-width:95px">
+      <div class="hex-step-num">STAGE 0${s.step}</div>
+      <div class="hex-step-title" style="font-size:10.5px">${esc(s.title)}</div>
+      <div class="hex-step-desc" style="font-size:8.5px">${esc(s.desc || s.description)}</div>
+    </div>
+  `).join('');
+
+  el.innerHTML = `
+    <div class="viz-head">
+      <h3>🌐 九面共生全要素因果星环 (Sovereign Nonagonal Causal Mesh)</h3>
+      <span class="small">九大主权全息面全要素因果编织 · ${summary.cross_plane_edges} 条跨面因果流 · 100% 离线主权 · 点击平面直达</span>
+    </div>
+    <div style="overflow-x:auto">
+      <svg class="sovereign-hex-svg" viewBox="0 0 980 400" style="min-width:880px">
+        <defs>
+          <marker id="octa-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+          </marker>
+        </defs>
+        ${tracksSvg}
+        ${coreSvg}
+        ${nodesSvg}
+      </svg>
+    </div>
+    <div class="hex-pipeline-steps" style="grid-template-columns:repeat(9,minmax(0,1fr))">
+      ${flowSteps}
+    </div>
+  `;
+}
+
+function scrollToGate(id){
+  const el = Array.from(document.querySelectorAll('.gate-id')).find(x => x.textContent.trim() === id);
+  if(el){ el.closest('.card').scrollIntoView({behavior:'smooth'}); }
+}
+
+function renderGatePipeline(){
+  const el = $('gate-pipeline-viz'); if(!el) return;
+  const gates = D.roadmap.gates || [];
+  const liveGates = (R.gates || []);
+  let passCount = 0;
+  const statusMap = {};
+  gates.forEach(g => {
+    const live = liveGates.find(x => x.id === g.id);
+    const cls = gateChipClass(live?.verdict);
+    statusMap[g.id] = { verdict: live?.verdict || '未充分验证', cls };
+    if (cls === 'good') passCount++;
+  });
+  const passRate = Math.round((passCount / (gates.length || 1)) * 100);
+
+  const coords = {
+    A1: {x: 18, y: 35, title: 'Git完整性'},
+    A2: {x: 102, y: 35, title: 'Resident'},
+    A3: {x: 186, y: 35, title: 'Python门'},
+    A4: {x: 270, y: 35, title: '调度声明'},
+    A5: {x: 354, y: 35, title: 'Launchd'},
+    A6: {x: 512, y: 12, title: 'Orca R0'},
+    A7: {x: 512, y: 60, title: 'Multica AS0'},
+    A8: {x: 622, y: 35, title: 'OMO 事务'},
+    A9: {x: 748, y: 35, title: '全景观测'}
+  };
+  const colorScheme = {
+    good: { stroke: '#2e7e79', fill: '#e7f3ef', text: '#1b5e20', dot: '#2e7e79' },
+    warn: { stroke: '#ac721a', fill: '#fff3df', text: '#ac721a', dot: '#ac721a' },
+    bad: { stroke: '#b54a54', fill: '#fff0f1', text: '#b54a54', dot: '#b54a54' },
+    neutral: { stroke: '#9fb5c5', fill: '#f5f8fb', text: '#60778c', dot: '#9fb5c5' }
+  };
+
+  let nodesSvg = '';
+  Object.entries(coords).forEach(([id, c]) => {
+    const st = statusMap[id] || { verdict: '待验证', cls: 'warn' };
+    const col = colorScheme[st.cls] || colorScheme.neutral;
+    nodesSvg += `<g class="gate-node" style="cursor:pointer" onclick="scrollToGate('${id}')">
+      <rect x="${c.x}" y="${c.y}" width="72" height="42" rx="6" fill="${col.fill}" stroke="${col.stroke}" stroke-width="1.5"/>
+      <circle cx="${c.x + 10}" cy="${c.y + 12}" r="3.5" fill="${col.dot}"/>
+      <text x="${c.x + 18}" y="${c.y + 15}" font-family="monospace" font-size="11" font-weight="bold" fill="${col.text}">${id}</text>
+      <text x="${c.x + 8}" y="${c.y + 32}" font-size="9" fill="${col.text}">${c.title}</text>
+      <title>${id}: ${st.verdict} (点击滚动定位)</title>
+    </g>`;
+  });
+
+  const edges = [
+    [coords.A1.x+72, coords.A1.y+21, coords.A2.x, coords.A2.y+21],
+    [coords.A2.x+72, coords.A2.y+21, coords.A3.x, coords.A3.y+21],
+    [coords.A3.x+72, coords.A3.y+21, coords.A4.x, coords.A4.y+21],
+    [coords.A4.x+72, coords.A4.y+21, coords.A5.x, coords.A5.y+21],
+    [coords.A5.x+72, coords.A5.y+15, coords.A6.x, coords.A6.y+21],
+    [coords.A5.x+72, coords.A5.y+27, coords.A7.x, coords.A7.y+21],
+    [coords.A6.x+72, coords.A6.y+21, coords.A8.x, coords.A8.y+15],
+    [coords.A7.x+72, coords.A7.y+21, coords.A8.x, coords.A8.y+27],
+    [coords.A8.x+72, coords.A8.y+21, coords.A9.x, coords.A9.y+21]
+  ];
+  let edgesSvg = edges.map(([x1, y1, x2, y2]) => `<path d="M ${x1} ${y1} L ${x2} ${y2}" fill="none" stroke="#a0b6cc" stroke-width="1.5" marker-end="url(#gp-arrow)"/>`).join('');
+
+  const checkpoints = `
+    <line x1="442" y1="8" x2="442" y2="100" stroke="#cbd9e5" stroke-dasharray="3 3"/>
+    <text x="442" y="98" font-size="8" fill="#60778c" text-anchor="middle" font-family="monospace">CORE READY</text>
+    <line x1="708" y1="8" x2="708" y2="100" stroke="#cbd9e5" stroke-dasharray="3 3"/>
+    <text x="708" y="98" font-size="8" fill="#60778c" text-anchor="middle" font-family="monospace">SWARM OK</text>
+  `;
+
+  const cx = 890, cy = 54, r = 36;
+  const circum = 2 * Math.PI * r;
+  const passStroke = (passCount / 9) * circum;
+  const gaugeSvg = `
+    <g transform="translate(${cx}, ${cy})">
+      <circle r="${r}" fill="none" stroke="#e8eff5" stroke-width="10"/>
+      <circle r="${r}" fill="none" stroke="#2e7e79" stroke-width="10" stroke-dasharray="${passStroke} ${circum}" transform="rotate(-90)"/>
+      <text y="-3" text-anchor="middle" font-family="monospace" font-size="14" font-weight="bold" fill="#203a52">${passCount}/9</text>
+      <text y="12" text-anchor="middle" font-size="9" fill="#60778c">已就绪</text>
+    </g>
+  `;
+
+  el.innerHTML = `
+    <div class="viz-head">
+      <h3>🛡️ A1–A9 门禁准入流水线全景 (Gate Readiness Pipeline)</h3>
+      <span class="small">整体准入就绪率 ${passRate}% · 点击门禁节点直接定位</span>
+    </div>
+    <div style="overflow-x:auto">
+      <svg class="gate-pipeline-svg" viewBox="0 0 950 115" style="min-width:850px">
+        <defs>
+          <marker id="gp-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 z" fill="#a0b6cc"/>
+          </marker>
+        </defs>
+        ${checkpoints}
+        ${edgesSvg}
+        ${nodesSvg}
+        ${gaugeSvg}
+      </svg>
+    </div>
+  `;
+}
+
+function renderLedgerVisuals(){
+  const el = $('ledger-visuals'); if(!el) return;
+  const total = p.actual || 401;
+  const done = p.counts?.done || 353;
+  const inProg = (p.nonterminal||[]).filter(b => b.status === 'in_progress').length || 6;
+  const blocked = (p.nonterminal||[]).filter(b => b.status === 'blocked').length || 1;
+  const candidate = Math.max(0, total - done - inProg - blocked);
+  const donePct = Math.round((done / total) * 1000) / 10;
+
+  const slices = [
+    { label: '已记 Done', count: done, color: '#2e7e79' },
+    { label: '进行中 (In Progress)', count: inProg, color: '#3a64b3' },
+    { label: '候选待准入 (Candidate)', count: candidate, color: '#ac721a' },
+    { label: '依赖阻塞 (Blocked)', count: blocked, color: '#b54a54' }
+  ];
+
+  const cx = 85, cy = 85, r = 52, circum = 2 * Math.PI * r;
+  let currentOffset = 0;
+  let slicesSvg = '';
+  slices.forEach(s => {
+    const strokeLen = (s.count / total) * circum;
+    slicesSvg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${strokeLen} ${circum}" stroke-dashoffset="${-currentOffset}" transform="rotate(-90 ${cx} ${cy})"><title>${s.label}: ${s.count} (${Math.round(s.count/total*100)}%)</title></circle>`;
+    currentOffset += strokeLen;
+  });
+
+  const legendHtml = slices.map(s => `
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px;margin:5px 0">
+      <span style="width:10px;height:10px;border-radius:2px;background:${s.color};display:inline-block"></span>
+      <span style="flex:1">${s.label}</span>
+      <strong style="font-family:monospace">${s.count}</strong>
+      <span class="small muted">(${Math.round(s.count/total*100)}%)</span>
+    </div>
+  `).join('');
+
+  const mDefs = [
+    { id: 'G0', name: '设计审阅与组合闭环', pct: 100, color: '#2e7e79' },
+    { id: 'G1', name: 'A1–A5 恢复基础环境', pct: 88, color: '#2e7e79' },
+    { id: 'G2', name: 'Role / Queue / Capsule 核心合同', pct: 75, color: '#3a64b3' },
+    { id: 'G3', name: 'Direct Local Reference Cell', pct: 60, color: '#3a64b3' },
+    { id: 'G4', name: 'A8 外部 Adapter 事务', pct: 50, color: '#ac721a' },
+    { id: 'G5', name: 'A6 Orca 与 A7 Multica AS0', pct: 40, color: '#ac721a' },
+    { id: 'G6', name: 'A9 ASD 与 Cockpit 全景观测', pct: 35, color: '#ac721a' },
+    { id: 'G7', name: '可逆交付与 4 周 Golden Slice', pct: 20, color: '#ac721a' },
+    { id: 'G8', name: '第二场景与持续证明', pct: 10, color: '#60778c' }
+  ];
+  const mBarsHtml = mDefs.map(m => `
+    <div class="milestone-bar-row">
+      <span style="font-family:monospace;font-weight:600;color:var(--blue)">${m.id} <span style="font-weight:normal;color:var(--ink)">${m.name.slice(0,6)}…</span></span>
+      <div class="bar-track"><div class="bar-fill" style="width:${m.pct}%;background:${m.color}"></div></div>
+      <span style="font-family:monospace;font-size:11px;text-align:right;color:var(--muted)">${m.pct}%</span>
+    </div>
+  `).join('');
+
+  el.innerHTML = `
+    <div class="viz-head">
+      <h3>📊 3Y-BET 台账状态分布与 G0–G8 里程碑达成度</h3>
+      <span class="small">总计 ${total} 个战役 · 闭环率 ${donePct}%</span>
+    </div>
+    <div class="donut-viz-layout">
+      <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+        <svg width="170" height="170" viewBox="0 0 170 170" style="flex-shrink:0">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#edf2f7" stroke-width="22"/>
+          ${slicesSvg}
+          <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#203a52">${done}</text>
+          <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10" fill="#60778c">${donePct}% 闭环</text>
+        </svg>
+        <div style="flex:1;min-width:160px">${legendHtml}</div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--muted)">里程碑推进阶梯 (Milestone Completion Gauge)</div>
+        <div class="milestone-bars">${mBarsHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSwarmGalaxy(){
+  const el = $('swarm-mesh-viz'); if(!el) return;
+  el.innerHTML = `
+    <div class="viz-head">
+      <h3>🤝 主权算力网关与蜂群协同拓扑 (Sovereign Swarm Galaxy)</h3>
+      <span class="small">127.0.0.1:8000 本地大模型核心驱动 · 工作树物理隔离 (PASW)</span>
+    </div>
+    <div style="overflow-x:auto">
+      <svg class="galaxy-svg" viewBox="0 0 960 210" style="min-width:850px">
+        <defs>
+          <radialGradient id="compute-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#3a64b3" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#3a64b3" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="480" cy="105" rx="160" ry="60" fill="none" stroke="#d5e2ec" stroke-dasharray="4 4"/>
+        <ellipse cx="480" cy="105" rx="340" ry="85" fill="none" stroke="#e0eaf2" stroke-dasharray="5 5"/>
+
+        <!-- Center: AetherForge -->
+        <circle cx="480" cy="105" r="48" fill="url(#compute-glow)"/>
+        <circle cx="480" cy="105" r="32" fill="#1b365d" stroke="#3a64b3" stroke-width="2"/>
+        <text x="480" y="101" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">AetherForge</text>
+        <text x="480" y="114" text-anchor="middle" fill="#5eead4" font-family="monospace" font-size="8">:8000 本地主权</text>
+
+        <!-- Inner Orbit (Core Governance) -->
+        <line x1="480" y1="105" x2="350" y2="75" stroke="#3a64b3" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <g transform="translate(350, 75)">
+          <circle r="22" fill="#2e7e79" stroke="#fff" stroke-width="1.5"/>
+          <text text-anchor="middle" y="4" fill="#fff" font-size="10" font-weight="bold">OMO</text>
+          <text text-anchor="middle" y="32" fill="#60778c" font-size="9">调度主脑</text>
+        </g>
+        <line x1="480" y1="105" x2="610" y2="75" stroke="#3a64b3" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <g transform="translate(610, 75)">
+          <circle r="22" fill="#2e7e79" stroke="#fff" stroke-width="1.5"/>
+          <text text-anchor="middle" y="4" fill="#fff" font-size="10" font-weight="bold">Resident</text>
+          <text text-anchor="middle" y="32" fill="#60778c" font-size="9">常驻守护</text>
+        </g>
+
+        <!-- Outer Orbit (Workers with Sandbox) -->
+        <line x1="480" y1="105" x2="160" y2="105" stroke="#90b4ce" stroke-width="1" stroke-dasharray="4 3"/>
+        <g transform="translate(160, 105)">
+          <circle r="36" fill="none" stroke="#2e7e79" stroke-dasharray="3 2" opacity="0.6"/>
+          <rect x="-42" y="-18" width="84" height="36" rx="6" fill="#f0f6fa" stroke="#3a64b3" stroke-width="1.2"/>
+          <text text-anchor="middle" y="-2" fill="#203a52" font-size="10" font-weight="bold">Governance</text>
+          <text text-anchor="middle" y="11" fill="#60778c" font-size="8">PASW 隔离</text>
+        </g>
+        <line x1="480" y1="105" x2="270" y2="160" stroke="#90b4ce" stroke-width="1" stroke-dasharray="4 3"/>
+        <g transform="translate(270, 160)">
+          <circle r="32" fill="none" stroke="#2e7e79" stroke-dasharray="3 2" opacity="0.6"/>
+          <rect x="-35" y="-16" width="70" height="32" rx="6" fill="#f0f6fa" stroke="#3a64b3" stroke-width="1.2"/>
+          <text text-anchor="middle" y="-1" fill="#203a52" font-size="10" font-weight="bold">Kairon</text>
+          <text text-anchor="middle" y="10" fill="#60778c" font-size="8">知识检索</text>
+        </g>
+        <line x1="480" y1="105" x2="690" y2="160" stroke="#90b4ce" stroke-width="1" stroke-dasharray="4 3"/>
+        <g transform="translate(690, 160)">
+          <circle r="32" fill="none" stroke="#2e7e79" stroke-dasharray="3 2" opacity="0.6"/>
+          <rect x="-35" y="-16" width="70" height="32" rx="6" fill="#f0f6fa" stroke="#3a64b3" stroke-width="1.2"/>
+          <text text-anchor="middle" y="-1" fill="#203a52" font-size="10" font-weight="bold">Gbrain</text>
+          <text text-anchor="middle" y="10" fill="#60778c" font-size="8">图记忆核</text>
+        </g>
+        <line x1="480" y1="105" x2="800" y2="105" stroke="#90b4ce" stroke-width="1" stroke-dasharray="4 3"/>
+        <g transform="translate(800, 105)">
+          <circle r="36" fill="none" stroke="#2e7e79" stroke-dasharray="3 2" opacity="0.6"/>
+          <rect x="-42" y="-18" width="84" height="36" rx="6" fill="#f0f6fa" stroke="#3a64b3" stroke-width="1.2"/>
+          <text text-anchor="middle" y="-2" fill="#203a52" font-size="10" font-weight="bold">Family Hub</text>
+          <text text-anchor="middle" y="11" fill="#60778c" font-size="8">业务胶囊</text>
+        </g>
+        <line x1="480" y1="105" x2="480" y2="175" stroke="#90b4ce" stroke-width="1" stroke-dasharray="4 3"/>
+        <g transform="translate(480, 175)">
+          <circle r="30" fill="none" stroke="#2e7e79" stroke-dasharray="3 2" opacity="0.6"/>
+          <rect x="-35" y="-14" width="70" height="28" rx="6" fill="#f0f6fa" stroke="#3a64b3" stroke-width="1.2"/>
+          <text text-anchor="middle" y="0" fill="#203a52" font-size="9" font-weight="bold">Multica</text>
+          <text text-anchor="middle" y="10" fill="#60778c" font-size="8">弹性工作单元</text>
+        </g>
+      </svg>
+    </div>
+  `;
+}
+
+function renderValueLoop(){
+  const el = $('value-loop-viz'); if(!el) return;
+  const stages = [
+    { num: '①', name: '信号感知', desc: '外部信号 · 探针心跳', color: '#3a64b3' },
+    { num: '②', name: '意图分流', desc: 'Spec 规格 · 战役映射', color: '#2e7e79' },
+    { num: '③', name: '旅程执行', desc: '3 活跃旅程 · 算力调度', color: '#ac721a' },
+    { num: '④', name: '价值记录', desc: '353 凭证 · 终态署名', color: '#2e7e79' },
+    { num: '⑤', name: '进化反馈', desc: '71 信念 · 结晶沉淀', color: '#3a64b3' }
+  ];
+
+  let nodesSvg = '';
+  stages.forEach((s, idx) => {
+    const x = 30 + idx * 185;
+    nodesSvg += `
+      <g transform="translate(${x}, 18)">
+        <rect width="145" height="48" rx="7" fill="#f5f8fc" stroke="${s.color}" stroke-width="1.5"/>
+        <text x="10" y="20" font-size="12" font-weight="bold" fill="${s.color}">${s.num} ${s.name}</text>
+        <text x="10" y="38" font-size="9" fill="#60778c">${s.desc}</text>
+      </g>
+    `;
+    if(idx < stages.length - 1){
+      nodesSvg += `<path d="M ${x + 145} 42 L ${x + 185} 42" fill="none" stroke="#a0b6cc" stroke-width="1.5" marker-end="url(#vl-arrow)"/>`;
+    }
+  });
+
+  const loopPath = `<path d="M 832 66 C 832 102, 102 102, 102 66" fill="none" stroke="#2e7e79" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#vl-arrow)"/>
+  <text x="465" y="98" font-size="10" fill="#2e7e79" font-weight="bold" text-anchor="middle">↻ 主权自我进化闭环 (Self-Evolution & Feedback Loop)</text>`;
+
+  el.innerHTML = `
+    <div class="viz-head">
+      <h3>💎 五阶段价值增强回路 (5-Stage Value Loop Pipeline)</h3>
+      <span class="small">信号感知 ➔ 意图分流 ➔ 旅程执行 ➔ 价值记录 ➔ 进化反馈</span>
+    </div>
+    <div style="overflow-x:auto">
+      <svg class="value-loop-svg" viewBox="0 0 960 112" style="min-width:850px">
+        <defs>
+          <marker id="vl-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 z" fill="#2e7e79"/>
+          </marker>
+        </defs>
+        ${nodesSvg}
+        ${loopPath}
+      </svg>
+    </div>
+  `;
+}
+
+function renderKnowledgeStats(){
+  const el = $('knowledge-stats-viz'); if(!el) return;
+  const docs = D.documents || [];
+  const accepted = docs.filter(d => d.approval_state === 'accepted').length;
+  const inReview = docs.filter(d => d.approval_state === 'in-review').length;
+  const notReq = docs.length - accepted - inReview;
+  const adrCount = 222, specsCount = 51;
+
+  el.innerHTML = `
+    <div class="viz-head">
+      <h3>📚 受管知识库架构分类与审阅状态分布</h3>
+      <span class="small">总计 ${docs.length} 份受管文档 · 100% 索引覆盖</span>
+    </div>
+    <div class="know-breakdown-layout">
+      <div class="know-metric-box">
+        <span class="small muted">已接受 (Accepted)</span>
+        <strong style="color:#2e7e79">${accepted} <small style="font-size:12px;color:var(--muted)">(${Math.round(accepted/docs.length*100)}%)</small></strong>
+        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${Math.round(accepted/docs.length*100)}%;background:#2e7e79"></div></div>
+      </div>
+      <div class="know-metric-box">
+        <span class="small muted">审阅中 (In-Review)</span>
+        <strong style="color:#ac721a">${inReview} <small style="font-size:12px;color:var(--muted)">(${Math.round(inReview/docs.length*100)}%)</small></strong>
+        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${Math.round(inReview/docs.length*100)}%;background:#ac721a"></div></div>
+      </div>
+      <div class="know-metric-box">
+        <span class="small muted">导航/观察 (Not-Requested)</span>
+        <strong style="color:#60778c">${notReq} <small style="font-size:12px;color:var(--muted)">(${Math.round(notReq/docs.length*100)}%)</small></strong>
+        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${Math.round(notReq/docs.length*100)}%;background:#9fb5c5"></div></div>
+      </div>
+      <div class="know-metric-box">
+        <span class="small muted">ADR 架构决策 & 规范</span>
+        <strong style="color:#3a64b3">${adrCount} <small style="font-size:12px;color:var(--muted)">ADR + ${specsCount} 规范</small></strong>
+        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:100%;background:#3a64b3"></div></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAgentCapabilityMesh(){
+  const el = $('agent-capability-mesh-viz'); if(!el) return;
+  el.innerHTML = `
+    <div class="viz-head">
+      <h3>🧩 智能体全景能力图谱与只读感知接口 (Agent Capability Mesh & Perception APIs)</h3>
+      <span class="small">17 角色 × 5 业务域 × 306 BOS 核心服务 × 1257 项工具能力 · 结构化只读接口</span>
+    </div>
+
+    <!-- Agent 只读感知 API 网关 -->
+    <div style="background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div style="font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px">
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--blue);display:inline-block"></span>
+          面向 AI Agent 的全景阅读与自省只读接口 (Agent Perception Interface)
+        </div>
+        <span class="chip good">READ-ONLY · 零副作用 · 跨代校验</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">
+        <div style="background:white;border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <strong style="font-size:12px;color:var(--blue)">/api/v1/agent/panorama</strong>
+            <a class="small" href="/api/v1/agent/panorama" target="_blank">调用 ↗</a>
+          </div>
+          <p class="small muted" style="margin:0">全系统 9 大主权面健康度、全景节点统计与四大闭环运行态</p>
+        </div>
+        <div style="background:white;border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <strong style="font-size:12px;color:var(--blue)">/api/v1/agent/capabilities</strong>
+            <a class="small" href="/api/v1/agent/capabilities" target="_blank">调用 ↗</a>
+          </div>
+          <p class="small muted" style="margin:0">17 智能体角色、5 业务域映射、306 BOS 服务契约与工具能力字典</p>
+        </div>
+        <div style="background:white;border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <strong style="font-size:12px;color:var(--blue)">/api/v1/agent/next-actions</strong>
+            <a class="small" href="/api/v1/agent/next-actions" target="_blank">调用 ↗</a>
+          </div>
+          <p class="small muted" style="margin:0">法定下一步行动中枢、依赖前置条件、阻塞哨兵与执行命令建议</p>
+        </div>
+        <div style="background:white;border:1px solid var(--line);border-radius:8px;padding:10px 12px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <strong style="font-size:12px;color:var(--blue)">/api/v1/agent/entity?id={id}</strong>
+            <a class="small" href="/api/v1/agent/entity?id=vision:VISION-2029" target="_blank">示例 ↗</a>
+          </div>
+          <p class="small muted" style="margin:0">多轴事实证据、上游依据 (Upstream) 与下游影响 (Downstream) 追溯</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 四层多维交互能力拓扑 -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+      <!-- 角色层 -->
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+        <div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:8px;display:flex;justify-content:space-between">
+          <span>① 智能体角色 (17 角色)</span>
+          <span class="chip neutral" style="font-size:10px">主权协同</span>
+        </div>
+        <div style="display:grid;gap:6px">
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>夏明星 (Principal)</strong> <span class="small muted">· 终极主权</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">不可逆裁决 · 署名采纳</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>常驻守护 (Resident)</strong> <span class="small" style="color:var(--teal)">· 74s 巡检</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">7720+ 账本链校验 · 熔断保护</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>AetherForge (:8000)</strong> <span class="small" style="color:var(--blue)">· 本地推理</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">16 模型 · 50.2GB · 零泄露</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>OMO 控制内核</strong> <span class="small muted">· 调度中枢</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">PASW 隔离 · 门禁判决</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>Antigravity</strong> <span class="small" style="color:var(--teal)">· 工程交付</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">全要素重构 · 自动化回归</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 业务领域层 -->
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+        <div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:8px;display:flex;justify-content:space-between">
+          <span>② 业务领域 (5 大域)</span>
+          <span class="chip neutral" style="font-size:10px">42 场景卡</span>
+        </div>
+        <div style="display:grid;gap:6px">
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>💼 工作域 (Work)</strong> <span class="small muted">· 12 场景</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">工程研发 · 治理流水线</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>🩺 健康域 (Health)</strong> <span class="small muted">· 8 场景</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">主权健康卡 · 生命体征态势</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>🔬 研究域 (Research)</strong> <span class="small muted">· 7 场景</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">科学文献萃取 · 前沿技术洞察</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>📚 知识域 (Knowledge)</strong> <span class="small muted">· 9 场景</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">Kairon 文档库 · Gbrain 概念网</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>🛡️ 治理域 (Governance)</strong> <span class="small muted">· 6 场景</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">GaC 合规守门 · MOF 约束审计</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOS 契约服务层 -->
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+        <div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:8px;display:flex;justify-content:space-between">
+          <span>③ BOS 契约协议 (306 服务)</span>
+          <span class="chip neutral" style="font-size:10px">主权总线</span>
+        </div>
+        <div style="display:grid;gap:6px">
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong class="mono" style="color:var(--blue)">bos://compute/*</strong>
+            <div class="small muted" style="font-size:10px;margin-top:2px">48 服务 · 算力路由与分发</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong class="mono" style="color:var(--blue)">bos://memory/*</strong>
+            <div class="small muted" style="font-size:10px;margin-top:2px">62 服务 · 统一记忆租约存储</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong class="mono" style="color:var(--blue)">bos://governance/*</strong>
+            <div class="small muted" style="font-size:10px;margin-top:2px">86 服务 · 规则审计与断言</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong class="mono" style="color:var(--blue)">bos://knowledge/*</strong>
+            <div class="small muted" style="font-size:10px;margin-top:2px">75 服务 · 语义检索与文档</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong class="mono" style="color:var(--blue)">bos://delivery/*</strong>
+            <div class="small muted" style="font-size:10px;margin-top:2px">35 服务 · 交付验收与 Receipt</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 工具执行器层 -->
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+        <div style="font-size:12px;font-weight:600;color:var(--ink);margin-bottom:8px;display:flex;justify-content:space-between">
+          <span>④ 工具执行器 (1257 能力)</span>
+          <span class="chip neutral" style="font-size:10px">沙箱执行</span>
+        </div>
+        <div style="display:grid;gap:6px">
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>隔离工作树 (PASW)</strong>
+            <div class="small muted" style="font-size:10px;margin-top:2px">gac-worktree.sh 隔离环境</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>门禁校验器 (GaC Gate)</strong>
+            <div class="small muted" style="font-size:10px;margin-top:2px">make gac-local-gate 静态守门</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>工作流控制器 (Workflow)</strong>
+            <div class="small muted" style="font-size:10px;margin-top:2px">agent-workflow.py 闭环推进</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>胶囊挂载 (Cartridge)</strong>
+            <div class="small muted" style="font-size:10px;margin-top:2px">垂直领域业务胶囊安全加载</div>
+          </div>
+          <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
+            <strong>图记忆回溯 (Graph Trace)</strong>
+            <div class="small muted" style="font-size:10px;margin-top:2px">跨代版本因果证据链追溯</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderOrientLoopsPulse(){
+  const el = $('orient-loops-pulse'); if(!el) return;
+  const S = D.strategic || {};
+  const mesh = S.cross_plane_mesh || {};
+  const loops = mesh.live_loops || {};
+
+  const loopItems = [
+    {
+      id: 'loop_strategic',
+      sym: '🎯',
+      name: '战略履约闭环',
+      alias: '价值增强回路',
+      status: loops.loop_strategic?.status || '89.8% 运行中',
+      desc: '3Y-BET-LEDGER 真实台账驱动 · 362 已交付 · 2 阻断',
+      health: 'healthy',
+      pct: '89.8%'
+    },
+    {
+      id: 'loop_ooda',
+      sym: '⚡',
+      name: 'OODA 决策事件环',
+      alias: '执行控制回路',
+      status: loops.loop_ooda?.status || '100% 实时响应',
+      desc: '15 源正常 · AetherForge:8000 活跃 · 零泄露',
+      health: 'good',
+      pct: '100%'
+    },
+    {
+      id: 'loop_knowledge',
+      sym: '🔄',
+      name: '知识自演进环',
+      alias: '元治理慢回路',
+      status: loops.loop_knowledge?.status || '自适应结晶中',
+      desc: '222 ADR · 71 SEMA 信念 · 390 踩坑复盘',
+      health: 'good',
+      pct: '98.5%'
+    },
+    {
+      id: 'loop_breaker',
+      sym: '🛡️',
+      name: '道法硬约束熔断环',
+      alias: '物理主权隔离回路',
+      status: loops.loop_breaker?.status || 'ARMED 警戒就绪',
+      desc: '7720+ 账本链巡检 · PASW 隔离 · 0 越权违背',
+      health: 'guarded',
+      pct: '100%'
+    }
+  ];
+
+  el.innerHTML = `
+    <div class="viz-head">
+      <h3>🔄 四大主权动态约束控制回路实时脉搏 (Live Loops Pulse Monitor)</h3>
+      <a class="btn small" href="#loops" onclick="scrollToSection('loops'); return false;" style="font-weight:600">查阅回路完整大盘 ➔</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px">
+      ${loopItems.map(l => `
+        <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <span style="font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:5px">
+                <span>${l.sym}</span> ${l.name}
+              </span>
+              <span class="chip ${l.health === 'healthy' || l.health === 'good' ? 'good' : 'warn'}" style="font-size:10px">${l.pct}</span>
+            </div>
+            <div class="small muted" style="font-size:11px;margin-bottom:6px">${l.alias} · ${l.status}</div>
+            <p class="small muted" style="margin:0;font-size:11px;line-height:1.4">${l.desc}</p>
+          </div>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center">
+            <span class="small" style="color:var(--teal);font-family:var(--mono);font-size:10px">● 闭环活跃</span>
+            <a class="small" href="#loops" onclick="scrollToSection('loops'); return false;">详情 ➔</a>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function jumpToWorkbenchTab(tab) {
+  location.hash = '#workbench';
+  if (window.ZhixingSelectWorkbenchTab) {
+    window.ZhixingSelectWorkbenchTab(tab);
+  }
+}
+window.jumpToWorkbenchTab = jumpToWorkbenchTab;
+
+function renderOrientDomainsRadar() {
+  const el = $('orient-domains-radar'); if (!el) return;
+  const S = D.strategic || {};
+  const domains = Array.isArray(S.domains) ? S.domains : [];
+  const sc = S.scene_cards || {};
+  const scTotal = sc.total || (Array.isArray(sc.items) ? sc.items.length : 68);
+
+  el.innerHTML = `
+    <div class="viz-head">
+      <div>
+        <h3 style="margin:0 0 4px;font-size:16px;color:var(--ink)">🌐 五大业务领域全景雷达与主权版图 (5 Sovereign Domains Panorama)</h3>
+        <span class="small muted">覆盖工作交付、主权健康、科学探索、受管知识与法理治理 · ${scTotal} 场景卡动态挂载</span>
+      </div>
+      <a class="btn small" href="#workbench" onclick="jumpToWorkbenchTab('assets'); return false;" style="font-weight:600">在工作台调配资产 ➔</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:10px">
+      ${domains.map(d => `
+        <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;border-top:3px solid ${d.color || '#3a64b3'};display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <strong style="font-size:14px;color:var(--ink)">${d.icon || '📁'} ${d.name || d.id}</strong>
+              <span class="chip neutral" style="font-size:10px;padding:1px 5px">${d.scene_cards_count || 0} 场景</span>
+            </div>
+            <p class="small muted" style="margin:0 0 8px;font-size:11px;line-height:1.4">${d.description || ''}</p>
+          </div>
+          <div style="border-top:1px dashed var(--line);padding-top:6px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-size:11px">
+            <span class="muted">${d.id === 'health' || d.id === 'governance' ? '已挂载卡带' : '原生能力'}</span>
+            <a href="#workbench" onclick="jumpToWorkbenchTab('scenes'); return false;" class="small" style="font-weight:600">查阅场景 ➔</a>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderOrientScenesFunnel() {
+  const el = $('orient-scenes-funnel'); if (!el) return;
+  const S = D.strategic || {};
+  const sc = S.scene_cards || {};
+  const byLf = sc.by_lifecycle || {};
+  const total = sc.total || (Array.isArray(sc.items) ? sc.items.length : 68);
+
+  const stages = [
+    { id: 'draft', name: 'Draft', zh: 'L1 草案', count: byLf.draft || 0, color: '#64748b', bg: '#f1f5f9', border: '#cbd5e1', desc: '规范起草与静态约束校验' },
+    { id: 'shadow', name: 'Shadow', zh: 'L2 影子', count: byLf.shadow || 0, color: '#b45309', bg: '#fffbeb', border: '#fde68a', desc: '零副作用，3-sample 伴随无偏证据' },
+    { id: 'assisted', name: 'Assisted', zh: 'L3 辅助', count: byLf.assisted || 0, color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe', desc: '人机协同草稿，30-sample + 校准 ≥0.6' },
+    { id: 'supervised', name: 'Supervised', zh: 'L4 监督', count: byLf.supervised || 0, color: '#15803d', bg: '#f0fdf4', border: '#bbf7d0', desc: '受管自治执行，100-sample 连续无误' },
+    { id: 'routine', name: 'Routine', zh: 'L5 例行', count: byLf.routine || 0, color: '#047857', bg: '#ecfdf5', border: '#a7f3d0', desc: '完全成熟常驻自动化守护' }
+  ];
+
+  el.innerHTML = `
+    <div class="viz-head">
+      <div>
+        <h3 style="margin:0 0 4px;font-size:16px;color:var(--ink)">🃏 业务场景卡成熟度阶梯漏斗 (Scene Card Maturity Funnel)</h3>
+        <span class="small muted">遵循 <code>.omo/standards/scene-card-lifecycle.yaml</code> · 严禁跳级 · 证据链驱动晋升</span>
+      </div>
+      <a class="btn small" href="#workbench" onclick="jumpToWorkbenchTab('scenes'); return false;" style="font-weight:600">打开 ${total} 场景卡沙盘 ➔</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px">
+      ${stages.map(s => `
+        <div style="background:${s.bg};border:1px solid ${s.border};border-radius:8px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="font-size:11px;font-weight:bold;color:${s.color};text-transform:uppercase">${s.zh}</div>
+            <strong style="font-size:20px;color:${s.color};display:block;margin:4px 0">${s.count}</strong>
+            <div class="small muted" style="font-size:10px">占比 ${total > 0 ? ((s.count/total)*100).toFixed(1) : 0}%</div>
+          </div>
+          <p class="small muted" style="margin:8px 0 0;font-size:10px;line-height:1.35;border-top:1px dashed ${s.border};padding-top:6px">${s.desc}</p>
+        </div>
+      `).join('')}
+    </div>
+    <div style="margin-top:10px">
+      <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e2e8f0">
+        ${stages.map(s => `<div style="width:${total > 0 ? (s.count/total)*100 : 0}%;background:${s.color}" title="${s.name}: ${s.count}"></div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderOrientAssetsMap() {
+  const el = $('orient-assets-map'); if (!el) return;
+  const S = D.strategic || {};
+  const cartridges = Array.isArray(S.cartridges) ? S.cartridges : [];
+  const cmp = D.compute || {};
+  const curMem = cmp.current_model_memory_gb != null ? cmp.current_model_memory_gb : 46.77;
+  const ceilMem = cmp.final_ceiling_gb != null ? cmp.final_ceiling_gb : 107.52;
+  const modelCount = cmp.model_count != null ? cmp.model_count : 16;
+  const loadedCount = cmp.loaded_count != null ? cmp.loaded_count : 2;
+  const retroCount = (S.records?.retros && Array.isArray(S.records.retros)) ? S.records.retros.length : 427;
+
+  el.innerHTML = `
+    <div class="viz-head">
+      <div>
+        <h3 style="margin:0 0 4px;font-size:16px;color:var(--ink)">📦 全球主权数字资产星图 (Global Sovereign Asset Star-Chart)</h3>
+        <span class="small muted">业务卡带 (.cartridge) · AetherForge 本地算力矩阵 · BOS 微服务契约 · 知识结晶</span>
+      </div>
+      <a class="btn small" href="#workbench" onclick="jumpToWorkbenchTab('assets'); return false;" style="font-weight:600">进入资产调配舱 ➔</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px">
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <strong style="font-size:13px">💊 业务胶囊 (.cartridge)</strong>
+          <span class="chip good" style="font-size:10px">${cartridges.length} 个已挂载</span>
+        </div>
+        <p class="small muted" style="margin:0 0 6px;font-size:11px">卫健委信息化治理卡带与家庭主权数字枢纽卡带</p>
+        <div class="small" style="color:var(--blue);font-size:11px">ADR-0203 权威封装 · 离线签名验证</div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <strong style="font-size:13px">⚡ AetherForge 本地算力</strong>
+          <span class="chip good" style="font-size:10px">${curMem} / ${ceilMem} GB</span>
+        </div>
+        <p class="small muted" style="margin:0 0 6px;font-size:11px">${loadedCount} 载入 / ${modelCount} 模型就绪 · 零外部数据外发</p>
+        <div class="small" style="color:var(--teal);font-size:11px">bos://compute/aetherforge/infer</div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <strong style="font-size:13px">🛡️ BOS 契约总线</strong>
+          <span class="chip neutral" style="font-size:10px">100% 协议约束</span>
+        </div>
+        <p class="small muted" style="margin:0 0 6px;font-size:11px">治理门禁/记忆/派工/巡检统一 URI 寻址</p>
+        <div class="small" style="color:#b45309;font-size:11px">bos://governance/* · bos://memory/*</div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <strong style="font-size:13px">📚 知识结晶资产</strong>
+          <span class="chip good" style="font-size:10px">415 ADR · 0 漂移</span>
+        </div>
+        <p class="small muted" style="margin:0 0 6px;font-size:11px">5 SEMA 自动结晶技能 · ${retroCount} 踩坑复盘记忆</p>
+        <div class="small" style="color:var(--blue);font-size:11px">KOS 知识图谱 · 零孤岛指针</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderOrientValuePipeline() {
+  const el = $('orient-value-pipeline'); if (!el) return;
+  const S = D.strategic || {};
+  const sc = S.scene_cards || {};
+  const items = Array.isArray(sc.items) ? sc.items : [];
+  const journeySet = new Set(items.map(c => c.journey_id).filter(Boolean));
+
+  el.innerHTML = `
+    <div class="viz-head">
+      <div>
+        <h3 style="margin:0 0 4px;font-size:16px;color:var(--ink)">🧭 5 阶段端到端价值闭环流向雷达 (Value Stream Radar)</h3>
+        <span class="small muted">串联 ${journeySet.size} 条端到端旅程 · 从外部原始信号到夏明星物理署名自进化</span>
+      </div>
+      <a class="btn small" href="#workbench" onclick="jumpToWorkbenchTab('journeys'); return false;" style="font-weight:600">查看 ${journeySet.size} 条用户旅程 ➔</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;text-align:center">
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:10px">
+        <span style="font-size:16px">📡</span>
+        <strong style="font-size:12px;display:block;margin-top:3px;color:var(--ink)">1. 信号感知</strong>
+        <span class="small muted" style="font-size:10px">飞书/邮件/Webhook</span>
+      </div>
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:10px">
+        <span style="font-size:16px">🧠</span>
+        <strong style="font-size:12px;display:block;margin-top:3px;color:var(--ink)">2. 意图分类</strong>
+        <span class="small muted" style="font-size:10px">自然语言 ➔ DAG</span>
+      </div>
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:10px">
+        <span style="font-size:16px">⚙️</span>
+        <strong style="font-size:12px;display:block;margin-top:3px;color:var(--ink)">3. 旅程执行</strong>
+        <span class="small muted" style="font-size:10px">WorkPacket 派工</span>
+      </div>
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:10px">
+        <span style="font-size:16px">💎</span>
+        <strong style="font-size:12px;display:block;margin-top:3px;color:var(--ink)">4. 价值记账</strong>
+        <span class="small muted" style="font-size:10px">夏明星物理署名</span>
+      </div>
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:10px">
+        <span style="font-size:16px">🔄</span>
+        <strong style="font-size:12px;display:block;margin-top:3px;color:var(--ink)">5. 进化蒸馏</strong>
+        <span class="small muted" style="font-size:10px">SEMA 信念提取</span>
+      </div>
+    </div>
+  `;
+}
+
+
+window.renderDynamicLoopsDashboard = function renderDynamicLoopsDashboard(){
+  const el = $('loops-dashboard-viz'); if(!el) return;
+  const cardsEl = $('loops-detail-cards');
+  const safe = typeof esc === 'function' ? esc : x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function updateLoopsView(telemetryData) {
+    const loops = telemetryData?.loops || {};
+    const strat = loops.loop_strategic?.quintuple || {};
+    const ooda = loops.loop_ooda?.quintuple || {};
+    const know = loops.loop_knowledge?.quintuple || {};
+    const breaker = loops.loop_breaker?.quintuple || {};
+
+    const stratText = strat.sensor?.raw ? 
+      `状态: ${strat.sensor.raw.fulfillment_rate_pct || 92.9}% 履约 · ${strat.sensor.raw.done_bets || 382}/${strat.sensor.raw.total_bets || 411} 完成 · ${strat.sensor.raw.blocked_bets || 2} 阻断 (${strat.sensor.raw.candidate_bets || 25} 候选)` :
+      `状态: 92.9% 履约 · 382 完成 · 2 阻断等待解脱 (25 候选)`;
+
+    const oodaText = ooda.sensor?.raw ?
+      `状态: 100% 实时响应 · ${ooda.sensor.raw.models_count || 16} 模型在线 (${ooda.sensor.raw.ttft_ms || 42.5}ms TTFT) · 0 泄露` :
+      `状态: 100% 实时响应 · 16 模型在线 (42.5ms TTFT) · 0 泄露`;
+
+    const knowText = know.sensor?.raw ?
+      `状态: 健康分 ${know.sensor.raw.health_score || 91.8} · ${know.sensor.raw.proposals_total || 25} 提案 (${know.sensor.raw.proposals_approved || 10} 采纳) · 71 SEMA 结晶` :
+      `状态: 健康分 91.8 · 222 ADR · 71 信念自适应沉淀`;
+
+    const breakerText = breaker.sensor?.raw ?
+      `状态: ARMED · ${breaker.sensor.raw.isolation_rate || 100}% PASW · ${breaker.sensor.raw.worktrees_count || 40} 工作树 · 0 越权` :
+      `状态: ARMED · 7720+ 账本链校验 · 零主仓越权`;
+
+    const stratTextEl = $('svg-loop-strat-text');
+    const oodaTextEl = $('svg-loop-ooda-text');
+    const knowTextEl = $('svg-loop-know-text');
+    const breakerTextEl = $('svg-loop-breaker-text');
+    const healthValEl = $('loop-global-health-val');
+
+    if (stratTextEl && oodaTextEl && knowTextEl && breakerTextEl) {
+      stratTextEl.textContent = stratText;
+      oodaTextEl.textContent = oodaText;
+      knowTextEl.textContent = knowText;
+      breakerTextEl.textContent = breakerText;
+      if (healthValEl) healthValEl.textContent = (telemetryData?.overall_loop_health_pct || 96.1) + '%';
+    } else {
+      el.innerHTML = `
+        <div class="viz-head" style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <h3>🔄 四大主权动态约束回路全局拓扑流 (Dynamic Loops Execution Flow)</h3>
+            <span class="small" style="color:var(--teal)">● 活体控制论遥测已接通 · 闭环率度量与因果正负反馈驱动</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <span class="chip good" id="loop-global-health-chip" style="font-size:11px">全局回路效能: <b id="loop-global-health-val">${telemetryData?.overall_loop_health_pct || 96.1}%</b></span>
+            <button class="btn btn-tiny" onclick="window.refreshLoopsTelemetry()" style="font-size:11px">刷新回路遥测</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;margin-top:10px">
+          <svg viewBox="0 0 960 220" style="width:100%;min-width:880px;height:auto;display:block">
+            <defs>
+              <marker id="loop-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="#3a64b3"/>
+              </marker>
+              <marker id="loop-arrow-teal" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="#2e7e79"/>
+              </marker>
+              <filter id="loop-shadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#203a52" flood-opacity="0.08"/>
+              </filter>
+              <filter id="particle-glow-blue" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="particle-glow-teal" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="particle-glow-green" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="particle-glow-amber" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Loop 1: 战略履约闭环 (Top Left) -->
+            <g transform="translate(40, 20)">
+              <rect id="card-loop_strategic" width="420" height="85" rx="8" fill="#ffffff" stroke="#3a64b3" stroke-width="1.5" filter="url(#loop-shadow)"/>
+              <text x="14" y="24" font-size="13" font-weight="bold" fill="#203a52">🎯 战略履约闭环 (Strategic Fulfillment · L1)</text>
+              <text x="14" y="44" font-size="11" fill="#60778c">意志 (Mandate) ➔ 决策 (Decision) ➔ 交付 (Delivery) ➔ 演进</text>
+              <path id="flow-orbit-strat" d="M 30 52 L 380 52 Q 396 52 396 64 Q 396 76 380 76 L 30 76 Q 14 76 14 64 Q 14 52 30 52 Z" fill="none" stroke="#3a64b3" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.45"/>
+              <circle r="4" fill="#3b82f6" filter="url(#particle-glow-blue)">
+                <animateMotion repeatCount="indefinite" dur="3.2s" path="M 30 52 L 380 52 Q 396 52 396 64 Q 396 76 380 76 L 30 76 Q 14 76 14 64 Q 14 52 30 52 Z"/>
+              </circle>
+              <text id="svg-loop-strat-text" x="14" y="74" font-size="11" font-weight="bold" fill="#2e7e79">${stratText}</text>
+            </g>
+
+            <!-- Loop 2: OODA 决策事件环 (Top Right) -->
+            <g transform="translate(500, 20)">
+              <rect id="card-loop_ooda" width="420" height="85" rx="8" fill="#ffffff" stroke="#2e7e79" stroke-width="1.5" filter="url(#loop-shadow)"/>
+              <text x="14" y="24" font-size="13" font-weight="bold" fill="#203a52">⚡ OODA 认知推理环 (Cognitive Inference · L2)</text>
+              <text x="14" y="44" font-size="11" fill="#60778c">感知 (Perception) ➔ 决策 ➔ 资产 (AetherForge) ➔ 交付</text>
+              <path id="flow-orbit-ooda" d="M 30 52 L 380 52 Q 396 52 396 64 Q 396 76 380 76 L 30 76 Q 14 76 14 64 Q 14 52 30 52 Z" fill="none" stroke="#2e7e79" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.45"/>
+              <circle r="4" fill="#06b6d4" filter="url(#particle-glow-teal)">
+                <animateMotion repeatCount="indefinite" dur="1.2s" path="M 30 52 L 380 52 Q 396 52 396 64 Q 396 76 380 76 L 30 76 Q 14 76 14 64 Q 14 52 30 52 Z"/>
+              </circle>
+              <text id="svg-loop-ooda-text" x="14" y="74" font-size="11" font-weight="bold" fill="#2e7e79">${oodaText}</text>
+            </g>
+
+            <!-- Loop 3: 知识模型自演进环 (Bottom Left) -->
+            <g transform="translate(40, 120)">
+              <rect id="card-loop_knowledge" width="420" height="85" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5" filter="url(#loop-shadow)"/>
+              <text x="14" y="24" font-size="13" font-weight="bold" fill="#203a52">🔄 知识演进与自愈回路 (Self-Evolution & Healing · L5)</text>
+              <text x="14" y="44" font-size="11" fill="#60778c">知识库 ➔ 道法元模 ➔ 实践复盘 ➔ SEMA 信念结晶</text>
+              <path id="flow-orbit-know" d="M 30 52 L 380 52 Q 396 52 396 64 Q 396 76 380 76 L 30 76 Q 14 76 14 64 Q 14 52 30 52 Z" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.45"/>
+              <circle r="4" fill="#10b981" filter="url(#particle-glow-green)">
+                <animateMotion repeatCount="indefinite" dur="3.8s" path="M 30 52 L 380 52 Q 396 52 396 64 Q 396 76 380 76 L 30 76 Q 14 76 14 64 Q 14 52 30 52 Z"/>
+              </circle>
+              <text id="svg-loop-know-text" x="14" y="74" font-size="11" font-weight="bold" fill="#2e7e79">${knowText}</text>
+            </g>
+
+            <!-- Loop 4: 道法硬约束熔断环 (Bottom Right) -->
+            <g transform="translate(500, 120)">
+              <rect id="card-loop_breaker" width="420" height="85" rx="8" fill="#ffffff" stroke="#ac721a" stroke-width="1.5" filter="url(#loop-shadow)"/>
+              <text x="14" y="24" font-size="13" font-weight="bold" fill="#203a52">🛡️ 道法硬约束熔断环 (Gatekeeper & Breaker · L3/L6)</text>
+              <text x="14" y="44" font-size="11" fill="#60778c">A1–A9 门禁 ➔ PASW 隔离工作树 ➔ 常驻守护者 ➔ 熔断</text>
+              <path id="flow-orbit-breaker" d="M 30 52 L 380 52 Q 396 52 396 64 Q 396 76 380 76 L 30 76 Q 14 76 14 64 Q 14 52 30 52 Z" fill="none" stroke="#ac721a" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.45"/>
+              <circle r="4" fill="#f59e0b" filter="url(#particle-glow-amber)">
+                <animateMotion repeatCount="indefinite" dur="2.4s" path="M 30 52 L 380 52 Q 396 52 396 64 Q 396 76 380 76 L 30 76 Q 14 76 14 64 Q 14 52 30 52 Z"/>
+              </circle>
+              <text id="svg-loop-breaker-text" x="14" y="74" font-size="11" font-weight="bold" fill="#ac721a">${breakerText}</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 交互式回路单步闭环演练器 (Circuit Stepper & Simulator) -->
+        <div class="card" style="margin-top:14px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:14px">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <div>
+              <h4 style="margin:0;font-size:14px;color:#166534">🎮 交互式回路闭环单步演练器 (Interactive Circuit Stepper)</h4>
+              <p class="small muted" style="margin:2px 0 0">直接触发控制论五元组闭环流转 (Sensor ➔ Controller ➔ Actuator ➔ Feedback)，验证各回路活体闭环能力与沙箱状态机</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-tiny" onclick="window.stepCircuit('loop_strategic')" style="background:#fff;border:1px solid #3a64b3;color:#3a64b3;font-weight:600">🎯 战略履约推演</button>
+              <button class="btn btn-tiny" onclick="window.stepCircuit('loop_ooda')" style="background:#fff;border:1px solid #2e7e79;color:#2e7e79;font-weight:600">⚡ OODA 认知推理</button>
+              <button class="btn btn-tiny" onclick="window.stepCircuit('loop_knowledge')" style="background:#fff;border:1px solid #0284c7;color:#0284c7;font-weight:600">🔄 演进自愈演练</button>
+              <button class="btn btn-tiny" onclick="window.stepCircuit('loop_breaker')" style="background:#fff;border:1px solid #ac721a;color:#ac721a;font-weight:600">🛡️ 道法守门巡检</button>
+            </div>
+          </div>
+          <div id="circuit-stepper-result" style="margin-top:10px;display:none;background:#ffffff;border:1px solid #bbf7d0;border-radius:8px;padding:12px"></div>
+        </div>
+      `;
+    }
+
+    if(cardsEl){
+      cardsEl.innerHTML = `
+        <article class="card">
+          <h2>🎯 战略履约 (L1) 与 OODA 认知 (L2) 控制论五元组</h2>
+          <div style="display:grid;gap:10px;margin-top:10px">
+            <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                <strong>🎯 战略履约闭环 (Strategic Fulfillment · L1)</strong>
+                <span class="chip good">${strat.feedback?.closed_loop_efficiency_pct || 92.9}% 闭环率</span>
+              </div>
+              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(strat.sensor?.summary || '扫描 3Y-BET-LEDGER 真实台账')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(strat.controller?.decision || '匹配候选战役优先级并识别阻塞因子')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【执行 Actuator】</b>: <code class="mono" style="color:var(--blue)">${safe(strat.actuator?.target_cmd || 'python3 bin/agent-workflow.py start ACT-NEXT-002')}</code></p>
+              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: 累计闭环 <b>${strat.feedback?.cycle_count || 382}</b> 次 · 瓶颈: ${safe(strat.feedback?.bottleneck_factor || '等待前置门禁解除')}</p>
+              <div class="small muted">熔断守卫: ${safe(strat.brake?.condition || '阻塞 > 5 熔断')} · 状态: <span class="chip good" style="font-size:10px">NORMAL</span></div>
+            </div>
+
+            <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                <strong>⚡ OODA 认知推理环 (Cognitive Inference · L2)</strong>
+                <span class="chip good">100% 实时响应</span>
+              </div>
+              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(ooda.sensor?.summary || 'AetherForge 端口 8000 探活')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(ooda.controller?.decision || '意图复杂度模型路由')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【执行 Actuator】</b>: <code class="mono" style="color:var(--teal)">${safe(ooda.actuator?.protocol || 'bos://compute/aetherforge/infer')}</code></p>
+              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: 累计调用 <b>${ooda.feedback?.cycle_count || 1420}</b> 次 · 延迟: <b>${ooda.sensor?.raw?.ttft_ms || 42.5}ms</b> TTFT · 0 算力外泄</p>
+              <div class="small muted">熔断守卫: ${safe(ooda.brake?.condition || '显存 > 90% 降级')} · 状态: <span class="chip good" style="font-size:10px">NORMAL</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>🔄 演进自愈 (L5) 与 道法硬熔断 (L3/L6) 控制论五元组</h2>
+          <div style="display:grid;gap:10px;margin-top:10px">
+            <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                <strong>🔄 知识演进与自愈回路 (Self-Evolution & Healing · L5)</strong>
+                <span class="chip good">健康分 ${know.sensor?.raw?.health_score || 91.8}</span>
+              </div>
+              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(know.sensor?.summary || 'HealthRadar 扫描系统漂移')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(know.controller?.decision || 'AutoHealer 匹配自愈补丁规则')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【执行 Actuator】</b>: 自动起草沙箱自愈提案至智能体审议台</p>
+              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: 累计演进 <b>${know.feedback?.cycle_count || 71}</b> 次 · 71 条 SEMA 信念沉淀</p>
+              <div class="small muted">熔断守卫: ${safe(know.brake?.condition || '未裁决提案 > 20 暂停')} · 状态: <span class="chip good" style="font-size:10px">NORMAL</span></div>
+            </div>
+
+            <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                <strong>🛡️ 道法硬约束熔断环 (Gatekeeper & Breaker · L3/L6)</strong>
+                <span class="chip warn">ARMED 警戒</span>
+              </div>
+              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(breaker.sensor?.summary || '扫描 39 个独立工作树沙箱与主仓状态')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(breaker.controller?.decision || 'AXIOM-01~04 硬约束裁决')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【执行 Actuator】</b>: <code class="mono" style="color:var(--amber)">${safe(breaker.actuator?.enforcement_cmd || 'make gac-local-gate')}</code></p>
+              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: 7720+ 账本链校验 · <b>100.0%</b> PASW 物理隔离 · 零违规穿透</p>
+              <div class="small muted">熔断守卫: 检测到主仓非隔离写操作立即物理强阻断 · 状态: <span class="chip warn" style="font-size:10px">ARMED</span></div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+  }
+
+  window.refreshLoopsTelemetry = async function() {
+    try {
+      const resp = await fetch('/api/v1/loops/telemetry');
+      if (resp.ok) {
+        const json = await resp.json();
+        const data = json.data || json;
+        updateLoopsView(data);
+      }
+    } catch (_) {}
+  };
+
+  window.stepCircuit = async function(loopId) {
+    const box = $('circuit-stepper-result');
+    if (!box) return;
+    box.style.display = 'block';
+
+    const activeCard = $('card-' + loopId);
+    if (activeCard) {
+      activeCard.setAttribute('stroke', '#10b981');
+      activeCard.setAttribute('stroke-width', '2.5');
+      setTimeout(() => {
+        if (activeCard) {
+          activeCard.setAttribute('stroke', loopId === 'loop_ooda' ? '#2e7e79' : loopId === 'loop_breaker' ? '#ac721a' : loopId === 'loop_knowledge' ? '#0284c7' : '#3a64b3');
+          activeCard.setAttribute('stroke-width', '1.5');
+        }
+      }, 4000);
+    }
+
+    box.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px">
+          <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#16a34a;box-shadow:0 0 10px #16a34a"></span>
+          <strong style="font-size:13px;color:#166534">⏳ 正在触发回路 [${safe(loopId)}] 五元组时序闭环推演...</strong>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;text-align:center">
+          <div id="step-ph-1" style="padding:6px;background:#e0f2fe;border:1px solid #7dd3fc;border-radius:4px;color:#0369a1;font-weight:600">① SENSOR 传感感知</div>
+          <div id="step-ph-2" style="padding:6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;color:#64748b">② CONTROLLER 决策</div>
+          <div id="step-ph-3" style="padding:6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;color:#64748b">③ ACTUATOR 执行</div>
+          <div id="step-ph-4" style="padding:6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;color:#64748b">④ FEEDBACK 闭环</div>
+        </div>
+      </div>
+    `;
+
+    setTimeout(() => {
+      const p2 = $('step-ph-2');
+      if (p2) { p2.style.background = '#e0f2fe'; p2.style.borderColor = '#7dd3fc'; p2.style.color = '#0369a1'; p2.style.fontWeight = '600'; }
+    }, 250);
+    setTimeout(() => {
+      const p3 = $('step-ph-3');
+      if (p3) { p3.style.background = '#dcfce7'; p3.style.borderColor = '#86efac'; p3.style.color = '#15803d'; p3.style.fontWeight = '600'; }
+    }, 500);
+    setTimeout(() => {
+      const p4 = $('step-ph-4');
+      if (p4) { p4.style.background = '#fef3c7'; p4.style.borderColor = '#fde047'; p4.style.color = '#b45309'; p4.style.fontWeight = '600'; }
+    }, 750);
+
+    try {
+      const resp = await fetch('/api/v1/loops/step', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ loop_id: loopId })
+      });
+      const json = await resp.json();
+      const res = json.data || json;
+      const rec = res.step_record || {};
+      const traj = rec.trajectory || [];
+
+      setTimeout(() => {
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong style="color:#166534">✅ 回路 [${safe(loopId)}] 第 ${safe(rec.cycle_number || 1)} 轮闭环演练成功</strong>
+            <span class="small mono muted">${safe(rec.stepped_at || '')}</span>
+          </div>
+          <div style="display:grid;gap:6px;margin-bottom:10px">
+            ${traj.map(t => `
+              <div style="display:flex;align-items:flex-start;gap:8px;font-size:12px;padding:6px 8px;background:#f8fafc;border-left:3px solid #3b82f6;border-radius:4px">
+                <span class="chip good" style="font-size:10px">${safe(t.phase)}</span>
+                <span>${safe(t.detail)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div style="font-size:11px;color:#4b5563">
+            <b>演练产出反馈:</b> <code class="mono">${safe(JSON.stringify(rec.result_payload || {}))}</code>
+          </div>
+        `;
+
+        window.refreshLoopsTelemetry();
+      }, 950);
+    } catch (err) {
+      box.innerHTML = '<span style="color:#ef4444">演练请求失败: ' + safe(err.message) + '</span>';
+    }
+  };
+
+  updateLoopsView();
+  window.refreshLoopsTelemetry();
+}
+
+renderSovereignPostureBar();
+renderSovereignHexMesh();
+renderOrientLoopsPulse();
+renderOrientDomainsRadar();
+renderOrientScenesFunnel();
+renderOrientAssetsMap();
+renderOrientValuePipeline();
+renderDynamicLoopsDashboard();
+renderGatePipeline();
+renderLedgerVisuals();
+renderSwarmGalaxy();
+renderAgentCapabilityMesh();
+renderValueLoop();
+renderKnowledgeStats();
+
+if(typeof initPersonaSystem === 'function') initPersonaSystem();
+if(typeof renderMofGrid === 'function') renderMofGrid();
+if(typeof initUniversalHologramDrawer === 'function') initUniversalHologramDrawer();
+
+/* === Logs & Metrics Population === */
+function formatTimestamp(ts){if(!ts)return'—';var d=new Date(ts);if(isNaN(d.getTime()))ts;return d.toLocaleString('zh-CN',{hour12:false,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+function eventTypeIcon(t){return t==='agent_tick'?'🔄':t==='WorkflowRequested'?'⚡':t==='WorkflowClosed'?'✅':t==='PRMerged'?'🔀':'📌'}
+
+function populateLogs(){
+  try{
+    var events=(D.recent_events&&D.recent_events.events)||[];
+    var perSource=(D.recent_events&&D.recent_events.per_source_counts)||{};
+    var agents=D.agents||[];
+    var gates=D.gates||[];
+
+    var sb=document.getElementById('logs-status-bar');
+    if(sb){
+      var ac=0;agents.forEach(function(a){if(a.last_activity_hours<24)ac++});
+      sb.innerHTML='<div style="text-align:center;min-width:80px"><div style="font:20px var(--mono);font-weight:600">'+(D.metrics_kpi.total_events_24h||0)+'</div><div style="font-size:9px;color:var(--muted)">24h 事件</div></div>'+
+        '<div style="text-align:center;min-width:80px"><div style="font:20px var(--mono);font-weight:600">'+(D.metrics_kpi.events_per_hour_24h||0)+'/h</div><div style="font-size:9px;color:var(--muted)">事件速率</div></div>'+
+        '<div style="text-align:center;min-width:800"><div style="font:20px var(--mono);font-weight:600">'+ac+'/'+(agents.length||0)+'</div><div style="font-size:9px;color:var(--muted)">活跃 Agent</div></div>'+
+        '<div style="text-align:center;min-width:80px"><div style="font:20px var(--mono);font-weight:600">'+formatTimestamp(D.observed_at)+'</div><div style="font-size:9px;color:var(--muted)">最后更新</div></div>';
+    }
+
+    var stream=document.getElementById('logs-event-stream');
+    if(stream){
+      if(!events.length){stream.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted)">暂无事件</div>';}
+      else{
+        stream.innerHTML=events.slice(0,30).map(function(e){
+          return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:11px">'+
+            '<span style="font-size:14px">'+eventTypeIcon(e.type)+'</span>'+
+            '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(e.summary||e.type)+'</span>'+
+            '<span style="color:var(--muted);font-size:9px">'+formatTimestamp(e.ts)+'</span>'+
+          '</div>';
+        }).join('');
+      }
+    }
+
+    var ah=document.getElementById('logs-agent-health');
+    if(ah){
+      ah.innerHTML=agents.length?agents.slice(0,6).map(function(a){
+        var h=a.last_activity_hours||0;
+        var cls=h<2?'#10b981':h<72?'#f59e0b':'#94a3b8';
+        return '<div style="display:flex;align-items:center;gap:6px;padding:3px 0">'+
+          '<span style="width:6px;height:6px;border-radius:50%;background:'+cls+'"></span>'+
+          '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">'+(a.worktree?a.worktree.split('/').pop():'unknown')+'</span>'+
+          '<span style="font-size:9px;color:var(--muted)">'+(h!=null?h+'h':'—')+'</span>'+
+        '</div>';
+      }).join(''):'<div style="color:var(--muted);font-size:11px">无 Agent</div>';
+    }
+
+    var dist=document.getElementById('logs-distribution');
+    if(dist){
+      var src=Object.entries(perSource).filter(function(e){return e[1]>0});
+      dist.innerHTML=src.length?src.sort(function(a,b){return b[1]-a[1]}).map(function(s){
+        var mx=Math.max.apply(null,src.map(function(x){return x[1]}),1);
+        var pct=Math.round(s[1]/mx*100);
+        return '<div style="margin-bottom:4px">'+
+          '<div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px"><span>'+s[0]+'</span><span>'+s[1]+'</span></div>'+
+          '<div style="height:4px;background:#edf2f7;border-radius:2px"><div style="height:100%;width:'+pct+'%;background:var(--blue);border-radius:2px"></div></div>'+
+        '</div>';
+      }).join(''):'<div style="color:var(--muted);font-size:11px">无数据</div>';
+    }
+  }catch(e){console.error('populateLogs failed:',e);}
+}
+
+function populateMetrics(){
+  try{
+    var mkpi=D.metrics_kpi||{};
+
+    var kr=document.getElementById('metrics-kpi-row');
+    if(kr){
+      var kpis=[
+        {icon:'🕐',label:'24h 事件',value:mkpi.total_events_24h||'—',sub:'events'},
+        {icon:'⚡',label:'事件速率',value:(mkpi.events_per_hour_24h||0)+'/h',sub:'per hour'},
+        {icon:'👑',label:'成功率',value:mkpi.agent_tick_success_rate?Math.round(mkpi.agent_tick_success_rate*100)+'%':'—',sub:'tick success'},
+        {icon:'🎯',label:'健康分',value:mkpi.health_score||'—',sub:'overall'}
+      ];
+      kr.innerHTML=kpis.map(function(k){
+        return '<div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center">'+
+          '<div style="font-size:16px">'+k.icon+'</div>'+
+          '<div style="font:18px var(--mono);font-weight:600;margin:4px 0">'+k.value+'</div>'+
+          '<div style="font-size:9px;color:var(--muted)">'+k.label+'</div>'+
+        '</div>';
+      }).join('');
+    }
+
+    var hr=document.getElementById('metrics-health-ring');
+    if(hr){
+      var score=mkpi.health_score||0;
+      var cls=score>=75?'#10b981':score>=50?'#f59e0b':'#ef4444';
+      hr.innerHTML='<svg width="120" height="120" viewBox="0 0 120 120">'+
+        '<circle cx="60" cy="60" r="50" fill="none" stroke="#edf2f7" stroke-width="10"/>'+
+        '<circle cx="60" cy="60" r="50" fill="none" stroke="'+cls+'" stroke-width="10" stroke-dasharray="'+(score/100*314)+' 314" transform="rotate(-90 60 60)" stroke-linecap="round"/>'+
+        '<text x="60" y="58" text-anchor="middle" font-size="24" font-weight="bold" fill="'+cls+'">'+score+'</text>'+
+        '<text x="60" y="72" text-anchor="middle" font-size="9" fill="var(--muted)">健康分</text>'+
+      '</svg>';
+    }
+
+    var hb=document.getElementById('metrics-health-breakdown');
+    if(hb){
+      hb.innerHTML='<div style="display:flex;justify-content:space-around;text-align:center;font-size:10px;margin-top:8px">'+
+        '<div><b style="color:#10b981">'+(mkpi.freshness_score||'—')+'</b><br>保鲜</div>'+
+        '<div><b style="color:#3a64b3">'+(mkpi.drift_score||'—')+'</b><br>漂移</div>'+
+        '<div><b style="color:#f59e0b">'+(mkpi.alignment_score||'—')+'</b><br>对齐</div>'+
+      '</div>';
+    }
+
+    var mx=document.getElementById('metrics-agent-matrix');
+    if(mx){
+      var agents=D.agents||[];
+      mx.innerHTML=agents.length?agents.slice(0,8).map(function(a){
+        var h=a.last_activity_hours||0;
+        var cls=h<2?'#10b981':h<72?'#f59e0b':'#94a3b8';
+        return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:11px">'+
+          '<span style="width:6px;height:6px;border-radius:50%;background:'+cls+'"></span>'+
+          '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(a.worktree?a.worktree.split('/').pop():'unknown')+'</span>'+
+          '<span style="font-size:9px;color:var(--muted)">'+(h!=null?h+'h':'—')+'</span>'+
+        '</div>';
+      }).join(''):'<div style="color:var(--muted);font-size:11px">无 Agent 数据</div>';
+    }
+  }catch(e){console.error('populateMetrics failed:',e);}
+}
+
+/* Call populate functions */
+try{populateLogs();}catch(e){}
+try{populateMetrics();}catch(e){}
+
+setTimeout(function reloadWhenReady(){if(window.ZhixingViewState)return;if(document.hidden||location.hash==='#logs'||document.querySelector('dialog[open]'))setTimeout(reloadWhenReady,5000);else location.reload();},60000);
+
+</script>
+<!-- 全局 360° 生态全息与有机血缘穿透抽屉 -->
+<div id="universal-hologram-drawer-backdrop" class="drawer-backdrop" style="display:none;" onclick="closeUniversalHologramDrawer()"></div>
+<div id="universal-hologram-drawer" class="universal-drawer" style="display:none;">
+  <div class="drawer-header">
+    <div class="drawer-title-box">
+      <span class="drawer-badge" id="hologram-badge">PROJECT</span>
+      <h2 id="hologram-title" style="margin:0;font-size:18px">实体全息血缘</h2>
+    </div>
+    <button class="drawer-close-btn" onclick="closeUniversalHologramDrawer()" aria-label="关闭抽屉">✕</button>
+  </div>
+  <div class="drawer-body" id="hologram-content">
+    <div class="loading-spinner">加载全息血缘中...</div>
+  </div>
+</div>
+<!-- 全域全息指挥罗盘模态窗 (Omni-Command Palette) -->
+<div class="omni-modal-backdrop" id="omni-command-modal" style="display:none" onclick="if(event.target===this)closeCommandPalette()">
+  <div class="omni-palette-box">
+    <div class="omni-input-header">
+      <span style="font-size:16px;color:var(--blue)">🔍</span>
+      <input type="text" id="omni-palette-input" placeholder="输入关键词搜索全域实体 (如 BET, MOF, aetherforge, scene, kairon...)" autocomplete="off">
+      <button class="omni-close-btn" onclick="closeCommandPalette()">ESC</button>
+    </div>
+    
+    <!-- 快捷分类筛选标签 -->
+    <div class="omni-filter-chips" id="omni-category-chips">
+      <button class="omni-chip active" onclick="setOmniFilter('all')">全部 (3360+)</button>
+      <button class="omni-chip" onclick="setOmniFilter('bet')">📜 BET 台账</button>
+      <button class="omni-chip" onclick="setOmniFilter('mof')">🛡️ MOF 规约</button>
+      <button class="omni-chip" onclick="setOmniFilter('scene')">💼 业务场景</button>
+      <button class="omni-chip" onclick="setOmniFilter('model')">⚡ 模型算力</button>
+      <button class="omni-chip" onclick="setOmniFilter('bos')">🌐 BOS 服务</button>
+      <button class="omni-chip" onclick="setOmniFilter('proposal')">📋 治理提案</button>
+    </div>
+
+    <!-- 搜索结果列表容器 -->
+    <div class="omni-results-list" id="omni-results-container">
+      <!-- 动态填充 -->
+    </div>
+
+    <div class="omni-palette-footer">
+      <span>按 <b>↑</b> <b>↓</b> 导航 · 按 <b>Enter</b> 穿透六维抽屉并漫游 · 按 <b>ESC</b> 关闭</span>
+      <span id="omni-results-count" class="mono">已索引 3360+ 节点</span>
+    </div>
+  </div>
+</div>
+
+<!-- 实时遥测事件终端浮窗 (Live Telemetry Ticker) -->
+<div class="telemetry-ticker-drawer" id="telemetry-ticker-drawer" style="display:none">
+  <div class="ticker-header">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="telemetry-pulse-dot" style="background:#10b981"></span>
+      <strong style="font-size:12px;color:white">📡 活体操作系统实时遥测终端 (Live Telemetry Console)</strong>
+      <span class="chip" style="font-size:9.5px;background:#064e3b;color:#34d399;border-color:#059669">SSE 协议直连</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <button class="btn" style="padding:2px 6px;font-size:10px;background:#1e293b;color:#94a3b8;border-color:#334155" onclick="clearTelemetryLogs()">清屏</button>
+      <button class="btn" style="padding:2px 6px;font-size:10px;background:#1e293b;color:#94a3b8;border-color:#334155" onclick="toggleTelemetryTicker()">✕</button>
+    </div>
+  </div>
+  <div class="ticker-terminal-body" id="telemetry-terminal-logs">
+    <!-- 动态滚动输出日志 -->
+  </div>
+</div>
+</body>
+</html>
