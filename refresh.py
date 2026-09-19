@@ -12,6 +12,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+import probe_utils
+
 WORKSPACE = Path("/Users/xiamingxing/Workspace")
 LIBRARY = Path("/Users/xiamingxing/Documents/学习进化/基建架构/织星主权智能操作系统文档库")
 APP = Path("/Users/xiamingxing/.local/share/zhixing-dashboard")
@@ -199,15 +201,11 @@ def project_bet(bet):
     def ref(value):
         if not isinstance(value, str):
             return None
-        # Matches strategy_sources.py/catalog_sources.py's coverage (this
-        # pattern used to be narrower -- only "?key=value" query-string
-        # style -- and missed plain "password: xxx" natural-language text
-        # and URL-embedded credentials, both realistic in a human-authored
-        # BET declaration).
-        if re.search(r"(?i)(sk-[a-z0-9]{8}|gh[pousr]_|bearer\s|[?&](token|key|secret|password)=|"
-                     r"(?:api[-_]?key|password|secret|token)\s*[:=]|https?://[^/@\s]+:[^/@\s]+@)", value):
-            return "[REDACTED]"
-        return value[:2048]
+        # Shared with strategy_sources.py/catalog_sources.py (probe_utils.py) --
+        # substitutes just the matched span, preserving surrounding context,
+        # instead of this function's old behavior of nuking the whole field
+        # on any match.
+        return probe_utils.redact_secrets(value[:2048])
 
     def refs(value, limit=100):
         if not isinstance(value, list):
@@ -286,12 +284,8 @@ def probe_portfolio():
     def text(value):
         if not isinstance(value, str):
             return None
-        # See project_bet.ref()'s comment: widened to match
-        # strategy_sources.py/catalog_sources.py's coverage.
-        if re.search(r"(?i)(sk-[a-z0-9]{8}|gh[pousr]_|bearer\s|[?&](token|key|secret|password)=|"
-                     r"(?:api[-_]?key|password|secret|token)\s*[:=]|https?://[^/@\s]+:[^/@\s]+@)", value):
-            return "[REDACTED]"
-        return value[:2048]
+        # See project_bet.ref()'s comment: shared via probe_utils.py.
+        return probe_utils.redact_secrets(value[:2048])
     def refs(value, limit=100):
         if not isinstance(value, list):
             return []

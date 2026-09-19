@@ -15,6 +15,8 @@ from pathlib import Path
 
 import yaml
 
+import probe_utils
+
 
 try:
     from cockpit.compat import WORKSPACE_ROOT
@@ -56,9 +58,7 @@ def _safe_text(value, limit=480):
     if isinstance(value, float) and not math.isfinite(value):
         return None
     text = re.sub(r"[\x00-\x1f]", " ", str(value)).strip()[:limit]
-    text = re.sub(r"(?i)(bearer\s+|(?:api[-_]?key|password|secret|token)\s*[:=]\s*)[^\s,;]+",
-                  r"\1[REDACTED]", text)
-    text = re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{12,})\b", "[REDACTED]", text)
+    text = probe_utils.redact_secrets(text)
     return text or None
 
 
