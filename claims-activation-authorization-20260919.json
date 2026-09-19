@@ -1,0 +1,32 @@
+{
+  "schema": "claims-activation-human-authorization/v1",
+  "recorded_at_utc": "2026-09-19T10:20:00Z",
+  "authorized_operation": {
+    "authority_id": "omo-claims-authority-r0",
+    "operation": "activate-shadow",
+    "request_id": "2893a502-72d0-44a7-b899-0bb82adbdd85",
+    "request_digest": "sha256:7b03ef7b8c0f48166042dd536fe011554fc3a13b88beeeaef9a7c97f46427594",
+    "descriptor_digest": "sha256:e2be953eb9d04d421f184c60c7d1c4196d6698a874bcf0827795a8b4e8d357cd",
+    "expected_authority_epoch": 0,
+    "expected_state": "unactivated"
+  },
+  "human_authorization": {
+    "principal": "夏明星 (operator)",
+    "verbatim_message": "继续推进吧，我给你授权。",
+    "granted_at_context": "Direct reply, in the same session, to the itemized pending-authorization review listing (1) dependabot-root-scope-repair publish, (2) scheduler-compile-plane-filter publish, (3) omo-claims-authority-r0 activate-shadow with exact binding parameters shown on the authorization desk.",
+    "fresh_at_execution_time": true
+  },
+  "scope_conditions": {
+    "observation_after_activation": {
+      "duration_seconds": 86400,
+      "maximum_gap_seconds": 120,
+      "minimum_samples": 1440
+    },
+    "activation_mode": "shadow (advisory would_allow/would_deny only; v1 remains sole effective claim authority)",
+    "forbidden": [
+      "skip or shorten the observation window",
+      "fabricate observation samples or completion evidence",
+      "treat shadow activation as admission or write capability"
+    ]
+  }
+}
