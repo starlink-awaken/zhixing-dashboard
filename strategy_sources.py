@@ -479,7 +479,7 @@ def _issue_record(document, state, fallback_id, kind="issue"):
 def _collect_issues(reader):
     records = []
     counts = {}
-    for directory in (".omo/debt/items", ".omo/debt/gap-items"):
+    for directory in (".omo/debt/items",):
         paths = reader.discover("workspace", directory, "*.yaml", required=False)
         counts[directory] = {"discovered": len(paths), "read": 0, "truncated": 0}
         for relative in paths:
@@ -488,11 +488,12 @@ def _collect_issues(reader):
                 records.append(_issue_record(document, state, relative.stem))
                 counts[directory]["read"] += 1
         counts[directory]["truncated"] = max(0, len(paths) - counts[directory]["read"])
-    gap_registry, gap_state = reader.yaml("workspace", ".omo/debt/gap-registry.yaml", required=False)
-    if isinstance(gap_registry, dict):
-        for index, row in enumerate(_rows(gap_registry.get("items") or gap_registry.get("gaps"))[:100]):
-            if isinstance(row, dict):
-                records.append(_issue_record(row, gap_state, "gap-registry-" + str(index)))
+    # .omo/debt/gap-items and .omo/debt/gap-registry.yaml were the pre-PR#124
+    # debt registry shape, superseded by .omo/debt/items/*.yaml (the current
+    # SSOT, confirmed real and populated). Both were already required=False,
+    # so removing them changes no real data -- it only stops permanently
+    # registering two dead, now-nonexistent paths as UNAVAILABLE noise in the
+    # source diagnostics table.
     known, known_state = reader.yaml("workspace", ".omo/_truth/registry/gate-known-debt.yaml", required=False)
     if isinstance(known, dict):
         for index, row in enumerate(_rows(known.get("entries"))[:100]):

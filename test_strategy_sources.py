@@ -92,13 +92,13 @@ env_defaults: {PASSWORD: SYNTHETIC_PRIVATE_MEMORY}
     def test_invalid_yaml_and_oversize_files_are_errors_not_empty_success(self):
         temporary, workspace, library, app = self.make_roots()
         self.addCleanup(temporary.cleanup)
-        self.write(workspace / ".omo/debt/gap-registry.yaml", "bad: [yaml\n")
+        self.write(workspace / ".omo/debt/items/bad.yaml", "bad: [yaml\n")
         oversized = workspace / ".omo/debt/items/huge.yaml"
         self.write(oversized, "x" * 200)
         with patch.object(s, "MAX_FILE_BYTES", 64):
             result = s._collect_strategy_sources(workspace, library, app, NOW)
         by_path = {row["path"]: row for row in result["source_states"]}
-        self.assertEqual(by_path["workspace:.omo/debt/gap-registry.yaml"]["reason"], "yaml_parse_error")
+        self.assertEqual(by_path["workspace:.omo/debt/items/bad.yaml"]["reason"], "yaml_parse_error")
         self.assertEqual(by_path["workspace:.omo/debt/items/huge.yaml"]["reason"], "file_size_budget")
         self.assertEqual(result["state"], "PARTIAL")
 
