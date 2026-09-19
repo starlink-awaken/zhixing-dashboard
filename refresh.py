@@ -199,7 +199,13 @@ def project_bet(bet):
     def ref(value):
         if not isinstance(value, str):
             return None
-        if re.search(r"(?i)(sk-[a-z0-9]{8}|gh[pousr]_|bearer\s|[?&](token|key|secret|password)=)", value):
+        # Matches strategy_sources.py/catalog_sources.py's coverage (this
+        # pattern used to be narrower -- only "?key=value" query-string
+        # style -- and missed plain "password: xxx" natural-language text
+        # and URL-embedded credentials, both realistic in a human-authored
+        # BET declaration).
+        if re.search(r"(?i)(sk-[a-z0-9]{8}|gh[pousr]_|bearer\s|[?&](token|key|secret|password)=|"
+                     r"(?:api[-_]?key|password|secret|token)\s*[:=]|https?://[^/@\s]+:[^/@\s]+@)", value):
             return "[REDACTED]"
         return value[:2048]
 
@@ -280,7 +286,10 @@ def probe_portfolio():
     def text(value):
         if not isinstance(value, str):
             return None
-        if re.search(r"(?i)(sk-[a-z0-9]{8}|gh[pousr]_|bearer\s|[?&](token|key|secret|password)=)", value):
+        # See project_bet.ref()'s comment: widened to match
+        # strategy_sources.py/catalog_sources.py's coverage.
+        if re.search(r"(?i)(sk-[a-z0-9]{8}|gh[pousr]_|bearer\s|[?&](token|key|secret|password)=|"
+                     r"(?:api[-_]?key|password|secret|token)\s*[:=]|https?://[^/@\s]+:[^/@\s]+@)", value):
             return "[REDACTED]"
         return value[:2048]
     def refs(value, limit=100):
