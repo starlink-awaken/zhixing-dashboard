@@ -1232,6 +1232,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         ),
                     })
                 claims_live_state = str((snapshot.get("claims_authority") or {}).get("activation_state") or "").lower()
+                if not claims_live_state:
+                    objective_items = (
+                        snapshot.get("objective_coverage", {}).get("items")
+                        if isinstance(snapshot.get("objective_coverage"), dict) else []
+                    )
+                    claims_objective = next(
+                        (item for item in objective_items if item.get("id") == "CLAIMS_AUTHORITY_ACTIVATION"),
+                        {},
+                    )
+                    if claims_objective.get("runtime_state") == "shadow-active" and claims_objective.get("observation_state") == "IN_PROGRESS":
+                        claims_live_state = "shadow-active"
                 claims_activated = (
                     claims.get("status") == "EXECUTED"
                     and claims.get("activation") == "SHADOW_ACTIVE"
