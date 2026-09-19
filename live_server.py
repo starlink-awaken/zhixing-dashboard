@@ -1231,6 +1231,48 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             f"one unique PR, and squash merge after required contexts pass."
                         ),
                     })
+                claims_live_state = str((snapshot.get("claims_authority") or {}).get("activation_state") or "").lower()
+                claims_activated = (
+                    claims.get("status") == "EXECUTED"
+                    and claims.get("activation") == "SHADOW_ACTIVE"
+                    and claims_live_state == "shadow-active"
+                )
+                claims_decision = {
+                    "id": "omo-claims-authority-r0",
+                    "kind": "activate_shadow",
+                    "state": (
+                        "SHADOW_OBSERVATION_IN_PROGRESS"
+                        if claims_activated
+                        else "READY_FOR_OPERATION_SPECIFIC_HUMAN_REVIEW"
+                    ),
+                    "execution": claims.get("execution", "NOT_EXECUTED"),
+                    "activation": claims.get("activation", "NOT_AUTHORIZED"),
+                    "binding": {
+                        "request_id": claims.get("request_id"),
+                        "request_digest": claims.get("request_digest"),
+                        "descriptor_digest": claims.get("descriptor_digest"),
+                        "authority_id": claims.get("authority_id"),
+                        "operation": claims.get("operation"),
+                        "expected_authority_epoch": claims.get("expected_authority_epoch"),
+                        "expected_state": claims.get("expected_state"),
+                    },
+                    "observation_after_activation": claims.get("observation_after_activation") or {
+                        "duration_seconds": 86400,
+                        "maximum_gap_seconds": 120,
+                        "minimum_samples": 1440,
+                    },
+                    "not_sufficient": claims.get("human_authorization_not_sufficient") or [],
+                    "forbidden": [
+                        "advance beyond shadow before the complete observation gate passes",
+                        "enable instruction capability before graduation",
+                        "skip or shorten the observation window",
+                        "fabricate observation samples or completion evidence",
+                    ] if claims_activated else [
+                        "execute activation before fresh operation-specific Human authorization",
+                        "skip or shorten the observation window",
+                        "fabricate observation samples or completion evidence",
+                    ],
+                }
                 payload = {
                     "schema_version": "agent-authorization-desk/v1",
                     "authorization_mode": "single-user-loopback",
@@ -1240,35 +1282,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         or snapshot.get("observed_at")
                         or utc_now(),
                     "generation_id": snapshot.get("generation_id"),
-                    "decisions": publication_decisions + [
-                        {
-                            "id": "omo-claims-authority-r0",
-                            "kind": "activate_shadow",
-                            "state": "READY_FOR_OPERATION_SPECIFIC_HUMAN_REVIEW",
-                            "execution": "NOT_EXECUTED",
-                            "activation": "NOT_AUTHORIZED",
-                            "binding": {
-                                "request_id": claims.get("request_id"),
-                                "request_digest": claims.get("request_digest"),
-                                "descriptor_digest": claims.get("descriptor_digest"),
-                                "authority_id": claims.get("authority_id"),
-                                "operation": claims.get("operation"),
-                                "expected_authority_epoch": claims.get("expected_authority_epoch"),
-                                "expected_state": claims.get("expected_state"),
-                            },
-                            "observation_after_activation": claims.get("observation_after_activation") or {
-                                "duration_seconds": 86400,
-                                "maximum_gap_seconds": 120,
-                                "minimum_samples": 1440,
-                            },
-                            "not_sufficient": claims.get("human_authorization_not_sufficient") or [],
-                            "forbidden": [
-                                "execute activation before fresh operation-specific Human authorization",
-                                "skip or shorten the observation window",
-                                "fabricate observation samples or completion evidence",
-                            ],
-                        },
-                    ],
+                    "decisions": publication_decisions + [claims_decision],
                 }
                 self._json(200, payload)
             except (OSError, ValueError, TypeError) as exc:

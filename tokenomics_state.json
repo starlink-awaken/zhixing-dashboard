@@ -1,19 +1,19 @@
 {
-  "total_prompt_tokens": 14825500,
-  "total_completion_tokens": 3641200,
+  "total_prompt_tokens": 14826500,
+  "total_completion_tokens": 3641400,
   "total_cached_tokens": 8910000,
-  "total_queries": 12485,
+  "total_queries": 12486,
   "vram_occupied_gb": 50.2,
   "local_models_active": 16,
   "hardware_platform": "Apple Silicon M-Max (Unified Memory)",
   "sovereign_independence_ratio": 1.0,
-  "last_updated": "2026-09-12T23:47:30Z",
+  "last_updated": "2026-09-19T13:43:59Z",
   "models_breakdown": {
     "qwen-3.8-27b": {
       "role": "General Reasoning & Copilot",
-      "prompt_tokens": 9125000,
-      "completion_tokens": 2451000,
-      "queries": 7205
+      "prompt_tokens": 9126000,
+      "completion_tokens": 2451200,
+      "queries": 7206
     },
     "coder-precise": {
       "role": "AST Analysis & Patch Synthesis",
