@@ -500,10 +500,19 @@ def collect_value_evidence(root: Path | None = None, now: float | None = None,
     context = context or {}
 
     evidence: list[dict] = []
+    evidence_identities = set()
     for rel in (".omo/_delivery/ingress/value-evidence.jsonl",
                 ".omo/_knowledge/workflow-mesh/scene-outcomes.jsonl"):
         for rec in _read_jsonl(root / rel):
             epoch = _parse_ts(rec.get("timestamp") or rec.get("ts") or rec.get("recorded_at"))
+            identity = (
+                str(rec.get("run_id") or ""),
+                str(rec.get("scene_id") or rec.get("id") or ""),
+                _iso(epoch) or "",
+            )
+            if identity in evidence_identities:
+                continue
+            evidence_identities.add(identity)
             evidence.append({
                 "ts": _iso(epoch) if epoch else None,
                 "_epoch": epoch,

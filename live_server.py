@@ -65,6 +65,8 @@ SERVER_CODE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 QUERY_CODE_SHA256 = hashlib.sha256(Path(__file__).with_name('observatory_query.py').read_bytes()).hexdigest()
 PAGE_PATH = Path(" /Users/<user>/Documents/<library>/40-验收与运营/Agent体系全景总览-2026-09-08.html")
 SNAPSHOT_PATH = Path(" /Users/<user>/.local/share/zhixing-dashboard/current.json")
+RUNTIME_AGENT_BRIEF = Path(" /Users/<user>/Workspace/runtime/dashboard/agent-brief.json")
+RUNTIME_DATA_JSON = Path(" /Users/<user>/Workspace/runtime/dashboard/data.json")
 DOCUMENT_ROOT = Path(" /Users/<user>/ Documents/<library>")
 DEFAULT_SOURCES = {
     "resident_heartbeats": Path(" /Users/<user>/Workspace/.omo/state/resident-heartbeat.jsonl"),
@@ -782,6 +784,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
             page = page.replace(WORKBENCH_SCROLL_RESET, WORKBENCH_SCROLL_RESET_WITH_HASH, 1)
             page = page.replace(b"</body>", DYNAMIC_HASH_ROUTE_SCRIPT + b"</body>", 1)
             self._send(200, page, "text/html; charset=utf-8")
+        elif route.path in ("/agent-brief.json", "/data.json") and not route.query:
+            source = RUNTIME_AGENT_BRIEF if route.path == "/agent-brief.json" else RUNTIME_DATA_JSON
+            try:
+                descriptor = os.open(source, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0))
+                with os.fdopen(descriptor, "rb") as stream:
+                    if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                        raise OSError("not a regular file")
+                    body = stream.read(MAX_DOCUMENT_BYTES + 1)
+                if len(body) > MAX_DOCUMENT_BYTES:
+                    raise OSError("projection too large")
+            except OSError:
+                self._json(503, {"error": "agent_projection_unavailable"})
+                return
+            self._send(200, body, "application/json; charset=utf-8")
         elif route.path == "/manifest.json" and not route.query:
             manifest_file = Path(__file__).resolve().parent / "manifest.json"
             if manifest_file.exists():
@@ -876,6 +892,402 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         elif route.path == '/api/v1/value/metrics':
             self._json(200, compute_value_metrics())
+            return
+        elif route.path == '/api/v1/agent/objective-coverage':
+            try:
+                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                payload = {
+                    "schema_version": "agent-objective-coverage/v1",
+                    "authorization_mode": "single-user-loopback",
+                    "read_only": True,
+                    "instruction_capable": False,
+                    "generated_at": snapshot.get("generated_at")
+                        or snapshot.get("observed_at")
+                        or utc_now(),
+                    "generation_id": snapshot.get("generation_id"),
+                    "objective_coverage": snapshot.get("objective_coverage", {
+                        "schema": "panorama-objective-coverage/v1",
+                        "available": False,
+                    }),
+                    "unfinished_objectives": snapshot.get("unfinished_objectives", []),
+                    "claims_activation_request": snapshot.get("claims_activation_request", {}),
+                    "value_proof_readiness": snapshot.get("value_proof_readiness", {}),
+                    "note": (
+                        "Delivery coverage never proves business value; Claims Authority activation "
+                        "requires operation-specific Human authorization and its observation gate."
+                    ),
+                }
+                self._json(200, payload)
+            except (OSError, ValueError, TypeError) as exc:
+                self._json(503, {
+                    "error": "OBJECTIVE_COVERAGE_UNAVAILABLE",
+                    "detail": type(exc).__name__,
+                    "read_only": True,
+                })
+            return
+        elif route.path == '/api/v1/agent/strategic-gaps':
+            try:
+                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                strategic = snapshot.get("strategic") if isinstance(snapshot.get("strategic"), dict) else {}
+                trace = strategic.get("trace") if isinstance(strategic.get("trace"), dict) else {}
+                gaps = trace.get("gaps") if isinstance(trace.get("gaps"), list) else []
+                candidate_ids = {
+                    "issue_status_conflict",
+                    "duplicate_id",
+                }
+                by_kind = {}
+                by_severity = {}
+                triaged = []
+                triage_counts = {}
+                remediations = {
+                    "covered_by_prepared_reconciliation": {
+                        "action": "review the prepared reconciliation diff, then run governed commit/PR gates",
+                        "canonical_direct_write": False,
+                    },
+                    "bounded_projection_absence": {
+                        "action": "retain the retro but mark the referenced BET absent from the bounded portfolio projection",
+                        "canonical_direct_write": False,
+                    },
+                    "historical_archive_reference": {
+                        "action": "retain the historical archive reference as advisory; do not resurrect stale history",
+                        "canonical_direct_write": False,
+                    },
+                    "canonical_workspace_drift": {
+                        "action": "reconcile the dirty canonical Workspace through a managed recovery workflow",
+                        "canonical_direct_write": False,
+                    },
+                    "obsolete_optional_path": {
+                        "action": "remove or explicitly deprecate the obsolete bounded source path in a governed PR",
+                        "canonical_direct_write": False,
+                    },
+                    "requires_owner_review": {
+                        "action": "identify the source owner before changing any referenced artifact",
+                        "canonical_direct_write": False,
+                    },
+                }
+                for gap in gaps:
+                    if not isinstance(gap, dict):
+                        continue
+                    kind = str(gap.get("kind") or "unknown")
+                    severity = str(gap.get("severity") or "unknown")
+                    by_kind[kind] = by_kind.get(kind, 0) + 1
+                    by_severity[severity] = by_severity.get(severity, 0) + 1
+                    entity = str(gap.get("entity_id") or "")
+                    source_path = str((gap.get("source") or {}).get("path") or "")
+                    if kind in candidate_ids:
+                        triage = "covered_by_prepared_reconciliation"
+                    elif kind == "missing_reference" and entity.startswith("BET-"):
+                        triage = "bounded_projection_absence"
+                    elif kind == "missing_reference" and (
+                        "历史文档治理索引" in source_path
+                        or "Agent体系全景静态归档" in source_path
+                    ):
+                        triage = "historical_archive_reference"
+                    elif kind == "source_observation_error" and "journey-completion-baseline" in entity:
+                        triage = "canonical_workspace_drift"
+                    elif kind == "source_observation_error" and entity.endswith(".omo/debt/gap-items"):
+                        triage = "obsolete_optional_path"
+                    else:
+                        triage = "requires_owner_review"
+                    triage_counts[triage] = triage_counts.get(triage, 0) + 1
+                    remediation = remediations.get(triage) or {
+                        "action": "owner review required", "canonical_direct_write": False
+                    }
+                    triaged.append({**gap, "triage": triage, "remediation": remediation})
+                payload = {
+                    "schema_version": "agent-strategic-gaps/v1",
+                    "authorization_mode": "single-user-loopback",
+                    "read_only": True,
+                    "instruction_capable": False,
+                    "generated_at": snapshot.get("generated_at")
+                        or snapshot.get("observed_at")
+                        or utc_now(),
+                    "generation_id": snapshot.get("generation_id"),
+                    "state": strategic.get("state") or "UNKNOWN",
+                    "total": len(gaps),
+                    "by_kind": by_kind,
+                    "by_severity": by_severity,
+                    "items": triaged,
+                    "triage_counts": triage_counts,
+                    "remediation_rule": (
+                        "These are handling recommendations only; no direct canonical write is authorized by triage."
+                    ),
+                    "rule": (
+                        "These are observed projection/source gaps. They do not authorize direct "
+                        "canonical writes; reconciliation requires a governed managed worktree."
+                    ),
+                }
+                self._json(200, payload)
+            except (OSError, ValueError, TypeError) as exc:
+                self._json(503, {
+                    "error": "STRATEGIC_GAPS_UNAVAILABLE",
+                    "detail": type(exc).__name__,
+                    "read_only": True,
+                })
+            return
+        elif route.path == '/api/v1/agent/brief':
+            try:
+                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                objective = snapshot.get("objective_coverage") if isinstance(snapshot.get("objective_coverage"), dict) else {}
+                pending = snapshot.get("pending_publications") if isinstance(snapshot.get("pending_publications"), dict) else {}
+                panel_value = snapshot.get("panel_value") if isinstance(snapshot.get("panel_value"), dict) else {}
+                samples = panel_value.get("samples") if isinstance(panel_value.get("samples"), dict) else {}
+                qualifying = int(samples.get("qualifying") or 0)
+                payload = {
+                    "schema_version": "agent-unified-brief/v1",
+                    "authorization_mode": "single-user-loopback",
+                    "read_only": True,
+                    "instruction_capable": False,
+                    "generated_at": snapshot.get("generated_at")
+                        or snapshot.get("observed_at")
+                        or utc_now(),
+                    "generation_id": snapshot.get("generation_id"),
+                    "north_star": {
+                        "statement": (
+                            "织星是夏明星一个人的业务操作系统。它的唯一职责是："
+                            "把外部进来的信号，变成他愿意署名发出去的东西，并且记住他每次改了什么。"
+                        ),
+                    },
+                    "authority": {
+                        "control_plane": "OMO",
+                        "single_dispatcher": True,
+                        "effective_claim_authority": "v1",
+                        "claims_activation_request": snapshot.get("claims_activation_request", {}),
+                        "claims_activation_readiness": snapshot.get("claims_activation_readiness", {}),
+                    },
+                    "objective_coverage": objective,
+                    "unfinished_objectives": snapshot.get("unfinished_objectives", []),
+                    "strategic_gaps": {
+                        "state": (snapshot.get("strategic") or {}).get("state"),
+                        "items": ((snapshot.get("strategic") or {}).get("trace") or {}).get("gaps", []),
+                    },
+                    "pending_publications": pending,
+                    "reconciliation_candidates": snapshot.get("reconciliation_candidates", {}),
+                    "value_proof_readiness": {
+                        "state": str(panel_value.get("state") or "UNKNOWN").upper(),
+                        "samples": {
+                            "qualifying": qualifying,
+                            "target": 30,
+                            "remaining": max(0, 30 - qualifying),
+                        },
+                        "revision_baseline": panel_value.get("revision_baseline"),
+                        "thresholds": panel_value.get("thresholds") or [],
+                        "validation": snapshot.get("value_evidence_validation", {}),
+                        "operator_contract": {
+                            "helper_path": " /Users/<user>/.local/share/zhixing-dashboard/bin/value-operator.py",
+                            "canonical_evidence": " /Users/<user>/Workspace/.omo/_delivery/ingress/value-evidence.jsonl",
+                            "minimum_net_saved_seconds": 60,
+                            "required_confirm": "--confirm-real-human-post-baseline",
+                            "no_synthetic_backfill": True,
+                        },
+                    },
+                    "read_interfaces": snapshot.get("agent_read_interfaces", {}),
+                    "safety_boundaries": [
+                        "OMO is the single control plane and dispatcher.",
+                        "Do not activate Claims Authority without fresh operation-specific Human authorization.",
+                        "Do not publish an exact-commit candidate without its own operation-specific authorization.",
+                        "Do not synthesize, backfill, or duplicate real-use value evidence.",
+                    ],
+                }
+                self._json(200, payload)
+            except (OSError, ValueError, TypeError) as exc:
+                self._json(503, {
+                    "error": "AGENT_BRIEF_UNAVAILABLE",
+                    "detail": type(exc).__name__,
+                    "read_only": True,
+                })
+            return
+        elif route.path == '/api/v1/agent/reconciliation-candidates':
+            try:
+                manifest_path = Path(__file__).resolve().parent / "reconciliation-candidates.json"
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                items = manifest.get("items") if isinstance(manifest.get("items"), list) else []
+                payload = {
+                    "schema_version": "agent-reconciliation-candidates/v1",
+                    "authorization_mode": "single-user-loopback",
+                    "read_only": True,
+                    "instruction_capable": False,
+                    "generated_at": utc_now(),
+                    "manifest_path": str(manifest_path),
+                    "items": items,
+                    "rule": (
+                        "Prepared reconciliation diffs remain review-only. Commit, push, PR, and merge "
+                        "require the governance gate and applicable Human authorization."
+                    ),
+                }
+                self._json(200, payload)
+            except (OSError, ValueError, TypeError) as exc:
+                self._json(503, {
+                    "error": "RECONCILIATION_CANDIDATES_UNAVAILABLE",
+                    "detail": type(exc).__name__,
+                    "read_only": True,
+                })
+            return
+        elif route.path == '/api/v1/agent/value-proof-readiness':
+            try:
+                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                panel = snapshot.get("panel_value") if isinstance(snapshot.get("panel_value"), dict) else {}
+                validation = snapshot.get("value_evidence_validation") if isinstance(snapshot.get("value_evidence_validation"), dict) else {}
+                samples = panel.get("samples") if isinstance(panel.get("samples"), dict) else {}
+                qualifying = int(samples.get("qualifying") or 0)
+                payload = {
+                    "schema_version": "agent-value-proof-readiness/v1",
+                    "authorization_mode": "single-user-loopback",
+                    "read_only": True,
+                    "instruction_capable": False,
+                    "state": str(panel.get("state") or "UNKNOWN").upper(),
+                    "state_reason": panel.get("state_reason") or [],
+                    "samples": {
+                        "records": int(samples.get("records") or 0),
+                        "qualifying": qualifying,
+                        "target": 30,
+                        "remaining": max(0, 30 - qualifying),
+                        "accepted": int(samples.get("accepted") or 0),
+                        "adjudicated": int(samples.get("adjudicated") or 0),
+                        "net_saved_seconds": int(samples.get("net_saved_seconds") or 0),
+                    },
+                    "revision_baseline": panel.get("revision_baseline"),
+                    "thresholds": panel.get("thresholds") or [],
+                    "validation": validation,
+                    "operator_contract": {
+                        "helper_path": " /Users/<user>/.local/share/zhixing-dashboard/bin/value-operator.py",
+                        "canonical_evidence": " /Users/<user>/Workspace/.omo/_delivery/ingress/value-evidence.jsonl",
+                        "baseline": " /Users/<user>/Workspace/.omo/state/value-baselines/value-recorder-baseline-20260919-unique-exec.json",
+                        "execution": "local operator CLI only; no HTTP write API",
+                        "required_confirm": "--confirm-real-human-post-baseline",
+                        "minimum_net_saved_seconds": 60,
+                        "authority": "fresh receipt with matching deterministic digest and expiry",
+                        "replay_identity": ["run_id", "scene_id", "decision_id"],
+                    },
+                    "evidence_rule": (
+                        "Only post-baseline qualifying real-use records count; "
+                        "synthetic runs, duplicate projections, and backfill are forbidden."
+                    ),
+                    "generated_at": snapshot.get("generated_at")
+                        or snapshot.get("observed_at")
+                        or utc_now(),
+                    "generation_id": snapshot.get("generation_id"),
+                }
+                self._json(200, payload)
+            except (OSError, ValueError, TypeError) as exc:
+                self._json(503, {
+                    "error": "VALUE_PROOF_READINESS_UNAVAILABLE",
+                    "detail": type(exc).__name__,
+                    "read_only": True,
+                })
+            return
+        elif route.path == '/api/v1/agent/authorization-desk':
+            try:
+                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                pending = snapshot.get("pending_publications") if isinstance(snapshot.get("pending_publications"), dict) else {}
+                claims = snapshot.get("claims_activation_request") if isinstance(snapshot.get("claims_activation_request"), dict) else {}
+                publication_items = pending.get("items") if isinstance(pending.get("items"), list) else []
+                publication_decisions = []
+                for item in publication_items:
+                    if not isinstance(item, dict):
+                        continue
+                    verification = item.get("verification_results") if isinstance(item.get("verification_results"), dict) else {}
+                    publication_decisions.append({
+                        "id": item.get("id"),
+                        "kind": item.get("kind"),
+                        "state": item.get("state"),
+                        "verification": item.get("verification"),
+                        "binding": {
+                            "branch": item.get("branch"),
+                            "base_commit": item.get("base_commit"),
+                            "commit": item.get("commit"),
+                            "patch_sha256": item.get("patch_digest"),
+                            "dirty_count": item.get("dirty_count"),
+                        },
+                        "required_contexts": item.get("required_contexts") or [],
+                        "authorization_scope": item.get("authorization_scope"),
+                        "forbidden": item.get("forbidden") or [],
+                        "verification_results": verification,
+                        "authorization_request_template": (
+                            f"Approve one-time degraded direct publish of exact commit "
+                            f"{item.get('commit')} from base {item.get('base_commit')} with patch digest "
+                            f"{item.get('patch_digest')}; allow only one annotated tag, one non-force push, "
+                            f"one unique PR, and squash merge after required contexts pass."
+                        ),
+                    })
+                payload = {
+                    "schema_version": "agent-authorization-desk/v1",
+                    "authorization_mode": "single-user-loopback",
+                    "read_only": True,
+                    "instruction_capable": False,
+                    "generated_at": snapshot.get("generated_at")
+                        or snapshot.get("observed_at")
+                        or utc_now(),
+                    "generation_id": snapshot.get("generation_id"),
+                    "decisions": publication_decisions + [
+                        {
+                            "id": "omo-claims-authority-r0",
+                            "kind": "activate_shadow",
+                            "state": "READY_FOR_OPERATION_SPECIFIC_HUMAN_REVIEW",
+                            "execution": "NOT_EXECUTED",
+                            "activation": "NOT_AUTHORIZED",
+                            "binding": {
+                                "request_id": claims.get("request_id"),
+                                "request_digest": claims.get("request_digest"),
+                                "descriptor_digest": claims.get("descriptor_digest"),
+                                "authority_id": claims.get("authority_id"),
+                                "operation": claims.get("operation"),
+                                "expected_authority_epoch": claims.get("expected_authority_epoch"),
+                                "expected_state": claims.get("expected_state"),
+                            },
+                            "observation_after_activation": claims.get("observation_after_activation") or {
+                                "duration_seconds": 86400,
+                                "maximum_gap_seconds": 120,
+                                "minimum_samples": 1440,
+                            },
+                            "not_sufficient": claims.get("human_authorization_not_sufficient") or [],
+                            "forbidden": [
+                                "execute activation before fresh operation-specific Human authorization",
+                                "skip or shorten the observation window",
+                                "fabricate observation samples or completion evidence",
+                            ],
+                        },
+                    ],
+                }
+                self._json(200, payload)
+            except (OSError, ValueError, TypeError) as exc:
+                self._json(503, {
+                    "error": "AUTHORIZATION_DESK_UNAVAILABLE",
+                    "detail": type(exc).__name__,
+                    "read_only": True,
+                })
+            return
+        elif route.path == '/api/v1/agent/pending-authorizations':
+            try:
+                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                payload = {
+                    "schema_version": "agent-pending-authorizations/v1",
+                    "authorization_mode": "single-user-loopback",
+                    "read_only": True,
+                    "instruction_capable": False,
+                    "generated_at": snapshot.get("generated_at")
+                        or snapshot.get("observed_at")
+                        or utc_now(),
+                    "generation_id": snapshot.get("generation_id"),
+                    "pending_publications": snapshot.get("pending_publications", {
+                        "schema": "pending-publication-projection/v1",
+                        "available": False,
+                        "items": [],
+                    }),
+                    "rule": (
+                        "Exact-commit operation-specific Human authorization is required before "
+                        "tag, push, PR, or merge; technical readiness never implies authorization."
+                    ),
+                    "manifest_sha256": (snapshot.get("pending_publications") or {}).get("manifest_sha256"),
+                    "checked_at": (snapshot.get("pending_publications") or {}).get("checked_at"),
+                }
+                self._json(200, payload)
+            except (OSError, ValueError, TypeError) as exc:
+                self._json(503, {
+                    "error": "PENDING_AUTHORIZATIONS_UNAVAILABLE",
+                    "detail": type(exc).__name__,
+                    "read_only": True,
+                })
             return
         elif route.path.startswith('/api/v1/'):
             operation = route.path[len('/api/v1/'):]
