@@ -101,11 +101,11 @@
   });
   if (nav) {
     const definitions = [
-      ['strategy', '战略', ['panorama', 'orient']],
+      ['strategy', '战略', ['panorama', 'orient', 'personal', 'workbench']],
       ['execution', '执行', ['ledger', 'swarm', 'next']],
-      ['architecture-loops', '架构 + 回路', ['arch', 'topology', 'mof-grid', 'atlas', 'capabilities', 'loops']],
+      ['architecture-loops', '架构 + 回路', ['arch', 'topology', 'mof-grid', 'atlas', 'capabilities', 'loops', 'health']],
       ['evidence', '证据', ['trace', 'metrics', 'gov', 'value', 'logs']],
-      ['knowledge-evolution', '知识 + 进化', ['know', 'learning']]
+      ['knowledge-evolution', '知识 + 进化', ['know', 'learning', 'knowledge-memory', 'scene-system', 'skills-inventory']]
     ];
     const links = Object.fromEntries([...nav.querySelectorAll('a')].map(anchor => [anchor.hash.slice(1), anchor]));
     const fragment = document.createDocumentFragment();
