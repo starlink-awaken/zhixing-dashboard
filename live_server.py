@@ -754,6 +754,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if origins and (len(origins) != 1 or origins[0] != "http://" + hosts[0]):
             self._json(403, {"error": "same_origin_required"})
             return False
+        # Origin is only sent by browsers for some request types (fetch/XHR,
+        # POST navigations); a simple cross-origin GET (e.g. an <img> or
+        # top-level navigation from another site) can arrive with no Origin
+        # header at all, slipping past the check above. Sec-Fetch-Site is
+        # sent by all modern browsers on every request regardless of method,
+        # so it closes that gap: reject only the unambiguous "cross-site"
+        # value; "same-origin"/"same-site"/"none" (direct navigation, e.g.
+        # typing the URL) and browsers that don't send it at all still pass.
+        fetch_sites = self.headers.get_all("Sec-Fetch-Site", [])
+        if fetch_sites and any(value == "cross-site" for value in fetch_sites):
+            self._json(403, {"error": "cross_site_request_rejected"})
+            return False
         return True
 
     def do_GET(self):
