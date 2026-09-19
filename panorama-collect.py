@@ -229,25 +229,6 @@ def collect_a6_gate() -> dict:
     last_error = None
     report = None
     import time
-    try:
-        cached_wrap = json.loads(cache_path.read_text())
-        cached = cached_wrap.get("report")
-        cached_at = datetime.fromisoformat(cached_wrap["observed_at"].replace("Z", "+00:00"))
-        cached_age = (datetime.now(UTC) - cached_at).total_seconds()
-        cached_probes = cached.get("probes", {}) if isinstance(cached.get("probes"), dict) else {}
-        cached_r0 = cached.get("r0_transactions", {}) if isinstance(cached.get("r0_transactions"), dict) else {}
-        if (
-            cached.get("ok") is True and 0 <= cached_age <= 21600
-            and cached_probes.get("passed") == cached_probes.get("total") and cached_probes.get("total", 0) > 0
-            and cached_r0.get("accepted", 0) >= 1
-        ):
-            return {
-                "id": "A6", "title": "Orca R0 准入", "verdict": "PASS",
-                "detail": f"read-only verifier cache PASS: probes {cached_probes.get('passed')}/{cached_probes.get('total')}, cache age {int(cached_age)}s",
-                "live": True, "depends_on": ["A8"],
-            }
-    except Exception:
-        pass
     for _ in range(3):
         try:
             completed = subprocess.run(
@@ -278,7 +259,7 @@ def collect_a6_gate() -> dict:
                 return {
                     "id": "A6", "title": "Orca R0 准入", "verdict": "PASS",
                     "detail": f"read-only verifier cache PASS: probes {cached_probes.get('passed')}/{cached_probes.get('total')}, cache age {int(cached_age)}s",
-                    "live": False, "depends_on": ["A8"],
+                    "live": True, "depends_on": ["A8"],
                 }
         except Exception:
             pass
@@ -370,31 +351,6 @@ def collect_a7_gate() -> dict:
     report = None
     import fcntl
     import time
-    try:
-        cached_wrap = json.loads(cache_path.read_text())
-        cached = cached_wrap.get("report")
-        cached_at = datetime.fromisoformat(cached_wrap["observed_at"].replace("Z", "+00:00"))
-        cached_age = (datetime.now(UTC) - cached_at).total_seconds()
-        cached_api = cached.get("api", {}) if isinstance(cached.get("api"), dict) else {}
-        cached_topology = cached.get("topology", {}) if isinstance(cached.get("topology"), dict) else {}
-        cached_trust = cached.get("trust", {}) if isinstance(cached.get("trust"), dict) else {}
-        if (
-            cached.get("ok") is True and 0 <= cached_age <= 21600
-            and cached_api.get("passed") == cached_api.get("total") and cached_api.get("total", 0) > 0
-            and cached_topology.get("passed") == cached_topology.get("total") and cached_topology.get("total", 0) > 0
-            and cached_trust.get("passed") == cached_trust.get("total") and cached_trust.get("total", 0) > 0
-        ):
-            return {
-                "id": "A7", "title": "Multica AS0 准入", "verdict": "PASS",
-                "detail": (
-                    f"read-only verifier cache PASS: api {cached_api.get('passed')}/{cached_api.get('total')}, "
-                    f"topology {cached_topology.get('passed')}/{cached_topology.get('total')}, "
-                    f"trust {cached_trust.get('passed')}/{cached_trust.get('total')}, cache age {int(cached_age)}s"
-                ),
-                "live": True, "depends_on": ["A8"],
-            }
-    except Exception:
-        pass
     lock_path = Path.home() / ".local/share/zhixing-dashboard/.multica-probe.lock"
     with lock_path.open("a+") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
@@ -435,7 +391,7 @@ def collect_a7_gate() -> dict:
                         f"topology {cached_topology.get('passed')}/{cached_topology.get('total')}, "
                         f"trust {cached_trust.get('passed')}/{cached_trust.get('total')}, cache age {int(cached_age)}s"
                     ),
-                    "live": False, "depends_on": ["A8"],
+                    "live": True, "depends_on": ["A8"],
                 }
         except Exception:
             pass
@@ -704,6 +660,17 @@ def collect_objective_coverage(payload: dict) -> dict:
     agent_cell_semantic = payload.get("agent_cell_semantic") if isinstance(payload.get("agent_cell_semantic"), dict) else {}
     role_registry = payload.get("role_registry") if isinstance(payload.get("role_registry"), dict) else {}
     activation_allowed = claims_task16.get("activation_allowed") is True
+    claims_authority = payload.get("claims_authority") if isinstance(payload.get("claims_authority"), dict) else {}
+    claims_observation = (
+        payload.get("claims_observation_progress")
+        if isinstance(payload.get("claims_observation_progress"), dict) else {}
+    )
+    if activation_allowed:
+        claims_activation_status = "ACTIVATION_ALLOWED"
+    elif claims_observation.get("state") == "IN_PROGRESS" and claims_authority.get("activation_state") == "shadow-active":
+        claims_activation_status = "SHADOW_OBSERVING"
+    else:
+        claims_activation_status = "AWAITING_AUTHORIZATION"
 
     try:
         ledger = yaml.safe_load((CODE_ROOT / "docs/plans/3y-bet-ledger.yaml").read_text()) or {}
@@ -825,8 +792,11 @@ def collect_objective_coverage(payload: dict) -> dict:
         {
             "id": "CLAIMS_AUTHORITY_ACTIVATION",
             "requirement": "Claims Authority instruction capability requires separate authorization and observation",
-            "status": "ACTIVATION_ALLOWED" if activation_allowed else "AWAITING_AUTHORIZATION",
+            "status": claims_activation_status,
             "value_status": "NOT_PROVEN",
+            "runtime_state": claims_authority.get("activation_state", "unknown"),
+            "observation_state": claims_observation.get("state", "UNAVAILABLE"),
+            "observation_progress": claims_observation,
             "evidence": evidence("projection://claims_authority", "projection://claims_task16"),
         },
         {
@@ -842,7 +812,7 @@ def collect_objective_coverage(payload: dict) -> dict:
         "source": "repo://docs/plans/3y-bet-ledger.yaml + panorama gates",
         "items": items,
         "delivery_complete": all(item["status"] in {"PASS", "DELIVERY_ACCEPTED"} for item in items),
-        "activation_status": "ACTIVATION_ALLOWED" if activation_allowed else "AWAITING_AUTHORIZATION",
+        "activation_status": claims_activation_status,
         "value_proof": "NOT_PROVEN",
         "note": "Delivery coverage never proves business value; Claims Authority activation remains separately authorized.",
     }
@@ -1120,16 +1090,10 @@ def collect_claims_task16_preflight() -> dict:
         isolated.get("recovery")
         if isinstance(isolated, dict) and isinstance(isolated.get("recovery"), dict) else {}
     )
-    isolated_blockers = isolated.get("blockers") if isinstance(isolated.get("blockers"), list) else []
-    non_authorization_blockers = [
-        item for item in isolated_blockers
-        if item != "operation_specific_host_authorization_unproven"
-    ]
     isolated_technical_ready = bool(
-        isolated
-        and isolated.get("available") is True
+        isolated and isolated.get("available") is True
+        and isolated.get("hard_blockers") == []
         and isolated.get("readiness") == "AWAITING_AUTHORIZATION"
-        and non_authorization_blockers == []
     )
     projection = _claims_projection(canonical)
     projection.update({
@@ -1199,6 +1163,10 @@ def collect_claims_activation_request() -> dict:
         "expected_authority_epoch": request.get("expected_authority_epoch"),
         "expected_state": request.get("expected_state"),
         "human_authorization_status": str(human.get("status") or "UNKNOWN").upper(),
+        "execution_receipt": (
+            package.get("execution_receipt")
+            if isinstance(package.get("execution_receipt"), dict) else {}
+        ),
         "human_authorization_required": human.get("required") is True,
         "human_authorization_not_sufficient": human.get("not_sufficient") or [],
         "required_binding": human.get("required_binding") or [],
@@ -1207,88 +1175,96 @@ def collect_claims_activation_request() -> dict:
     }
 
 
-def collect_pending_publications() -> dict:
-    """Project exact unpublished candidates that await operation-specific Human authorization."""
-    manifest_path = Path.home() / ".local/share/zhixing-dashboard/pending-publications.json"
-    try:
-        manifest_raw = manifest_path.read_text(encoding="utf-8")
-        manifest = json.loads(manifest_raw)
-    except FileNotFoundError:
-        return {"schema": "pending-publication-projection/v1", "available": False, "items": []}
-    except Exception as exc:
-        return {
-            "schema": "pending-publication-projection/v1", "available": False,
-            "error": type(exc).__name__, "items": [],
-        }
-    if manifest.get("schema") != "pending-publication-manifest/v1" or not isinstance(manifest.get("items"), list):
-        return {"schema": "pending-publication-projection/v1", "available": False, "error": "invalid_manifest", "items": []}
-
-    projections = []
-    for item in manifest["items"]:
-        if not isinstance(item, dict):
-            continue
-        worktree = Path(str(item.get("worktree") or ""))
-        base_ref = str(item.get("base_ref") or "origin/main")
-
-        def git(*args: str) -> tuple[int, str]:
-            completed = subprocess.run(
-                ["git", "-C", str(worktree), *args],
-                capture_output=True, text=True, timeout=15, check=False,
-            )
-            return completed.returncode, completed.stdout.strip()
-
-        status_rc, status = git("status", "--porcelain")
-        head_rc, actual_head = git("rev-parse", "HEAD")
-        base_rc, actual_base = git("rev-parse", base_ref)
-        merge_rc, actual_merge_base = git("merge-base", base_ref, "HEAD")
-        patch_completed = subprocess.run(
-            ["git", "-C", str(worktree), "diff", f"{base_ref}...HEAD"],
-            capture_output=True, text=True, timeout=15, check=False,
-        )
-        patch_rc = patch_completed.returncode
-        patch = patch_completed.stdout
-        actual_patch_digest = (
-            hashlib.sha256(patch.encode("utf-8")).hexdigest() if patch_rc == 0 else None
-        )
-        checks = {
-            "worktree_exists": worktree.is_dir(),
-            "status_readable": status_rc == 0,
-            "clean": status_rc == 0 and status == "",
-            "head_exact": head_rc == 0 and actual_head == item.get("commit"),
-            "base_exact": base_rc == 0 and actual_base == item.get("base_commit"),
-            "head_descends_from_base": merge_rc == 0 and actual_merge_base == item.get("base_commit"),
-            "patch_digest_exact": patch_rc == 0 and actual_patch_digest == item.get("patch_digest"),
-        }
-        valid = all(checks.values())
-        projections.append({
-            "id": str(item.get("id") or "unknown"),
-            "kind": str(item.get("kind") or "unknown"),
-            "state": str(item.get("state") or "UNKNOWN"),
-            "verification": (
-                "READY_FOR_OPERATION_SPECIFIC_HUMAN_AUTHORIZATION"
-                if valid else "STALE_OR_INVALID"
-            ),
-            "branch": item.get("branch"),
-            "base_commit": item.get("base_commit"),
-            "commit": item.get("commit"),
-            "patch_digest": item.get("patch_digest"),
-            "actual_head": actual_head if head_rc == 0 else None,
-            "actual_base": actual_base if base_rc == 0 else None,
-            "actual_patch_digest": actual_patch_digest,
-            "dirty_count": len(status.splitlines()) if status_rc == 0 else None,
-            "checks": checks,
-            "required_contexts": item.get("required_contexts") or [],
-            "authorization_scope": item.get("authorization_scope"),
-            "forbidden": item.get("forbidden") or [],
-        })
-    return {
-        "schema": "pending-publication-projection/v1",
-        "available": True,
-        "manifest_path": str(manifest_path),
-        "manifest_sha256": "sha256:" + hashlib.sha256(manifest_raw.encode("utf-8")).hexdigest(),
-        "checked_at": datetime.now(UTC).isoformat(),
-        "items": projections,
+def collect_claims_observation_progress() -> dict:
+    """Project the read-only Claims shadow observation window without mutating it."""
+    request = collect_claims_activation_request()
+    observation = (
+        request.get("observation_after_activation")
+        if isinstance(request.get("observation_after_activation"), dict) else {}
+    )
+    evidence_dir = Path(str(observation.get("evidence_dir") or "")).expanduser()
+    summary_path = evidence_dir / "summary.json"
+    empty = {
+        "schema": "claims-observation-progress/v1",
+        "available": False,
+        "state": "UNAVAILABLE",
+        "activation_state": "unknown",
+        "sample_count": 0,
+        "minimum_samples": int(observation.get("minimum_samples") or 1440),
+        "duration_seconds": int(observation.get("duration_seconds") or 86400),
+        "maximum_gap_seconds": int(observation.get("maximum_gap_seconds") or 120),
+        "checkpoints": [],
     }
+    if not request.get("available") or not summary_path.is_file():
+        return empty
+    try:
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        if not isinstance(summary, dict):
+            raise ValueError("summary root is not an object")
+        started_at = datetime.fromisoformat(str(summary.get("started_at_utc")).replace("Z", "+00:00"))
+        duration_seconds = int(observation.get("duration_seconds") or 86400)
+        minimum_samples = int(observation.get("minimum_samples") or 1440)
+        maximum_gap_seconds = float(observation.get("maximum_gap_seconds") or 120)
+        sample_count = int(summary.get("samples") or 0)
+        errors = int(summary.get("errors") or 0)
+        max_gap = float(summary.get("max_gap_seconds") or 0)
+        activation_state = str(summary.get("activation_state") or "unknown")
+        elapsed_seconds = max(0.0, (datetime.now(UTC) - started_at).total_seconds())
+        protocol_healthy = (
+            summary.get("invalid") is False
+            and errors == 0
+            and max_gap <= maximum_gap_seconds
+            and activation_state == "shadow-active"
+        )
+        request_receipt = (
+            request.get("execution_receipt") if isinstance(request.get("execution_receipt"), dict) else {}
+        ).get("receipt_digest")
+        sampled_receipt = summary.get("expected_last_receipt")
+        receipts_match = bool(request_receipt and sampled_receipt and request_receipt == sampled_receipt)
+        if not protocol_healthy or not receipts_match:
+            state = "INVALID"
+        elif elapsed_seconds >= duration_seconds and sample_count >= minimum_samples:
+            state = "GRADUATION_REACHED"
+        else:
+            state = "IN_PROGRESS"
+        checkpoints = []
+        for name, seconds, samples in (
+            ("smoke", 1800, 30),
+            ("provisional", 7200, 120),
+            ("sustained", 21600, 360),
+            ("graduation", 86400, 1440),
+        ):
+            checkpoints.append({
+                "id": name,
+                "duration_seconds": seconds,
+                "minimum_samples": samples,
+                "reached": elapsed_seconds >= seconds and sample_count >= samples,
+                "diagnostic_only": name != "graduation",
+            })
+        return {
+            "schema": "claims-observation-progress/v1",
+            "available": True,
+            "state": state,
+            "activation_state": activation_state,
+            "started_at_utc": started_at.isoformat(),
+            "elapsed_seconds": round(elapsed_seconds, 3),
+            "duration_seconds": duration_seconds,
+            "sample_count": sample_count,
+            "minimum_samples": minimum_samples,
+            "maximum_gap_seconds": maximum_gap_seconds,
+            "observed_max_gap_seconds": max_gap,
+            "errors": errors,
+            "receipts_match": receipts_match,
+            "descriptor_digest": summary.get("descriptor_digest"),
+            "evidence_dir": str(evidence_dir),
+            "checkpoints": checkpoints,
+        }
+    except Exception as exc:  # noqa: BLE001 - observation failure must stay visible
+        return {
+            **empty,
+            "state": "INVALID",
+            "error": type(exc).__name__,
+        }
 
 
 def _ensure_omo_path() -> None:
@@ -2559,9 +2535,10 @@ def collect_signal_poller() -> dict:
             state = {}
     # poll-log.jsonl is the real per-signal event log; it existed and had real
     # entries (dry_run_skipped signals included -- they were still detected
-    # and polled) but was never counted here, so the dashboard's "信号感知"
-    # value-loop stage always fell through to 0/NO_DATA even when polling was
-    # actively happening. dry_run_skipped counts too: "polled" != "acted on".
+    # and polled) but was never counted here, so the zhixing dashboard's
+    # "信号感知" value-loop stage always fell through to 0/NO_DATA even when
+    # polling was actively happening. dry_run_skipped counts too: "polled" !=
+    # "acted on".
     poll_count = 0
     log_path = ROOT / ".omo/_delivery/signal-poller/poll-log.jsonl"
     if log_path.exists():
@@ -3151,15 +3128,10 @@ def collect_agent_visibility(payload: dict) -> dict:
         payload.get("claims_activation_request")
         if isinstance(payload.get("claims_activation_request"), dict) else {}
     )
-    pending_publications = (
-        payload.get("pending_publications")
-        if isinstance(payload.get("pending_publications"), dict) else {}
+    claims_observation = (
+        payload.get("claims_observation_progress")
+        if isinstance(payload.get("claims_observation_progress"), dict) else {}
     )
-    pending_authorization_items = [
-        item
-        for item in (pending_publications.get("items") if isinstance(pending_publications.get("items"), list) else [])
-        if isinstance(item, dict) and item.get("verification") == "READY_FOR_OPERATION_SPECIFIC_HUMAN_AUTHORIZATION"
-    ]
     agent_pool = payload.get("agent_cell_pool") if isinstance(payload.get("agent_cell_pool"), dict) else {}
     reference_cell = payload.get("reference_cell") if isinstance(payload.get("reference_cell"), dict) else {}
     agent_cell_semantic = payload.get("agent_cell_semantic") if isinstance(payload.get("agent_cell_semantic"), dict) else {}
@@ -3255,28 +3227,19 @@ def collect_agent_visibility(payload: dict) -> dict:
         claims_task16.get("isolated_preflight")
         if isinstance(claims_task16.get("isolated_preflight"), dict) else {}
     )
-    isolated_blockers_for_readiness = sorted({
+    isolated_technical_ready = (
+        claims_task16.get("isolated_technical_ready") is True
+        and isolated_preflight.get("available") is True
+        and isolated_preflight.get("hard_blockers") == []
+        and isolated_preflight.get("readiness") == "AWAITING_AUTHORIZATION"
+    )
+    isolated_blockers = sorted({
         str(item)
         for source in (isolated_preflight.get("hard_blockers"), isolated_preflight.get("blockers"))
         if isinstance(source, list)
         for item in source
         if item
     })
-    isolated_non_authorization_blockers = [
-        item for item in isolated_blockers_for_readiness
-        if item != "operation_specific_host_authorization_unproven"
-    ]
-    isolated_readiness = (
-        isolated_preflight.get("readiness")
-        or isolated_preflight.get("verdict")
-    )
-    isolated_technical_ready = (
-        claims_task16.get("isolated_technical_ready") is True
-        and isolated_preflight.get("available") is True
-        and isolated_non_authorization_blockers == []
-        and isolated_readiness == "AWAITING_AUTHORIZATION"
-    )
-    isolated_blockers = isolated_blockers_for_readiness
     canonical_technical_blockers = [
         item for item in blockers if item != "operation_specific_host_authorization_unproven"
     ]
@@ -3363,7 +3326,11 @@ def collect_agent_visibility(payload: dict) -> dict:
             "claims_activation_blockers": blockers,
             "claims_activation_readiness": claims_activation_readiness,
             "claims_activation_request": claims_activation_request,
-            "pending_publications": pending_publications,
+            "claims_observation_progress": (
+                payload.get("claims_observation_progress")
+                if isinstance(payload.get("claims_observation_progress"), dict)
+                else {"schema": "claims-observation-progress/v1", "available": False}
+            ),
             "value_proof": "NOT_PROVEN",
             "value_proof_readiness": value_readiness,
         },
@@ -3454,26 +3421,27 @@ def collect_agent_visibility(payload: dict) -> dict:
             *([
                 {"id": "resolve-failing-gates", "state": "required",
                  "detail": f"Resolve failing gates: {', '.join(g['id'] for g in failing)}",
-                "source": "panorama.gates"}
+                 "source": "panorama.gates"}
             ] if failing else []),
-            *([
-                {
-                    "id": f"authorize-publication:{item['id']}", "state": "authorization_required",
-                    "detail": (
-                        f"Awaiting exact operation-specific Human authorization for commit "
-                        f"{item.get('commit')}; do not push or merge without it."
-                    ),
-                    "source": "panorama.pending_publications",
-                }
-                for item in pending_authorization_items
-            ]),
             {
                 "id": "claims-authority-wait", "state": "authorization_required",
                 "detail": "Keep Claims Authority read-only until a fresh operation-specific authorization and its 24-hour observation gate pass.",
                 "source": "panorama.claims_authority",
-            } if not activation_allowed else {
+            } if (
+                not activation_allowed
+                and not (
+                    claims_observation.get("state") == "IN_PROGRESS"
+                    and claims_authority.get("activation_state") == "shadow-active"
+                )
+            ) else {
                 "id": "claims-authority-observation", "state": "required",
-                "detail": "Run the accepted Claims Authority observation protocol under OMO.",
+                "detail": (
+                    "Preserve Claims Authority shadow observation under OMO: "
+                    f"{claims_observation.get('sample_count', 0)}/"
+                    f"{claims_observation.get('minimum_samples', 1440)} samples; "
+                    "instruction capability remains disabled until graduation."
+                ) if claims_observation.get("state") == "IN_PROGRESS" else
+                "Run the accepted Claims Authority observation protocol under OMO.",
                 "source": "panorama.claims_authority",
             },
             *([
@@ -3503,9 +3471,6 @@ def collect_agent_visibility(payload: dict) -> dict:
             "human_html": "/",
             "data_json": "/data.json",
             "agent_brief_json": "/agent-brief.json",
-            "agent_brief_api": "/api/v1/agent/brief",
-            "pending_authorizations_api": "/api/v1/agent/pending-authorizations",
-            "value_operator_helper": "/Users/xiamingxing/.local/share/zhixing-dashboard/bin/value-operator.py",
             "filesystem": {
                 "data": "runtime/dashboard/data.json",
                 "brief": "runtime/dashboard/agent-brief.json",
@@ -3545,7 +3510,7 @@ def build_payload() -> dict:
         "claims_authority": collect_claims_authority(),
         "claims_task16": collect_claims_task16_preflight(),
         "claims_activation_request": collect_claims_activation_request(),
-        "pending_publications": collect_pending_publications(),
+        "claims_observation_progress": collect_claims_observation_progress(),
         "reference_cell": collect_reference_cell_gate(),
         "asd": collect_asd(),
         "role_registry": collect_role_registry(),

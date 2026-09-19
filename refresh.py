@@ -1599,12 +1599,14 @@ def refresh():
             import importlib.util as _ilu, os as _os
             _os.chdir("/Users/xiamingxing/Workspace")
             # 确保 panorama_helpers.py 可被导入
-            _panorama_dir = "/Users/xiamingxing/Workspace/bin/panorama"
+            _panorama_dir = "/Users/xiamingxing/.local/share/zhixing-dashboard"
             if _panorama_dir not in sys.path:
                 sys.path.insert(0, _panorama_dir)
-            _spec = _ilu.spec_from_file_location("pc", "/Users/xiamingxing/Workspace/bin/panorama/panorama-collect.py")
+            _spec = _ilu.spec_from_file_location("pc", "/Users/xiamingxing/.local/share/zhixing-dashboard/panorama-collect.py")
             _m = _ilu.module_from_spec(_spec)
             _spec.loader.exec_module(_m)
+            _m.ROOT = Path("/Users/xiamingxing/Workspace")
+            _m.CODE_ROOT = Path("/Users/xiamingxing/Workspace")
             _p = _m.build_payload()
             data["knowledge_health"] = _p.get("knowledge_health", {})
             data["knowledge_growth"] = _p.get("knowledge_growth", {})
@@ -1699,18 +1701,16 @@ def refresh():
             _runtime_dashboard_path = Path("/Users/xiamingxing/Workspace/runtime/dashboard/data.json")
             if _runtime_dashboard_path.is_file():
                 _runtime_dashboard = json.loads(_runtime_dashboard_path.read_text(encoding="utf-8"))
-                if isinstance(_runtime_dashboard.get("objective_coverage"), dict):
-                    data["objective_coverage"] = _runtime_dashboard["objective_coverage"]
                 if isinstance(_runtime_dashboard.get("unfinished_objectives"), list):
                     data["unfinished_objectives"] = _runtime_dashboard["unfinished_objectives"]
                 _runtime_visibility = _runtime_dashboard.get("agent_visibility")
                 if isinstance(_runtime_visibility, dict):
                     _runtime_authority = _runtime_visibility.get("authority")
                     if isinstance(_runtime_authority, dict):
-                        if isinstance(_runtime_authority.get("claims_activation_request"), dict):
-                            data["claims_activation_request"] = _runtime_authority["claims_activation_request"]
-                        if isinstance(_runtime_authority.get("claims_activation_readiness"), dict):
-                            data["claims_activation_readiness"] = _runtime_authority["claims_activation_readiness"]
+                        # Claims activation fields intentionally stay sourced from
+                        # the main collector above: an older canonical checkout
+                        # must not mask the live observation projection.
+                        pass
             data["agent_read_interfaces"] = {
                 "schema": "agent-read-interfaces/v1",
                 "agent_brief": "/agent-brief.json",
