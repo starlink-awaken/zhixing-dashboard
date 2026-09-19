@@ -25,3 +25,17 @@ __pycache__/
 
 # Logs
 *.log
+
+# refresh.py runtime cache/log output (regenerated every run, not source)
+documents_cache.json
+last-run.json
+multica-as0-cache.json
+orca-r0-cache.json
+orca_status_cache.json
+previous-snapshot.json
+refresh.jsonl
+reports/daily-latest.md
+reports/review-candidates.json
+reports/weekly-latest.md
+strategy-history.json
+strategy_cache.json

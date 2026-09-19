@@ -84,9 +84,9 @@
     const groups = [
       ['👑 主权意志与总控', ['personal', 'workbench', 'orient']],
       ['⚖️ 决策与战略演进', ['panorama', 'ledger', 'next']],
-      ['🛡️ 道法元模与门禁', ['mof-grid', 'gov', 'loops', 'arch']],
+      ['🛡️ 道法元模与门禁', ['mof-grid', 'gov', 'loops', 'arch', 'health']],
       ['📦 资产与主权算力', ['topology', 'swarm', 'capabilities', 'atlas']],
-      ['📚 知识结晶与演进', ['know', 'learning', 'trace']],
+      ['📚 知识结晶与演进', ['know', 'learning', 'trace', 'knowledge-memory', 'scene-system', 'skills-inventory']],
       ['💎 度量证明与运行态', ['metrics', 'value', 'logs']]
     ];
     nav.replaceChildren();
