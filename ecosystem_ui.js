@@ -1435,9 +1435,66 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
     });
   }
 
+  // === 全域能力地图: 织星 24 板块 + cockpit-ui 56 路由，一张页面看全部 ===
+  // 数据来源: 织星分组照抄 workbench_ui.js 里实际生效(最后渲染)的 groups 数组;
+  // cockpit-ui 路由照抄 projects/cockpit-ui/src/routes.tsx 的 id/path/label/group,
+  // 不是猜测或臆造 -- 两边任何一边的路由/板块改名，这里都需要跟着手动同步一次。
+  const zhixingGroups = [
+    { label: '👑 主权意志与总控', ids: ['ecosystem-map', 'personal', 'workbench', 'orient'] },
+    { label: '⚖️ 决策与战略演进', ids: ['panorama', 'ledger', 'next'] },
+    { label: '🛡️ 道法元模与门禁', ids: ['mof-grid', 'gov', 'loops', 'arch', 'health'] },
+    { label: '📦 资产与主权算力', ids: ['topology', 'swarm', 'capabilities', 'atlas'] },
+    { label: '📚 知识结晶与演进', ids: ['know', 'learning', 'trace', 'knowledge-memory', 'scene-system', 'skills-inventory'] },
+    { label: '💎 度量证明与运行态', ids: ['metrics', 'value', 'logs'] }
+  ];
+  const zhixingLabel = Object.assign({ 'ecosystem-map': '全域能力地图' }, panelLabel, {
+    workbench: '中枢工作台', personal: '主权中心', 'mof-grid': 'MOF 元模型与约束',
+    'know': '文档知识', 'knowledge-memory': '知识记忆', 'scene-system': '场景系统', 'skills-inventory': '技能清单',
+    arch: '体系流程', topology: '架构拓扑与接口', atlas: '架构与模型', capabilities: '能力与 BOS', value: '价值验收',
+    learning: '经验与结晶', trace: '因果拓扑图谱', loops: '回路观测'
+  });
+  const cockpitGroups = [
+    { label: '总览与导航', items: [['/', '首页'], ['/guide', '驾驶舱指南'], ['/system-map', '系统地图'], ['/capabilities', '能力全景']] },
+    { label: '工作案件', items: [['/cases', '案件']] },
+    { label: '运行与观测', items: [['/overview', '概览中心'], ['/mesh', '网格与 MCP'], ['/topology', '全局拓扑'], ['/compute', '算力调配'], ['/observability', '可观测性'], ['/logs', '日志查看器']] },
+    { label: '治理与合规', items: [['/governance-domain', '治理域'], ['/command-audit', '命令评分卡'], ['/governance-pulse', '治理脉搏'], ['/l4-health', 'L4 域健康'], ['/debt', '债务治理'], ['/alerts', '告警中心'], ['/harness', 'Harness 合规'], ['/intent', 'Intent 编译器'], ['/governance-self-check', '治理自检']] },
+    { label: '知识与研究', items: [['/research', '研究中心'], ['/knowledge', '知识中枢'], ['/knowledge-action', '知识到行动'], ['/engines', '引擎调度'], ['/assets', '技术资产库'], ['/kems', 'KEMS 质量治理'], ['/scene-cards', '场景卡评审'], ['/decision-inbox', '决策收件箱'], ['/decision-graph', '决策因果图'], ['/scenes', '场景总览'], ['/scene-graph', '场景图'], ['/calibration', '校准中心'], ['/external-resources', '外部能力目录']] },
+    { label: 'Agent 与链路', items: [['/commands', '命令全景'], ['/chain', '链路编排'], ['/swarm', 'Swarm 协同'], ['/agents', 'Agent 监控'], ['/bcos', 'BCOS 北极星'], ['/brain', '智能大脑'], ['/gbrain-admin', 'GBrain 管理']] },
+    { label: '开发工具', items: [['/tasks', '任务中心'], ['/performance', '性能监控'], ['/sandbox', '隔离沙箱'], ['/console', '控制台'], ['/workflows', '工作流'], ['/domain-apps', '领域应用']] },
+    { label: '工作台', items: [['/workbench/ecos-workflow', 'eCOS 工作流'], ['/workbench/infrastructure-ops', '基础设施运维'], ['/workbench/knowledge-execution', '知识执行'], ['/workbench/kos', 'KOS 工作台'], ['/workbench/memory-injector', '记忆注入'], ['/workbench/platform-control', '平台控制'], ['/workbench/runtime-ops', '运行时运维'], ['/workbench/system-assurance', '系统保障']] },
+    { label: '系统配置', items: [['/settings', '系统设置']] }
+  ];
+  function buildEcosystemMap() {
+    const wrap = document.createElement('div');
+    const zhixingCount = zhixingGroups.reduce((n, g) => n + g.ids.length, 0);
+    const cockpitCount = cockpitGroups.reduce((n, g) => n + g.items.length, 0);
+    wrap.innerHTML = '<div class="section-head">' +
+      '<div class="eyebrow"><span class="eyebrow-text">🗺️ 全域能力地图</span> <span style="margin-left:6px;font-size:11px;color:var(--muted)">Ecosystem Capability Map</span></div>' +
+      '<h1 id="title-ecosystem-map">一张页面看全部：织星 dashboard + cockpit-ui</h1>' +
+      '<p class="lead">全景规划要求"尽可能覆盖所有相关功能，不遗漏"——这里是逐条核对源码后的真实清单，不是抽样：织星 dashboard 现有 ' + zhixingCount + ' 个板块（全部可点），cockpit-ui 现有 ' + cockpitCount + ' 个路由（深链，需本地 <code>bun dev</code> 跑在默认 5173 端口才可达）。</p></div>' +
+      '<div class="card gap"><h3 style="margin:0 0 12px">📍 织星 · 体系全景（本站，' + zhixingCount + ' 板块）</h3>' +
+      '<div class="grid two gap">' +
+      zhixingGroups.map(g => '<div class="card" style="background:var(--paper)"><b>' + esc(g.label) + '</b><div class="small gap">' +
+        g.ids.map(id => '<a href="#' + esc(id) + '">' + esc(zhixingLabel[id] || id) + '</a>').join(' · ') + '</div></div>').join('') +
+      '</div></div>' +
+      '<div class="card gap"><h3 style="margin:0 0 12px">🧭 cockpit-ui · 完整工作台（外部，' + cockpitCount + ' 路由，深链）</h3>' +
+      '<p class="small muted" style="margin:0 0 10px">诚实标注：以下链接指向 <code>http://localhost:' + COCKPIT_DEV_ORIGIN.split(':').pop() + '</code>，需先在 cockpit-ui 项目里执行 <code>bun dev</code>；未启动时点击不会有反应。</p>' +
+      '<div class="grid two gap">' +
+      cockpitGroups.map(g => '<div class="card" style="background:var(--paper)"><b>' + esc(g.label) + '</b><div class="small gap">' +
+        g.items.map(([path, label]) => '<a href="' + esc(COCKPIT_DEV_ORIGIN + path) + '" target="_blank" rel="noopener">' + esc(label) + '</a>').join(' · ') + '</div></div>').join('') +
+      '</div></div>';
+    return wrap;
+  }
+  function mountEcosystemMap() {
+    const section = byId('ecosystem-map');
+    if (!section || section.querySelector('.section-head')) return;
+    section.appendChild(buildEcosystemMap());
+  }
+
   function mountEcosystemIntegration() {
     try { mountCockpitLinks(); } catch (e) { console.warn('mountCockpitLinks', e); }
     try { mountLensCard(); } catch (e) { console.warn('mountLensCard', e); }
+    try { mountEcosystemMap(); } catch (e) { console.warn('mountEcosystemMap', e); }
   }
   // 脚本本身在拼接顺序中排最后、且以内联方式在 body 结束标签前执行，此时全部 section 已挂载完毕，
   // 无需等待 DOMContentLoaded 即可安全操作 DOM；同时仍监听一次 DOMContentLoaded 作兜底。

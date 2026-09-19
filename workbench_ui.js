@@ -82,7 +82,7 @@
     if (!anchors['mof-grid']) { const a = document.createElement('a'); a.href = '#mof-grid'; a.dataset.system = 'META'; anchors['mof-grid'] = a; }
     anchors['mof-grid'].innerHTML = '<span class="nav-symbol">🛡️</span>MOF 元模型与约束';
     const groups = [
-      ['👑 主权意志与总控', ['personal', 'workbench', 'orient']],
+      ['👑 主权意志与总控', ['ecosystem-map', 'personal', 'workbench', 'orient']],
       ['⚖️ 决策与战略演进', ['panorama', 'ledger', 'next']],
       ['🛡️ 道法元模与门禁', ['mof-grid', 'gov', 'loops', 'arch', 'health']],
       ['📦 资产与主权算力', ['topology', 'swarm', 'capabilities', 'atlas']],
