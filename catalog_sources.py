@@ -14,6 +14,8 @@ from pathlib import Path
 
 import yaml
 
+import probe_utils
+
 WORKSPACE = Path(" /Users/<user>/Workspace")
 MOF = "projects/ecos/src/ecos/ssot/mof"
 MAX_FILE_BYTES = 4 * 1024 * 1024
@@ -32,9 +34,7 @@ def _text(value, limit=480):
     if not isinstance(value, (str, int, float, bool)):
         return None
     value = re.sub(r"[\x00-\x1f]", " ", str(value))[:limit]
-    value = re.sub(r"(?i)(bearer\s+|(?:api[-_]?key|password|secret|token)\s*[:=]\s*)[^\s,;]+", r"\1[REDACTED]", value)
-    value = re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9_]{10,}|sk-[A-Za-z0-9_-]{12,})\b", "[REDACTED]", value)
-    value = re.sub(r"(https?://)[^/@\s]+:[^/@\s]+@", r"\1[REDACTED]@", value)
+    value = probe_utils.redact_secrets(value)
     return value
 
 
