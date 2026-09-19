@@ -1356,3 +1356,91 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
 
   document.addEventListener('DOMContentLoaded', mountAll);
 })();
+
+/**
+ * 生态整合追加层 — Phase 2/4 (systemic-integration plan, ~/.claude/plans/dashboard-immutable-possum.md)
+ * 只做加法：本 IIFE 在全部 8 个 *_ui.js 文件执行完毕后运行（脚本拼接顺序中排最后），
+ * 只用 prepend/append 往已存在的 section 里插入新卡片，绝不对任何 section 做 innerHTML=
+ * 覆盖，因此不依赖也不改变各 section 原本由哪个文件、以什么方式写入内容。
+ */
+(function () {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // === Layer 4: cockpit-ui 精选功能深链（诚实标注：需本地先跑 `bun dev` 才可达） ===
+  const COCKPIT_DEV_ORIGIN = 'http://localhost:5173';
+  const cockpitLinks = [
+    { panelId: 'health', route: '/l4-health', label: 'L4 域健康', note: '分层健康度与风险可视化' },
+    { panelId: 'trace', route: '/decision-graph', label: '决策因果图', note: '节点展开与路径高亮交互' },
+    { panelId: 'swarm', route: '/swarm', label: 'Swarm 协同', note: 'Agent 协同实时态卡片' },
+    { panelId: 'value', route: '/bcos', label: 'BCOS 北极星', note: '北极星价值度量（NOT_PROVEN 标注保持不变）' },
+    { panelId: 'gov', route: '/governance-domain', label: '治理域工作台', note: '域治理、合规检查、SSOT 巡检完整表单流' }
+  ];
+  function buildCockpitCard(entry) {
+    const url = COCKPIT_DEV_ORIGIN + entry.route;
+    const wrap = document.createElement('div');
+    wrap.className = 'card gap ecosystem-cockpit-link';
+    wrap.style.cssText = 'border:1px dashed #96abc2;background:#f3f7fb';
+    wrap.innerHTML = '<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
+      '<div><b>🧭 cockpit-ui · ' + esc(entry.label || entry.route) + '</b>' +
+      '<div class="small muted" style="margin-top:3px">' + esc(entry.note || '') + '（' + esc(entry.route) + '）</div></div>' +
+      '<a class="btn small" href="' + esc(url) + '" target="_blank" rel="noopener">在 cockpit-ui 中打开 →</a></div>' +
+      '<p class="small muted" style="margin:6px 0 0">深链，非嵌入；需本地先执行 <code>bun dev</code>（cockpit-ui 默认端口 5173）才可达，未启动时链接会打不开。</p>';
+    return wrap;
+  }
+  function mountCockpitLinks() {
+    cockpitLinks.forEach(entry => {
+      const section = byId(entry.panelId);
+      if (!section || section.querySelector('.ecosystem-cockpit-link')) return;
+      const head = section.querySelector('.section-head');
+      const card = buildCockpitCard(entry);
+      if (head && head.nextSibling) head.parentNode.insertBefore(card, head.nextSibling);
+      else section.appendChild(card);
+    });
+  }
+
+  // === Layer 2（简化、零风险版）: 战略/战术/战斗 三态导航目录 ===
+  // 不克隆、不搬移任何现有面板内容（面板内部归属复杂，克隆有 DOM/ID 冲突风险）；
+  // 只提供一张真实存在的板块的三态索引卡片，帮助按"目的高度"而不是按字母/主题重新找到已存在的真实入口。
+  const lensGroups = [
+    { key: 'strategy', label: '🎯 战略视角', desc: '回答"我们要成为什么样的系统" — 纲领、体系地图、目标承诺', ids: ['panorama', 'orient', 'ledger'] },
+    { key: 'tactics', label: '⚔️ 战术视角', desc: '回答"当前在打哪几场仗，下一步法定动作是什么"', ids: ['next', 'ledger', 'gov'] },
+    { key: 'battle', label: '🛰️ 战斗/落地视角', desc: '回答"此刻系统真实在发生什么，证据是什么"', ids: ['swarm', 'metrics', 'health', 'logs'] }
+  ];
+  const panelLabel = {
+    panorama: '白皮书指导', orient: '全景总览', ledger: '3Y台账与甘特', next: '接下来做什么', gov: '恢复准入',
+    swarm: 'Agent 协同', metrics: '指标度量', health: '健康诊断', logs: '事件日志'
+  };
+  function buildLensCard() {
+    const card = document.createElement('div');
+    card.className = 'card gap ecosystem-lens-card';
+    card.innerHTML = '<h3 style="margin:0 0 4px">🧭 全景总览 · 战略 / 战术 / 战斗三态速览</h3>' +
+      '<p class="small muted" style="margin:0 0 12px">用三个"目的高度"重新进入下面同一套真实板块；此处只做索引跳转，不复制、不合成任何数据 —— 真实数字请在目标板块里看。</p>' +
+      '<div class="grid three gap" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
+      lensGroups.map(group => '<div class="card" style="background:var(--paper)"><b>' + esc(group.label) + '</b>' +
+        '<div class="small muted gap">' + esc(group.desc) + '</div>' +
+        '<div class="small gap">' + group.ids.map(id => '<a href="#' + esc(id) + '">' + esc(panelLabel[id] || id) + '</a>').join(' · ') + '</div></div>').join('') +
+      '</div>';
+    return card;
+  }
+  function mountLensCard() {
+    const panoramaNodes = [...document.querySelectorAll('[id="panorama"]')];
+    panoramaNodes.forEach(section => {
+      if (section.querySelector('.ecosystem-lens-card')) return;
+      const head = section.querySelector('.section-head');
+      const card = buildLensCard();
+      if (head && head.nextSibling) head.parentNode.insertBefore(card, head.nextSibling);
+      else section.insertBefore(card, section.firstChild);
+    });
+  }
+
+  function mountEcosystemIntegration() {
+    try { mountCockpitLinks(); } catch (e) { console.warn('mountCockpitLinks', e); }
+    try { mountLensCard(); } catch (e) { console.warn('mountLensCard', e); }
+  }
+  // 脚本本身在拼接顺序中排最后、且以内联方式在 body 结束标签前执行，此时全部 section 已挂载完毕，
+  // 无需等待 DOMContentLoaded 即可安全操作 DOM；同时仍监听一次 DOMContentLoaded 作兜底。
+  mountEcosystemIntegration();
+  document.addEventListener('DOMContentLoaded', mountEcosystemIntegration);
+})();
