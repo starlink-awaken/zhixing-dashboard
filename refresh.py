@@ -1412,6 +1412,45 @@ def retain_previous_snapshot(previous):
     atomic_write(APP / "previous-snapshot.json", raw)
 
 
+def assert_ui_syntax(ui_js: str):
+    """Syntax-validate the combined *_ui.js payload before it is embedded.
+
+    Real incident (2026-09-19): a JS comment inside ecosystem_ui.js
+    literally contained the substring "</body>", which collided with an
+    unrelated live_server.py serve-time injection that blindly replaces
+    the first "</body>" match in the page -- corrupting the inline
+    <script> tag with no exception raised anywhere. assert_ui_integrity's
+    fixed-token check didn't catch it (a broken script can still contain
+    every required literal token). This uses `node --check` -- a real JS
+    parse, not a string/token heuristic -- to catch that whole class of
+    breakage before publish. If node isn't available in this environment,
+    skip rather than fail the refresh (this is a safety net, not a hard
+    dependency of the pipeline).
+    """
+    try:
+        node = subprocess.run(["node", "--version"], capture_output=True, timeout=5)
+        if node.returncode != 0:
+            return
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".js", delete=False, encoding="utf-8") as fh:
+        fh.write(ui_js)
+        tmp_path = fh.name
+    try:
+        result = subprocess.run(["node", "--check", tmp_path], capture_output=True, timeout=30, text=True)
+        if result.returncode != 0:
+            raise ValueError(
+                "UI syntax check failed (node --check on combined *_ui.js payload): "
+                + (result.stderr or result.stdout or "unknown node --check failure").strip()[:2000]
+                + ". Aborting destructive overwrite."
+            )
+    finally:
+        try:
+            os.remove(tmp_path)
+        except OSError:
+            pass
+
+
 def assert_ui_integrity(html_str: str):
     required_tokens = [
         'id="topology"',
@@ -1516,6 +1555,8 @@ def render(data, template):
         raise ValueError("template data slot is not unique")
     ui = "\n".join(path.read_text().replace("</script", "<\\/script") for path in
                     (APP / "ui_extensions.js", APP / "strategy_ui.js", APP / "workbench_ui.js", APP / "panoramic_ui.js", APP / "next_ui.js", APP / "topology_ui.js", APP / "mof_ui.js", APP / "ecosystem_ui.js") if path.is_file())
+    if ui:
+        assert_ui_syntax(ui)
     result = (
         template
         .replace("__SNAPSHOT_JSON__", encoded)

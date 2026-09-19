@@ -782,7 +782,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self._json(503, {"error": "dashboard_page_unavailable"})
                 return
             page = page.replace(WORKBENCH_SCROLL_RESET, WORKBENCH_SCROLL_RESET_WITH_HASH, 1)
-            page = page.replace(b"</body>", DYNAMIC_HASH_ROUTE_SCRIPT + b"</body>", 1)
+            # Root-cause fix (2026-09-19 incident): replacing the FIRST "</body>"
+            # match is fragile -- any upstream content (a JS comment, a string
+            # literal, embedded JSON) that happens to contain that literal
+            # 8-byte substring earlier in the document silently wins the match
+            # and corrupts the real inline <script> tag. The true closing body
+            # tag is structurally always the LAST one in a well-formed page, so
+            # anchor to rfind instead of a first-match replace.
+            body_close_idx = page.rfind(b"</body>")
+            if body_close_idx != -1:
+                page = page[:body_close_idx] + DYNAMIC_HASH_ROUTE_SCRIPT + page[body_close_idx:]
             self._send(200, page, "text/html; charset=utf-8")
         elif route.path in ("/agent-brief.json", "/data.json") and not route.query:
             source = RUNTIME_AGENT_BRIEF if route.path == "/agent-brief.json" else RUNTIME_DATA_JSON
