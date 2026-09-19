@@ -1814,10 +1814,18 @@ let currentNavMode = 'engineering';
 function safeRender(fn, errorMsg) {
   try { fn(); } catch(e) { console.error(errorMsg || 'Render error:', e); }
 }
+// panorama/metrics/loops/logs each have a second, independently-created
+// section (their JS-rendered narrative counterpart) that used to share the
+// SAME id as the primary static one -- invalid HTML, and it silently broke
+// any future getElementById() lookup (only the first DOM match is ever
+// returned). Each was given its own id instead; this table keeps them
+// toggling together with their primary route so nothing that used to be
+// visible together stops being visible together.
+const RELATED_SECTIONS = {panorama: ['panorama-atlas'], metrics: ['metrics-evidence'], loops: ['loops-feedback'], logs: ['logs-tail']};
 function go(name){
  name=(name||'').split('?')[0];
  if(!name || !document.getElementById(name)?.classList.contains('section'))name='orient';
- document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===name));
+ document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===name || (RELATED_SECTIONS[name]||[]).includes(x.id)));
  document.querySelectorAll('nav a').forEach(x=>{if(x.hash==='#'+name)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  window.scrollTo(0,0);
  if(typeof ensureNavVisibleForSection==='function') ensureNavVisibleForSection(name);
