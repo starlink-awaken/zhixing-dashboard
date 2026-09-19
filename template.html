@@ -523,6 +523,8 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <span class="nav-group-toggle">▼</span>
   </div>
   <div class="nav-group-items">
+    <a href="#personal" class="nav-item-core"><span class="nav-symbol">👑</span>主权中心</a>
+    <a href="#workbench" class="nav-item-core"><span class="nav-symbol">🖥️</span>中枢工作台</a>
     <a href="#orient" aria-current="page" class="nav-item-core"><span class="nav-symbol">◎</span>全景总览</a>
     <a href="#panorama" class="nav-item-core"><span class="nav-symbol">📐</span>战略架构纲领</a>
     <a href="#mof-grid" class="nav-item-core"><span class="nav-symbol">🛡️</span>MOF 元模型与约束</a>
@@ -539,12 +541,15 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
   <div class="nav-group-items">
     <a href="#topology" class="nav-item-engineering"><span class="nav-symbol">☵</span>架构拓扑</a>
     <a href="#arch" class="nav-item-engineering"><span class="nav-symbol">↕</span>体系流程</a>
+    <a href="#atlas" class="nav-item-engineering"><span class="nav-symbol">◇</span>架构与模型</a>
+    <a href="#capabilities" class="nav-item-engineering"><span class="nav-symbol">▦</span>能力与 BOS</a>
     <a href="#gov" class="nav-item-engineering"><span class="nav-symbol">◇</span>恢复准入</a>
     <a href="#swarm" class="nav-item-engineering"><span class="nav-symbol">↔</span>Agent 协同</a>
     <a href="#value" class="nav-item-engineering"><span class="nav-symbol">↗</span>价值验收</a>
     <a href="#metrics" class="nav-item-engineering"><span class="nav-symbol">📊</span>指标度量</a>
     <a href="#health" class="nav-item-engineering"><span class="nav-symbol">🏥</span>健康诊断</a>
     <a href="#loops" class="nav-item-engineering"><span class="nav-symbol">⟳</span>回路观测</a>
+    <a href="#trace" class="nav-item-engineering"><span class="nav-symbol">🔗</span>因果拓扑图谱</a>
   </div>
 </div>
 <!-- Engineering Mode: Knowledge & Ops -->
@@ -557,6 +562,7 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <a href="#logs" class="nav-item-engineering"><span class="nav-symbol">📋</span>事件日志</a>
     <a href="#know" class="nav-item-engineering"><span class="nav-symbol">▧</span>文档知识</a>
     <a href="#knowledge-memory" class="nav-item-engineering"><span class="nav-symbol">◈</span>知识记忆</a>
+    <a href="#learning" class="nav-item-engineering"><span class="nav-symbol">🧬</span>经验与结晶</a>
     <a href="#scene-system" class="nav-item-engineering"><span class="nav-symbol">🃏</span>场景系统</a>
     <a href="#skills-inventory" class="nav-item-engineering"><span class="nav-symbol">⚙</span>技能清单</a>
   </div>
@@ -1329,6 +1335,20 @@ Constitution / Vision / Values / Risk / Revocation
   <p class="small muted gap">横切平面不得各自再造一套业务状态机，通过公共字段、Policy、PEP、Metric 和 View 作用于八个核心体系。<code>CP-*</code> 不覆盖 Workspace 已有 <code>X1=审计、X2=保鲜、X3=价值、X4=一致性</code> 治理轴——二者是多对多实现映射，不得把同名编号原地改义。</p>
 </div>
 </section>
+<!-- Placeholder anchors for dynamically-mounted sections (created at runtime by
+     workbench_ui.js / strategy_ui.js / ui_extensions.js via document.createElement).
+     These placeholders exist so the sections are reachable even before/if the
+     runtime mount script for some reason doesn't run; the mount scripts fully
+     own and overwrite their innerHTML on load. Recovery note: these 6 sections
+     (plus panorama, fixed separately above) went missing from the served output
+     around 2026-09-18; the mount code itself was never touched. See git log
+     in this directory for the recovery commit. -->
+<section id="personal" class="section" aria-labelledby="title-personal"></section>
+<section id="workbench" class="section" aria-labelledby="title-workbench"></section>
+<section id="trace" class="section" aria-labelledby="title-trace"></section>
+<section id="learning" class="section" aria-labelledby="title-learning"></section>
+<section id="atlas" class="section" aria-labelledby="title-atlas"></section>
+<section id="capabilities" class="section" aria-labelledby="title-capabilities"></section>
 <section id="mof-grid" class="section" aria-labelledby="title-mof">
 <div class="section-breadcrumb">
   <span>📍 MOF 元模型与门禁</span>
