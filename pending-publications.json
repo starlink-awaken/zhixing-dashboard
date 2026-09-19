@@ -1,0 +1,28 @@
+{
+  "schema": "pending-publication-manifest/v1",
+  "updated_at": "2026-09-19T04:35:00Z",
+  "items": [
+    {
+      "id": "dependabot-root-scope-repair",
+      "kind": "degraded_direct_publish",
+      "worktree": " /Users/<user>/.local/share/zhixing-dashboard/ws-fix-dependabot-submodule-config-20260919",
+      "branch": "agent/governance-agent/fix-dependabot-submodule-config-20260919",
+      "base_ref": "origin/main",
+      "base_commit": "5fe910a177d499b314a92bace06a4ef2b79da009",
+      "commit": "e9e25e27f48220d9cd4cde2ca3e8d13aece93c1b",
+      "patch_digest": "cdbc8c2d6aa12610a5dea63cde7fb93f6ddc12057472812f480f2e76081cda3e",
+      "required_contexts": [
+        "phase-gate",
+        "bet-done-transition",
+        "gac-gate"
+      ],
+      "authorization_scope": "Exact commit only; one annotated tag, one non-force push, one unique PR; required checks green before squash merge.",
+      "forbidden": [
+        "Modify the commit or five-path diff",
+        "Mark BET done before exact-object post-merge verification",
+        "Claim operational or business value proof"
+      ],
+      "state": "AUTHORIZATION_REQUIRED"
+    }
+  ]
+}

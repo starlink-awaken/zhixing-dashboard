@@ -1,0 +1,103 @@
+diff --git a/.omo/_truth/registry/gate-known-debt.yaml b/.omo/_truth/registry/gate-known-debt.yaml
+index a500a52..85bb869 100644
+--- a/.omo/_truth/registry/gate-known-debt.yaml
++++ b/.omo/_truth/registry/gate-known-debt.yaml
+@@ -49,14 +49,6 @@ entries:
+   range: origin/main..HEAD
+   recorded_at: '2026-08-25T08:15:33.793967+00:00'
+   active: true
+-- fingerprint: gitlink-ancestry|submodule-ancestry-gate|41dc601cfea79771
+-  surface: gitlink-ancestry
+-  check_id: submodule-ancestry-gate
+-  signature: 41dc601cfea79771
+-  kind: gitlink-regress
+-  reason: submodule projects/ecos pointer e5327d3a4393 rewinds afcb377cfd9d
+-  range: origin/main..4bc830c7bb59
+-  recorded_at: '2026-08-26T23:03:18.412358+00:00'
+ - fingerprint: ci-local-fast|gac|service-config-drift|c27246ff4a77dbf3
+   surface: ci-local-fast
+   check_id: gac
+diff --git a/.omo/debt/items/DEBT-20260723142431.yaml b/.omo/debt/items/DEBT-20260723142431.yaml
+index 98d1129..705fef1 100644
+--- a/.omo/debt/items/DEBT-20260723142431.yaml
++++ b/.omo/debt/items/DEBT-20260723142431.yaml
+@@ -3,7 +3,6 @@ id: DEBT-20260723142431
+ registered_at: '2026-07-23T14:24:31.943137+00:00'
+ severity: high
+ source: model-driven
+-status: registered
+ title: 'Schema violation: viol-test'
+ lifecycle_state: closed
+ closed_at: '2026-08-08T13:12:15Z'
+diff --git a/.omo/debt/items/DEBT-20260728070416.yaml b/.omo/debt/items/DEBT-20260728070416.yaml
+index 7fb1c0f..594cdf7 100644
+--- a/.omo/debt/items/DEBT-20260728070416.yaml
++++ b/.omo/debt/items/DEBT-20260728070416.yaml
+@@ -3,7 +3,6 @@ id: DEBT-20260728070416
+ registered_at: '2026-07-28T07:04:16.565390+00:00'
+ severity: high
+ source: model-driven
+-status: registered
+ title: 'Schema violation: viol-test'
+ lifecycle_state: closed
+ closed_at: '2026-08-08T13:12:15Z'
+diff --git a/.omo/debt/items/DEBT-20260803073759.yaml b/.omo/debt/items/DEBT-20260803073759.yaml
+index acd250d..ac5b4dc 100644
+--- a/.omo/debt/items/DEBT-20260803073759.yaml
++++ b/.omo/debt/items/DEBT-20260803073759.yaml
+@@ -3,7 +3,6 @@ id: DEBT-20260803073759
+ registered_at: '2026-08-03T07:37:59.001531+00:00'
+ severity: high
+ source: model-driven
+-status: registered
+ title: 'Schema violation: viol-test'
+ lifecycle_state: closed
+ closed_at: '2026-08-08T13:12:15Z'
+diff --git a/.omo/debt/items/DEBT-20260803074329.yaml b/.omo/debt/items/DEBT-20260803074329.yaml
+index 7ab442c..fa4a23e 100644
+--- a/.omo/debt/items/DEBT-20260803074329.yaml
++++ b/.omo/debt/items/DEBT-20260803074329.yaml
+@@ -3,7 +3,6 @@ id: DEBT-20260803074329
+ registered_at: '2026-08-03T07:43:29.824999+00:00'
+ severity: high
+ source: model-driven
+-status: registered
+ title: 'Schema violation: viol-test'
+ lifecycle_state: closed
+ closed_at: '2026-08-08T13:12:15Z'
+diff --git a/.omo/debt/items/DEBT-20260803074344.yaml b/.omo/debt/items/DEBT-20260803074344.yaml
+index c762477..cc49c63 100644
+--- a/.omo/debt/items/DEBT-20260803074344.yaml
++++ b/.omo/debt/items/DEBT-20260803074344.yaml
+@@ -3,7 +3,6 @@ id: DEBT-20260803074344
+ registered_at: '2026-08-03T07:43:44.432064+00:00'
+ severity: high
+ source: model-driven
+-status: registered
+ title: 'Schema violation: viol-test'
+ lifecycle_state: closed
+ closed_at: '2026-08-08T13:12:15Z'
+diff --git a/.omo/debt/items/DEBT-20260803074748.yaml b/.omo/debt/items/DEBT-20260803074748.yaml
+index 8ee4495..9755cf5 100644
+--- a/.omo/debt/items/DEBT-20260803074748.yaml
++++ b/.omo/debt/items/DEBT-20260803074748.yaml
+@@ -3,7 +3,6 @@ id: DEBT-20260803074748
+ registered_at: '2026-08-03T07:47:48.131750+00:00'
+ severity: high
+ source: model-driven
+-status: registered
+ title: 'Schema violation: viol-test'
+ lifecycle_state: closed
+ closed_at: '2026-08-08T13:12:15Z'
+diff --git a/.omo/debt/items/DOC_CLAIMS_SCOPE.yaml b/.omo/debt/items/DOC_CLAIMS_SCOPE.yaml
+index d8a4fd0..52b72fc 100644
+--- a/.omo/debt/items/DOC_CLAIMS_SCOPE.yaml
++++ b/.omo/debt/items/DOC_CLAIMS_SCOPE.yaml
+@@ -44,7 +44,6 @@ registered_at: '2026-07-28T00:00:00Z'
+ first_seen_at: '2026-07-28T00:00:00Z'
+ last_seen_at: '2026-07-28T00:00:00Z'
+ occurrence_count: 2
+-status: open
+ resolution_evidence:
+ - '2026-07-28: 6 project INTERFACE tests 行补 as_of 指针 (agora:1112 cockpit:498 ecos:859
+   kairon:1810+ omo:400+ runtime:175)'

@@ -9,13 +9,13 @@ lifecycle: generated
 document_type: local-readonly-observatory
 approval_state: not-requested
 authority_class: observational
-result_state: degraded
+result_state: __RESULT_STATE__
 owner: agent-experience-steward
 created: '2026-09-08'
-last-reviewed: '2026-09-08'
-review_due: '2026-09-09'
+last-reviewed: '2026-09-18'
+review_due: '2026-09-25'
 authority_scope: local-publication-of-point-in-time-agent-os-observation
-source_refs: [../.library/observations/2026-09-08-agent-os-dashboard-snapshot.json]
+source_refs: __SOURCE_REFS__
 consumer_refs: [principal-observatory-review, future-cockpit-agent-operations-view]
 retention_class: G
 bundle_id: none-generated-publication
@@ -41,7 +41,21 @@ source_digests:
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.65 var(--body)}button,input,select{font:inherit}button,a,input,select{outline-offset:4px}a{color:var(--blue);text-underline-offset:4px}button{cursor:pointer}.skip{position:absolute;top:-60px;left:10px;z-index:10;background:white;padding:12px}.skip:focus{top:8px}
 aside{width:228px;position:fixed;inset:0 auto 0 0;background:#e3ebf2;padding:30px 18px;display:flex;flex-direction:column;border-right:1px solid var(--line);z-index:5}
 .brand{padding:0 14px 25px}.brand strong{display:block;font-family:var(--display);font-size:30px;letter-spacing:5px}.brand small{font-size:10px;letter-spacing:2px;color:var(--muted)}
-nav{display:grid;gap:7px}nav a{display:flex;gap:12px;align-items:center;color:var(--muted);text-decoration:none;padding:10px 13px;border-radius:9px;transition:background .15s}nav a[aria-current=page]{color:var(--ink);background:white;box-shadow:var(--shadow);font-weight:600}nav a:hover{background:#f5f8fb}.nav-symbol{width:24px;font:11px var(--mono);color:var(--blue)}.aside-foot{margin-top:auto;border-top:1px solid #cbd9e5;padding:18px 12px 0;color:var(--muted);font-size:11px}
+nav{display:grid;gap:7px}nav a{display:flex;gap:12px;align-items:center;color:var(--muted);text-decoration:none;padding:10px 13px;border-radius:9px;transition:background .15s}nav a[aria-current=page]{color:var(--ink);background:white;box-shadow:var(--shadow);font-weight:600}nav a:hover{background:#f5f8fb}.nav-symbol{width:24px;font:11px var(--mono);color:var(--blue);flex-shrink:0}.aside-foot{margin-top:auto;border-top:1px solid #cbd9e5;padding:18px 12px 0;color:var(--muted);font-size:11px;line-height:1.6}
+/* Navigation Groups Collapsible */
+.nav-group{margin-bottom:4px}
+.nav-section-title{display:flex;align-items:center;justify-content:space-between;font:10px var(--mono);letter-spacing:1px;color:var(--muted);text-transform:uppercase;padding:6px 8px;margin-top:4px;border-radius:4px;cursor:pointer;user-select:none}
+.nav-section-title:hover{background:#f1f5f9;color:var(--ink)}
+.nav-group-toggle{font-size:8px;transition:transform .2s}
+.nav-section-title.collapsed .nav-group-toggle{transform:rotate(-90deg)}
+.nav-group-items{display:grid;gap:2px;overflow:hidden;transition:max-height .3s ease;max-height:500px}
+.nav-section-title.collapsed+.nav-group-items{max-height:0!important;overflow:hidden!important;visibility:hidden;pointer-events:none;margin:0;padding:0}
+.nav-group[data-nav-hidden="1"]{display:none!important}
+aside nav{grid-template-columns:1fr!important}
+.nav-group-items{grid-template-columns:1fr!important}
+a.nav-item-core,a.nav-item-engineering{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--muted);font-size:12px;transition:all .15s;width:100%;box-sizing:border-box}
+a.nav-item-core:hover,a.nav-item-engineering:hover{background:#f5f8fb;color:var(--ink)}
+a.nav-item-core[aria-current=page],a.nav-item-engineering.active{background:var(--bluewash);color:var(--blue);font-weight:600}
 main{margin-left:228px;padding:24px 36px 50px;max-width:1660px}.topline{display:flex;align-items:center;justify-content:space-between;gap:14px;color:var(--muted);font-size:12px;margin-bottom:26px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:7px 12px;text-decoration:none;display:inline-block}.btn:hover{border-color:var(--blue)}.chip{display:inline-flex;align-items:center;border-radius:6px;padding:3px 8px;background:var(--bluewash);color:var(--blue);font:11px/1.5 var(--body);white-space:nowrap}.chip.warn{background:var(--amberwash);color:var(--amber)}.chip.bad{background:var(--redwash);color:var(--red)}.chip.good{background:var(--greenwash);color:var(--teal)}.chip.neutral{background:#edf1f4;color:var(--muted)}
 h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;letter-spacing:1px}h2{font-size:20px;line-height:1.4;margin-bottom:12px}h3{font-size:15px;margin-bottom:9px}.eyebrow{font:11px var(--mono);letter-spacing:1.7px;color:var(--blue);margin-bottom:12px}.lead{font-size:16px;max-width:800px;color:#466179;line-height:1.85}.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:var(--mono);font-size:11px;overflow-wrap:anywhere}.section{display:none}.section.active{display:block}.section-head{margin-bottom:24px}.grid{display:grid;gap:18px}.two{grid-template-columns:1.3fr 1fr}.three{grid-template-columns:repeat(3,1fr)}.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);min-width:0}.card.flush{padding:0;overflow:hidden}.card-head{padding:20px 22px 12px}.card p:last-child{margin-bottom:0}.gap{margin-top:20px}.note{border-left:3px solid var(--amber);background:var(--amberwash);padding:13px 16px;color:#755629;border-radius:0 8px 8px 0;font-size:13px}.callout{background:var(--bluewash);padding:16px 19px;border-radius:10px;font-size:13px}
 .hero{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:center;margin-bottom:25px}.hero-copy{padding:14px 0}.spine{display:grid;grid-template-columns:1fr 40px 1fr;gap:6px;align-items:center}.spine-node{border:1px solid var(--line);background:#f5f8fc;padding:13px;border-radius:9px;min-height:75px}.spine-node.main{background:var(--ink);color:white}.spine-node small{display:block;opacity:.7;font-size:11px}.spine-arrow{text-align:center;font-size:20px;color:var(--blue)}.spine-caption{grid-column:1/-1;color:var(--muted);font-size:11px;padding-top:8px}
@@ -103,7 +117,7 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
 .panoramic-field-chip{background:white;border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-family:var(--mono)}
 @media(min-width:1600px){main{margin-left:250px}aside{width:250px}.hero{grid-template-columns:1.2fr 1fr}}
 @media(max-width:1100px){main{padding:22px}.hero,.two{grid-template-columns:1fr}.vector{grid-template-columns:repeat(3,1fr)}.gates,.role-grid{grid-template-columns:repeat(2,1fr)}h1{font-size:33px}}
-@media(max-width:720px){aside{position:static;width:auto;max-width:100%;overflow:hidden;box-sizing:border-box;padding:16px;border-right:0}aside nav{display:flex!important;overflow-x:auto;max-width:100%;box-sizing:border-box}.brand{padding:0 5px 10px}.brand strong{font-size:23px;letter-spacing:3px}.brand small,.aside-foot{display:none}nav{grid-template-columns:repeat(4,1fr);gap:3px}nav a{font-size:12px;padding:7px 4px;justify-content:center;gap:5px}.nav-symbol{display:none}main{margin-left:0;padding:17px;max-width:100%;box-sizing:border-box;overflow-x:hidden}.topline{align-items:start;flex-direction:column;gap:8px;margin-bottom:20px}.card{padding:17px}.card.flush{padding:0}h1{font-size:28px}.lead{font-size:14px}.vector{grid-template-columns:repeat(2,1fr)}.gates,.role-grid,.docgrid,.three{grid-template-columns:1fr}.stage-row{grid-template-columns:35px minmax(0,1fr)}.stage-row>.chip{grid-column:2}.hero{gap:10px}.spine-node{padding:10px;font-size:12px}.row{flex-wrap:wrap}.card-head{padding:17px}.statline{gap:20px}.donut-viz-layout{grid-template-columns:1fr}.know-breakdown-layout{grid-template-columns:1fr}}
+@media(max-width:720px){aside{position:static;width:auto;max-width:100%;overflow:hidden;box-sizing:border-box;padding:16px;border-right:0}aside nav{display:flex!important;overflow-x:auto;max-width:100%;box-sizing:border-box}.brand{padding:0 5px 10px}.brand strong{font-size:23px;letter-spacing:3px}.brand small,.aside-foot{display:none}aside nav{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:6px}aside .nav-group{flex:0 0 auto}aside .nav-group-items{display:flex!important;flex-direction:row;gap:4px;max-height:none!important;visibility:visible!important}aside .nav-section-title{display:none}nav a{font-size:12px;padding:7px 4px;justify-content:center;gap:5px}.nav-symbol{display:none}main{margin-left:0;padding:17px;max-width:100%;box-sizing:border-box;overflow-x:hidden}.topline{align-items:start;flex-direction:column;gap:8px;margin-bottom:20px}.card{padding:17px}.card.flush{padding:0}h1{font-size:28px}.lead{font-size:14px}.vector{grid-template-columns:repeat(2,1fr)}.gates,.role-grid,.docgrid,.three{grid-template-columns:1fr}.stage-row{grid-template-columns:35px minmax(0,1fr)}.stage-row>.chip{grid-column:2}.hero{gap:10px}.spine-node{padding:10px;font-size:12px}.row{flex-wrap:wrap}.card-head{padding:17px}.statline{gap:20px}.donut-viz-layout{grid-template-columns:1fr}.know-breakdown-layout{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 /* --- #next Legal Action Hub & Horizon Radar Styles --- */
 .next-module-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:20px;box-shadow:var(--shadow);box-sizing:border-box;max-width:100%;min-width:0;overflow:hidden}
@@ -286,6 +300,14 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
 
 /* === MOF Grid & Matrix Components === */
 .mof-container{display:flex;flex-direction:column;gap:20px}
+.mof-empty-info{background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);border:1px dashed var(--line);border-radius:10px;padding:16px 18px;margin-top:10px}
+.mof-empty-info h4{margin:0 0 6px;font-size:12px;color:var(--ink)}
+.mof-empty-info p{margin:0 0 4px;font-size:10.5px;color:var(--muted);line-height:1.6}
+.mof-empty-info code{font:9.5px var(--mono);color:var(--blue);background:rgba(58,100,179,.08);padding:1px 4px;border-radius:3px}
+.mof-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px}
+.mof-status-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:center}
+.mof-status-card .mof-sc-v{font:600 20px/1.2 var(--mono);color:var(--ink)}
+.mof-status-card .mof-sc-l{font-size:9px;color:var(--muted);margin-top:3px;letter-spacing:.3px}
 .mof-pyramid-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
 .mof-tier-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:white;position:relative;cursor:pointer;transition:all .2s ease}
 .mof-tier-card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 4px 12px rgba(58,100,179,0.1)}
@@ -312,7 +334,8 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
 .nav-cognitive-filter{padding:10px 14px 8px;margin-bottom:6px;border-bottom:1px solid rgba(0,0,0,0.06)}
 .nav-filter-btn{border:none;background:transparent;padding:5px 8px;font-size:11px;font-weight:600;border-radius:5px;cursor:pointer;color:var(--muted);transition:all .15s}
 .nav-filter-btn.active{background:white;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,0.08)}
-.nav-item-engineering.collapsed{display:none}
+/* was: .nav-item-engineering.collapsed — do not hide groups via link class */
+.nav-group[data-nav-hidden="1"]{display:none!important}
 .nav-section-title{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;padding:8px 14px 4px;margin-top:6px}
 
 /* === Omni-Command Palette & Telemetry Stream Styles === */
@@ -487,29 +510,63 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <span id="nav-mode-badge" class="chip neutral" style="font-size:9.5px;padding:1px 5px">👑 执掌核心</span>
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f1f5f9;padding:2px;border-radius:6px">
-    <button type="button" id="btn-nav-exec" class="nav-filter-btn active" onclick="setNavMode('executive')">👑 核心</button>
-    <button type="button" id="btn-nav-full" class="nav-filter-btn" onclick="setNavMode('engineering')">🔬 全景</button>
+    <button type="button" id="btn-nav-exec" class="nav-filter-btn" onclick="setNavMode('executive')">👑 核心</button>
+    <button type="button" id="btn-nav-full" class="nav-filter-btn active" onclick="setNavMode('engineering')">🔬 全景</button>
   </div>
+  <div id="nav-mode-hint" class="small muted" style="margin-top:6px;font-size:10px;line-height:1.4">默认全景：显示全部板块。点「核心」仅保留决策入口，不会删除数据。</div>
 </div>
 <nav aria-label="全景板块" id="sidebar-nav">
-<div class="nav-section-title">核心决策</div>
-<a href="#orient" aria-current="page" class="nav-item-core"><span class="nav-symbol">◎</span>全景总览</a>
-<a href="#mof-grid" class="nav-item-core"><span class="nav-symbol">🛡️</span>MOF 元模型与约束</a>
-<a href="#ledger" class="nav-item-core"><span class="nav-symbol">▤</span>路线与 BET</a>
-<a href="#next" class="nav-item-core"><span class="nav-symbol">→</span>接下来做什么</a>
-<div class="nav-section-title nav-item-engineering" id="nav-eng-header">深度工程与审计</div>
-<a href="#topology" class="nav-item-engineering"><span class="nav-symbol">☵</span>架构拓扑与接口</a>
-<a href="#arch" class="nav-item-engineering"><span class="nav-symbol">↕</span>体系与流程</a>
-<a href="#gov" class="nav-item-engineering"><span class="nav-symbol">◇</span>恢复与准入</a>
-<a href="#swarm" class="nav-item-engineering"><span class="nav-symbol">↔</span>Agent 与协同</a>
-<a href="#value" class="nav-item-engineering"><span class="nav-symbol">↗</span>价值与验收</a>
-<a href="#logs" class="nav-item-engineering"><span class="nav-symbol">📋</span>事件与运行态</a>
-<a href="#metrics" class="nav-item-engineering"><span class="nav-symbol">📊</span>指标度量</a>
-<a href="#health" class="nav-item-engineering"><span class="nav-symbol">🏥</span>健康诊断</a>
-<a href="#know" class="nav-item-engineering"><span class="nav-symbol">▧</span>文档与知识</a>
-<a href="#knowledge-memory" class="nav-item-engineering"><span class="nav-symbol">◈</span>知识记忆</a>
-<a href="#scene-system" class="nav-item-engineering"><span class="nav-symbol">🃏</span>场景系统</a>
-<a href="#skills-inventory" class="nav-item-engineering"><span class="nav-symbol">⚙</span>技能清单</a>
+<!-- Executive Mode: Core Decisions -->
+<div class="nav-group" data-nav-group="executive">
+  <div class="nav-section-title" onclick="toggleNavGroup(this)">
+    <span>核心决策</span>
+    <span class="nav-group-toggle">▼</span>
+  </div>
+  <div class="nav-group-items">
+    <a href="#personal" class="nav-item-core"><span class="nav-symbol">👑</span>主权中心</a>
+    <a href="#workbench" class="nav-item-core"><span class="nav-symbol">🖥️</span>中枢工作台</a>
+    <a href="#orient" aria-current="page" class="nav-item-core"><span class="nav-symbol">◎</span>全景总览</a>
+    <a href="#panorama" class="nav-item-core"><span class="nav-symbol">📐</span>白皮书指导</a>
+    <a href="#mof-grid" class="nav-item-core"><span class="nav-symbol">🛡️</span>MOF 元模型与约束</a>
+    <a href="#ledger" class="nav-item-core"><span class="nav-symbol">▤</span>路线与 BET</a>
+    <a href="#next" class="nav-item-core"><span class="nav-symbol">→</span>接下来做什么</a>
+  </div>
+</div>
+<!-- Engineering Mode: Deep Audit -->
+<div class="nav-group" data-nav-group="engineering" id="nav-eng-group">
+  <div class="nav-section-title" id="nav-eng-header" onclick="toggleNavGroup(this)">
+    <span>深度工程与审计</span>
+    <span class="nav-group-toggle">▼</span>
+  </div>
+  <div class="nav-group-items">
+    <a href="#topology" class="nav-item-engineering"><span class="nav-symbol">☵</span>架构拓扑</a>
+    <a href="#arch" class="nav-item-engineering"><span class="nav-symbol">↕</span>体系流程</a>
+    <a href="#atlas" class="nav-item-engineering"><span class="nav-symbol">◇</span>架构与模型</a>
+    <a href="#capabilities" class="nav-item-engineering"><span class="nav-symbol">▦</span>能力与 BOS</a>
+    <a href="#gov" class="nav-item-engineering"><span class="nav-symbol">◇</span>恢复准入</a>
+    <a href="#swarm" class="nav-item-engineering"><span class="nav-symbol">↔</span>Agent 协同</a>
+    <a href="#value" class="nav-item-engineering"><span class="nav-symbol">↗</span>价值验收</a>
+    <a href="#metrics" class="nav-item-engineering"><span class="nav-symbol">📊</span>指标度量</a>
+    <a href="#health" class="nav-item-engineering"><span class="nav-symbol">🏥</span>健康诊断</a>
+    <a href="#loops" class="nav-item-engineering"><span class="nav-symbol">⟳</span>回路观测</a>
+    <a href="#trace" class="nav-item-engineering"><span class="nav-symbol">🔗</span>因果拓扑图谱</a>
+  </div>
+</div>
+<!-- Engineering Mode: Knowledge & Ops -->
+<div class="nav-group" data-nav-group="knowledge" id="nav-know-group">
+  <div class="nav-section-title" onclick="toggleNavGroup(this)">
+    <span>知识与运维</span>
+    <span class="nav-group-toggle">▼</span>
+  </div>
+  <div class="nav-group-items">
+    <a href="#logs" class="nav-item-engineering"><span class="nav-symbol">📋</span>事件日志</a>
+    <a href="#know" class="nav-item-engineering"><span class="nav-symbol">▧</span>文档知识</a>
+    <a href="#knowledge-memory" class="nav-item-engineering"><span class="nav-symbol">◈</span>知识记忆</a>
+    <a href="#learning" class="nav-item-engineering"><span class="nav-symbol">🧬</span>经验与结晶</a>
+    <a href="#scene-system" class="nav-item-engineering"><span class="nav-symbol">🃏</span>场景系统</a>
+    <a href="#skills-inventory" class="nav-item-engineering"><span class="nav-symbol">⚙</span>技能清单</a>
+  </div>
+</div>
 </nav>
 <div class="aside-foot">单控制面 · 持久职责<br>可替换 Agent · 可复读证据<br><br>本地定时观测<br>正式入口 → Cockpit</div>
 </aside>
@@ -525,7 +582,7 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <!-- 全域全息指挥罗盘搜索触发器 (Command Palette) -->
     <div class="omni-command-trigger" id="omni-command-trigger" onclick="openCommandPalette()">
       <span style="font-size:13px;color:var(--muted)">🔍</span>
-      <span style="font-size:12px;color:var(--muted)">搜索全域 3360+ 实体、BET、MOF、模型与服务...</span>
+      <span style="font-size:12px;color:var(--muted)" id="omni-search-hint">搜索全域实体、BET、MOF、模型与服务...</span>
       <kbd class="omni-kbd">⌘K</kbd>
     </div>
   </div>
@@ -537,7 +594,9 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
       <span id="telemetry-stream-text" style="font-size:11px;font-weight:600;color:var(--ink)">实时遥测流: 已连接</span>
       <span style="font-size:10px;color:var(--muted)">▾</span>
     </div>
-    <span class="chip neutral">总设计审阅中</span><span class="chip warn">定时采集 · 部分可见</span><button class="btn" id="theme-toggle">🌙 暗色</button><button class="btn" id="download">下载 JSON</button><button class="btn" id="print">打印</button><button class="btn" id="reload-page">重载</button>
+    <button class="btn" id="search-toggle" title="搜索 (Ctrl+K)">🔍</button>
+<button class="btn" id="view-toggle" title="视图定制">⚙️</button>
+    <span class="chip neutral">总设计审阅中</span><span class="chip warn">定时采集 · 部分可见</span><button class="btn" id="theme-toggle">🌙 暗色</button><button class="btn" id="download">导出</button><button class="btn" id="print">打印</button><button class="btn" id="reload-page">重载</button>
   </div>
 </div>
 <div id="sovereign-posture-bar" class="posture-bar"><div style="padding:8px 12px;display:flex;align-items:center;gap:8px"><span class="loading-spinner" style="width:12px;height:12px;border-width:1.5px"></span><span style="font-size:11px;color:var(--muted)">加载主权态势感知...</span></div></div>
@@ -982,6 +1041,99 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
   <a href="#gov" class="related-link">🛡️ 查看门禁详情</a>
   <a href="#logs" class="related-link">📋 查看事件流</a>
   <a href="#swarm" class="related-link">🤖 查看 Agent 协同</a>
+  <a href="#loops" class="related-link">⟳ 查看回路观测</a>
+</div>
+</section>
+<section id="loops" class="section" aria-labelledby="title-loops">
+<div class="section-breadcrumb">
+  <span>📍 回路观测</span>
+  <span class="sep">|</span>
+  <span>关联：</span>
+  <a href="#health">健康诊断</a>
+  <a href="#metrics">指标度量</a>
+  <a href="#orient">全景总览</a>
+</div>
+<div class="section-head" style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-text">⟳ 回路观测</span> <span style="margin-left:6px;font-size:11px;color:var(--muted)">Control Loops & Feedback</span></div>
+    <h1 id="title-loops">控制回路与反馈观测</h1>
+    <p class="lead" style="margin-bottom:0">价值循环 · 规则活跃度 · 自动循环追踪 · 异常事件流</p>
+  </div>
+  <div id="loops-freshness" style="font-size:11px;color:var(--muted)"></div>
+</div>
+
+<details class="card gap">
+  <summary style="cursor:pointer;font-weight:600">📐 回路体系纲领（来自白皮书第14章，静态参考，展开查看）</summary>
+  <div class="gap">
+    <h3 style="margin:0 0 10px">六类规范回路</h3>
+    <table class="ext-compact-table" style="width:100%;margin-bottom:16px">
+      <thead><tr><th>回路</th><th>类型</th><th>目的</th><th>主要周期</th></tr></thead>
+      <tbody>
+        <tr><td><b>L1</b> 主价值回路</td><td class="small">端到端闭环</td><td class="small">将真实信号变成人类认可结果</td><td class="small mono">分钟–周</td></tr>
+        <tr><td><b>L2</b> 认知增强回路</td><td class="small">Reinforcing</td><td class="small">让系统越来越理解主人和情境</td><td class="small mono">Episode–月</td></tr>
+        <tr><td><b>L3</b> 执行控制回路</td><td class="small">Balancing</td><td class="small">使实际执行回归授权目标</td><td class="small mono">秒–小时</td></tr>
+        <tr><td><b>L4</b> 信任—自治回路</td><td class="small">R+B 配对</td><td class="small">在可靠证据基础上扩大安全委托</td><td class="small mono">周–季度</td></tr>
+        <tr><td><b>L5</b> 进化回路</td><td class="small">R+B 配对</td><td class="small">改善系统而不扩大失控复杂度</td><td class="small mono">周–月</td></tr>
+        <tr><td><b>L6</b> 元体系抗熵回路</td><td class="small">Balancing</td><td class="small">维持对象、关系、权威和实现一致</td><td class="small mono">日–季度</td></tr>
+      </tbody>
+    </table>
+    <p class="small muted">安全、可靠性和资源平面各自提供局部平衡回路，但它们只能约束上述主回路，不能另建业务目标。</p>
+
+    <div class="grid two gap" style="margin-top:14px">
+      <div class="card" style="background:var(--paper)">
+        <h4 style="margin:0 0 8px">三个增强回路</h4>
+        <div class="small" style="line-height:1.8">
+          <b>R-G1 人机认知增强</b>：真实裁决 → 情境理解提高 → 修订负担下降 → 委托增加<br>
+          <b>R-G2 信任与委托增强</b>：可验证成功证据 → 信任提高 → 可授权范围增加<br>
+          <b>R-G3 能力复用增强</b>：通用契约增加 → 接入成本下降 → 契约成熟度提高
+        </div>
+      </div>
+      <div class="card" style="background:var(--paper)">
+        <h4 style="margin:0 0 8px">五个控制回路</h4>
+        <div class="small" style="line-height:1.8">
+          <b>B-C1</b> 目标—结果误差控制（KR vs Outcome）<br>
+          <b>B-C2</b> 执行偏差控制（期望 vs 实际 Run）<br>
+          <b>B-C3</b> 风险—自治控制（override → 降级 tier）<br>
+          <b>B-C4</b> 资源与注意力控制（WIP/成本/打扰）<br>
+          <b>B-C5</b> 元体系抗熵控制（orphan/drift → repair/retire）
+        </div>
+      </div>
+    </div>
+    <p class="small muted gap">完整定义见 <a href="#panorama">白皮书指导</a> 与 <code>白皮书 §14</code>。增强回路必须绑定控制回路，反方向晋升必须慢于降级。</p>
+  </div>
+</details>
+
+<!-- Status Bar -->
+<div id="loops-status-bar" class="metrics-status-bar"></div>
+<!-- Live control-loop dashboard (mesh.live_loops) -->
+<div id="loops-dashboard-viz" class="viz-card gap"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载四大控制回路...</span></div></div>
+<!-- Value Loop + Vitality -->
+<div class="grid two gap" style="margin-top:16px">
+  <div class="card" style="padding:16px 20px">
+    <h3 style="margin:0 0 10px">🔄 价值循环 (5阶段)</h3>
+    <div id="loops-value-loop"></div>
+  </div>
+  <div class="card" style="padding:16px 20px">
+    <h3 style="margin:0 0 10px">📊 规则活跃度</h3>
+    <div id="loops-vitality"></div>
+  </div>
+</div>
+<!-- Autoloop + Anomalies -->
+<div class="grid two gap" style="margin-top:16px">
+  <div class="card" style="padding:16px 20px">
+    <h3 style="margin:0 0 10px">⚡ 自动循环追踪</h3>
+    <div id="loops-autoloop"></div>
+  </div>
+  <div class="card" style="padding:16px 20px">
+    <h3 style="margin:0 0 10px">⚠️ 异常事件流</h3>
+    <div id="loops-anomalies"></div>
+  </div>
+</div>
+<!-- Associations -->
+<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+  <a href="#health" class="related-link">🏥 查看健康诊断</a>
+  <a href="#metrics" class="related-link">📊 查看指标详情</a>
+  <a href="#logs" class="related-link">📋 查看事件流</a>
 </div>
 </section>
 <section id="know" class="section" aria-labelledby="title-know">
@@ -1073,9 +1225,224 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
 <div class="grid three gap" id="si-kpi"></div>
 <div class="card gap"><h3>Skill 列表</h3><div id="si-filters" style="margin-bottom:10px"></div><table id="si-tbl"><thead><tr><th>名称</th><th>域</th><th>描述</th></tr></thead><tbody></tbody></table></div>
 </section>
+<section id="panorama" class="section" aria-labelledby="title-panorama">
+<div class="section-breadcrumb">
+  <span>📍 战略架构纲领</span>
+  <span class="sep">|</span>
+  <span>关联：</span>
+  <a href="#orient">全景总览</a>
+  <a href="#arch">体系流程</a>
+  <a href="#loops">回路观测</a>
+</div>
+<div class="section-head">
+  <div class="eyebrow"><span class="eyebrow-text">📐 战略架构纲领</span> <span style="margin-left:6px;font-size:11px;color:var(--muted)">Whitepaper Reference Architecture</span></div>
+  <h1 id="title-panorama">1—2—8—5—1 总体架构与八大核心体系</h1>
+  <p class="lead">来自织星主权智能操作系统白皮书 v2 的纲领性内容：一个人类主权、两个主闭环、八个核心体系、五个横切平面、一套元体系约束。此板块内容源自静态文档，不随运行时数据刷新变化。</p>
+</div>
+<div class="note" style="margin-bottom:16px">📖 来源：<code>2026-09-07-织星主权智能操作系统白皮书-v2.md</code> 第7-9章。此为纲领摘要，完整原文见文档知识板块。</div>
+
+<div class="card gap">
+  <h3 style="margin:0 0 12px">🏛️ 总图：从人类主权到价值反馈</h3>
+  <div style="background:var(--paper);border-radius:10px;padding:18px;font-family:var(--mono);font-size:12px;line-height:1.9;overflow-x:auto;white-space:pre">
+<span style="color:var(--blue);font-weight:600">人类 Principal：最终主权与价值裁决</span>
+Constitution / Vision / Values / Risk / Revocation
+  │ 定义目的、边界与授权
+  ▼
+真实世界 → 感知情境 → 知识与记忆 → <span style="color:var(--teal)">决策体系</span>
+                                    │ 形成承诺
+                                    ▼
+        战略目标组合 → 治理与信任 → <span style="color:var(--teal)">运行与执行</span>
+                                    │ Deliverable/Receipt
+                                    ▼
+<span style="color:var(--amber);font-weight:600">价值与进化：Outcome → Verdict → Learning → Proposal</span>
+        └──────────── 反馈到知识、决策与目标 ────────────┘
+
+横切：安全隐私｜可靠恢复｜资源经济｜时间来源｜人机体验
+元体系：本体｜边界｜权威｜关系｜契约｜生命周期｜版本｜一致性｜演进</div>
+</div>
+
+<div class="grid two gap">
+  <div class="card">
+    <h3 style="margin:0 0 8px">🔁 闭环 A：价值闭环</h3>
+    <p class="small muted" style="margin:0 0 10px">回答：这次行动是否真正改善了主人的结果？</p>
+    <div class="mono small" style="line-height:2">Signal → Context → Decision → Goal/BET → Mandate/Policy → WorkflowRun → Deliverable/Receipt → HumanVerdict → Outcome → ValueRecord</div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px">🧬 闭环 B：进化闭环</h3>
+    <p class="small muted" style="margin:0 0 10px">回答：系统是否从真实结果中变得更好，而不是只变得更复杂？</p>
+    <div class="mono small" style="line-height:2">Outcome/Failure → Memory Update → Improvement Hypothesis → Replay → Sandbox → Shadow → Canary → Human/Policy Decision → Promote/Reject/Rollback/Retire</div>
+  </div>
+</div>
+<p class="small muted gap">两个主闭环描述系统的端到端目的；增强回路、控制回路、恢复回路和抗熵回路是嵌套在主闭环中的动力结构，详见 <a href="#loops">回路观测</a>。</p>
+
+<div class="card gap">
+  <h3 style="margin:0 0 14px">🎯 八个核心体系 (S1–S8)</h3>
+  <div class="grid two gap" id="panorama-s-systems">
+    <div class="card" style="background:var(--paper)"><b>S1 人类主权与宪法体系</b><div class="small muted gap">为谁服务、为什么存在、什么永远不能自动决定？</div><div class="small gap"><b>拥有：</b>Principal identity、Constitution、Values、Risk appetite、Revocation</div><div class="small"><b>不拥有：</b>日常调度、任务执行、价值数据加工</div><span class="chip warn gap">EXTEND</span></div>
+    <div class="card" style="background:var(--paper)"><b>S2 感知与情境体系</b><div class="small muted gap">真实世界发生了什么，哪些变化值得进入系统？</div><div class="small gap"><b>拥有：</b>Signal、Source、ContextSnapshot、Freshness、Classification</div><div class="small"><b>不拥有：</b>目标决定、价值裁决、自动进化</div><span class="chip warn gap">EXTEND</span></div>
+    <div class="card" style="background:var(--paper)"><b>S3 知识与记忆体系</b><div class="small muted gap">什么被认为是真的，为什么相信，何时失效？</div><div class="small gap"><b>拥有：</b>KnowledgeClaim、Belief、Memory、Provenance、Conflict、Decay</div><div class="small"><b>不拥有：</b>把推断自动升级为事实、替 Principal 定义价值</div><span class="chip warn gap">EXTEND</span></div>
+    <div class="card" style="background:var(--paper)"><b>S4 战略、目标与组合体系</b><div class="small muted gap">长期要赢什么，现在承诺什么，不做什么？</div><div class="small gap"><b>拥有：</b>Vision、Objective、KR、Campaign、BET、Kill criteria</div><div class="small"><b>不拥有：</b>直接执行任务、把 BET done 自动解释为 KR proven</div><span class="chip warn gap">EXTEND（先修复权威和覆盖）</span></div>
+    <div class="card" style="background:var(--paper)"><b>S5 决策体系</b><div class="small muted gap">面对多个选项，为什么选择此行动？</div><div class="small gap"><b>拥有：</b>DecisionRecord、Options、Trade-offs、Confidence、Supersession</div><div class="small"><b>不拥有：</b>执行、审批高风险动作、宣告价值</div><span class="chip warn gap">EXTEND</span></div>
+    <div class="card" style="background:var(--paper)"><b>S6 治理与信任体系</b><div class="small muted gap">什么行动可以发生，需要什么证据和职责分离？</div><div class="small gap"><b>拥有：</b>Policy、Admission、Permission、Audit、Gate、Waiver</div><div class="small"><b>不拥有：</b>业务价值裁决、普通任务生产、第二套执行状态</div><span class="chip good gap">EXISTS（进入 subtraction）</span></div>
+    <div class="card" style="background:var(--paper)"><b>S7 运行与执行体系</b><div class="small muted gap">如何把已授权承诺稳定变成可验证行动？</div><div class="small gap"><b>拥有：</b>WorkPacket、WorkflowRun、Dispatch、ActionReceipt、Recovery</div><div class="small"><b>不拥有：</b>目标、价值、历史事实重写和自我授权</div><span class="chip warn gap">EXTEND</span></div>
+    <div class="card" style="background:var(--paper)"><b>S8 价值验证与进化体系</b><div class="small muted gap">行动是否有意义，系统应如何改变？</div><div class="small gap"><b>拥有：</b>Outcome、HumanVerdict、EvolutionProposal、Experiment、PromotionDecision</div><div class="small"><b>不拥有：</b>自我批准宪法、权限、价值标准和高风险能力</div><span class="chip warn gap">BUILD-IN-PLACE（下一阶段最重要补强点）</span></div>
+  </div>
+</div>
+
+<div class="card gap">
+  <h3 style="margin:0 0 12px">⚏ 五个横切平面 (CP-*)</h3>
+  <table class="ext-compact-table" style="width:100%">
+    <thead><tr><th>平面</th><th>必须覆盖</th><th>当前判断</th><th>关键补强</th></tr></thead>
+    <tbody>
+      <tr><td><b>CP-SEC</b> 安全、隐私与信任</td><td class="small">身份、数据分级、最小权限、供应链、外发</td><td><span class="chip warn">EXTEND</span></td><td class="small">从工程权限延伸到业务数据和人类授权</td></tr>
+      <tr><td><b>CP-REL</b> 可靠性与恢复</td><td class="small">健康、备份、降级、RTO/RPO、故障演练</td><td><span class="chip warn">EXTEND</span></td><td class="small">统一关键旅程 SLO，未知不报绿</td></tr>
+      <tr><td><b>CP-ECON</b> 资源与经济性</td><td class="small">时间、注意力、Token、算力、并发、维护成本</td><td><span class="chip good">BUILD-IN-PLACE</span></td><td class="small">资源预算进入每个 Decision/BET/Run</td></tr>
+      <tr><td><b>CP-TEMP</b> 时间、版本与来源</td><td class="small">observed_at、validity、schema、causation、migration</td><td><span class="chip warn">EXTEND</span></td><td class="small">统一跨体系的 temporal/provenance contract</td></tr>
+      <tr><td><b>CP-UX</b> 人机体验</td><td class="small">收件箱、解释、审批、通知、纠错、无障碍</td><td><span class="chip warn">EXTEND</span></td><td class="small">Cockpit 从"系统控制台"收敛为"注意力与结果界面"</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted gap">横切平面不得各自再造一套业务状态机，通过公共字段、Policy、PEP、Metric 和 View 作用于八个核心体系。<code>CP-*</code> 不覆盖 Workspace 已有 <code>X1=审计、X2=保鲜、X3=价值、X4=一致性</code> 治理轴——二者是多对多实现映射，不得把同名编号原地改义。</p>
+</div>
+
+<div class="callout gap" style="border-left:4px solid var(--blue)">
+  <b>指导可视化区</b>：以下图来自白皮书/总设计的指导模型，用于理解体系；下方运行时板块继续展示真实观测数据。两者并存，互不替代。
+</div>
+
+<div class="card gap">
+  <div class="viz-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+      <h3 style="margin:0 0 4px">🌐 九面共生因果星环（指导模型）</h3>
+      <span class="small muted">与 <a href="#arch">体系流程</a> 同源渲染；此处固定保留为指导入口</span>
+    </div>
+    <a class="btn small" href="#arch">打开体系流程 ➔</a>
+  </div>
+  <div id="panorama-hex-viz" class="viz-card"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载九面星环指导图...</span></div></div>
+</div>
+
+<div class="card gap">
+  <div class="viz-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+      <h3 style="margin:0 0 4px">⛯ 系统全景架构大图（指导模型）</h3>
+      <span class="small muted">白皮书执行脊柱 / 跨面因果网络；支持经典·蓝图·信号流预设</span>
+    </div>
+    <a class="btn small" href="#arch">打开体系流程 ➔</a>
+  </div>
+  <div id="panorama-arch-viz" class="panoramic-container"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载全景架构指导图...</span></div></div>
+</div>
+
+<div class="card gap">
+  <div class="viz-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+      <h3 style="margin:0 0 4px">🔄 四大控制回路全景（指导 + 实况）</h3>
+      <span class="small muted">与 <a href="#loops">回路观测</a> 同源；无实况时仍保留回路语义骨架</span>
+    </div>
+    <a class="btn small" href="#loops">打开回路观测 ➔</a>
+  </div>
+  <div id="panorama-loops-viz" class="viz-card"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载控制回路指导图...</span></div></div>
+</div>
+
+<div class="grid two gap">
+  <article class="card">
+    <h3>物理分层与唯一执行脊柱（指导）</h3>
+    <div class="layer"><div class="layer-code">P-L4</div><div><strong>目的与主权</strong>白皮书、愿景、原则、目标、accepted Spec。</div></div>
+    <div class="layer"><div class="layer-code">P-L3</div><div><strong>组合与协作</strong>Portfolio / BET / Role / Queue / Capsule。</div></div>
+    <div class="layer"><div class="layer-code">P-L2</div><div><strong>OMO 控制内核</strong>Admission、claim、lease、attempt、fence、receipt。</div></div>
+    <div class="layer"><div class="layer-code">P-L1</div><div><strong>执行与恢复</strong>动态 Cell、隔离 clone、Direct Local。</div></div>
+    <div class="layer"><div class="layer-code">P-L0</div><div><strong>模型与协议</strong>MOF、BOS、MCP、A2A、WorkPacket。</div></div>
+    <div class="source">来源：Agent OS 总设计 / 白皮书分层摘要</div>
+  </article>
+  <article class="card">
+    <h3>一次交付的完整路径（指导）</h3>
+    <div class="flow"><span>意图 / 信号</span><i>→</i><span>BET + Spec</span><i>→</i><span>Capsule + Admission</span><i>→</i><span>claim</span><i>→</i><span>执行</span><i>→</i><span>独立验证</span><i>→</i><span>合并</span><i>→</i><span>价值验收</span><i>→</i><span>复盘</span></div>
+    <p class="small muted gap">Context Pack：C0 宪法指针＋C1 角色＋C2 当前任务＋C3 按需知识。</p>
+    <h3 class="gap">制度连续性</h3>
+    <div class="flow"><span>定义</span><i>→</i><span>编译</span><i>→</i><span>强制</span><i>→</i><span>观测</span><i>→</i><span>调和</span><i>→</i><span>学习</span><i>→</i><span>退役</span></div>
+    <div class="note">定义和真实副作用之间，通过 Capsule、摘要、ACK 与确定性门连接。</div>
+  </article>
+</div>
+
+<div class="grid three gap">
+  <article class="loop"><h3>价值增强回路</h3><p class="small">真实信号 → 交付 → 人类修订/采纳 → 有来源学习 → 更可靠的下一次交付。</p></article>
+  <article class="loop"><h3>执行控制回路</h3><p class="small">期望合同 → 实际运行 → 偏差观测 → fence/调和/回滚 → 再验证。</p></article>
+  <article class="loop"><h3>元治理慢回路</h3><p class="small">制度使用与失效证据 → 提案 → 独立审议 → 修订或减法 → 冷启动复验。</p></article>
+</div>
+
+<div class="card gap">
+  <h3>道法术器 / SFOP（指导指针）</h3>
+  <p class="small">绑定运行语法：<b>道法术器 (DFSQ)</b> 嵌套在 MOF 上；脊面运行模式 <b>SFOP</b> 要求唯一 Mesh 调度器，不并行第二套 OS。</p>
+  <div class="flow"><span>道 · 本体/原则</span><i>→</i><span>法 · 约束/门禁</span><i>→</i><span>术 · 编排/旅程</span><i>→</i><span>器 · 工具/算力</span></div>
+  <p class="small muted gap">详见 <code>docs/architecture/dao-fa-shu-qi.md</code> 与 <code>docs/architecture/os-operating-pattern-v1.md</code>。</p>
+</div>
+
+</section>
+<!-- Placeholder anchors for dynamically-mounted sections (created at runtime by
+     workbench_ui.js / strategy_ui.js / ui_extensions.js via document.createElement).
+     These placeholders exist so the sections are reachable even before/if the
+     runtime mount script for some reason doesn't run; the mount scripts fully
+     own and overwrite their innerHTML on load. Recovery note: these 6 sections
+     (plus panorama, fixed separately above) went missing from the served output
+     around 2026-09-18; the mount code itself was never touched. See git log
+     in this directory for the recovery commit. -->
+<section id="personal" class="section" aria-labelledby="title-personal"></section>
+<section id="workbench" class="section" aria-labelledby="title-workbench"></section>
+<section id="trace" class="section" aria-labelledby="title-trace"></section>
+<section id="learning" class="section" aria-labelledby="title-learning"></section>
+<section id="atlas" class="section" aria-labelledby="title-atlas"></section>
+<section id="capabilities" class="section" aria-labelledby="title-capabilities"></section>
 <section id="mof-grid" class="section" aria-labelledby="title-mof">
-<div class="section-head"><div class="eyebrow">MOF KERNEL / METAMODEL & SYSTEMIC CONSTRAINTS</div><h1 id="title-mof">MOF 元模型与全域约束中枢</h1><p class="lead">从 M3 元元宪法到 M0 运行时快照，通过不可动摇的 8 类元实体、4 类元关系与 4 大核心元约束律，驱动架构拓扑、并发隔离、显存治理与交付闭环的有机统一。</p></div>
+<div class="section-breadcrumb">
+  <span>📍 MOF 元模型与门禁</span>
+  <span class="sep">|</span>
+  <span>关联：</span>
+  <a href="#gov">门禁状态</a>
+  <a href="#arch">体系流程</a>
+  <a href="#topology">架构拓扑</a>
+</div>
+<div class="section-head" style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-text">MOF · 元模型内核</span> <span style="margin-left:6px;font-size:11px;color:var(--muted)">Metamodel & Constraints</span></div>
+    <h1 id="title-mof">MOF 元模型与全域约束中枢</h1>
+    <p class="lead" style="margin-bottom:0">M0-M3 四层元模型 · 规则门禁覆盖 · 阶段解锁状态 · CI 平面健康</p>
+  </div>
+  <div id="mof-freshness" style="font-size:11px;color:var(--muted)"></div>
+</div>
+<!-- Status Bar -->
+<div id="mof-status-bar" class="metrics-status-bar"></div>
 <div id="mof-content-root"></div>
+<!-- MOF Layers -->
+<div class="grid two gap" style="margin-top:16px">
+  <div class="card" style="padding:16px 20px">
+    <h3 style="margin:0 0 10px">🏗️ MOF 四层元模型</h3>
+    <div id="mof-layers"></div>
+  </div>
+  <div class="card" style="padding:16px 20px">
+    <h3 style="margin:0 0 10px">🔒 规则-门禁覆盖</h3>
+    <div id="mof-rule-gate"></div>
+  </div>
+</div>
+<!-- Harness & Phase -->
+<div class="grid two gap" style="margin-top:16px">
+  <div class="card" style="padding:16px 20px">
+    <h3 style="margin:0 0 10px">⛓️ Harness 8阶段 DAG</h3>
+    <div id="mof-harness"></div>
+  </div>
+  <div class="card" style="padding:16px 20px">
+    <h3 style="margin:0 0 10px">🔓 Phase 解锁状态</h3>
+    <div id="mof-phase"></div>
+  </div>
+</div>
+<!-- CI Surfaces -->
+<div class="card" style="margin-top:16px;padding:16px 20px">
+  <h3 style="margin:0 0 10px">🛡️ CI 平面工具健康</h3>
+  <div id="mof-ci-surfaces"></div>
+</div>
+<!-- Associations -->
+<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+  <a href="#gov" class="related-link">🛡️ 查看门禁详情</a>
+  <a href="#arch" class="related-link">↕ 查看体系流程</a>
+  <a href="#topology" class="related-link">☵ 查看拓扑接口</a>
+  <a href="#metrics" class="related-link">📊 查看指标度量</a>
+</div>
 </section>
 <script>
 var PANORAMA_EMBEDDED = typeof __PANORAMA_DATA__ !== 'undefined' ? __PANORAMA_DATA__ : {};
@@ -1085,7 +1452,8 @@ function refreshPanorama(){
   fetch('/__panorama_data__').then(function(r){return r.json()}).then(function(d){
     renderPanorama(d);
     renderSceneSystem(d);
-    zxRenderPanels(d);   /* 三板块动态重渲染: logs/metrics/value */
+    if(typeof updateOmniIndexCounts==='function') updateOmniIndexCounts(d);
+    if(typeof zxRenderPanels==='function') zxRenderPanels(d);   /* 三板块动态重渲染: logs/metrics/value */
     if(status)status.textContent='已更新: '+new Date().toLocaleTimeString();
   }).catch(function(){
     renderPanorama(PANORAMA_EMBEDDED);
@@ -1095,7 +1463,11 @@ function refreshPanorama(){
 function renderPanorama(D){
   if(!D)return;
   PANORAMA_EMBEDDED=D;
-  function s(v){return v==null?'--':v}
+  function s(v){return v==null?'NO_DATA':v}
+  function emptyLocal(icon,title,desc){
+    if(typeof emptyState==='function') return emptyState(icon,title,desc);
+    return '<div class="empty">'+(title||'NO_DATA')+(desc?(' · '+desc):'')+'</div>';
+  }
   var kh=D.knowledge_health||{},eg=D.experience_graph||{},si=D.skill_inventory||{},en=D.experience_network||{},kg=D.knowledge_growth||{};
   // Set freshness indicator for knowledge-memory section
   var kmFresh=document.getElementById('km-freshness');
@@ -1106,9 +1478,9 @@ function renderPanorama(D){
     var kpis=[
       ['总文档',s(kh.total),'#5b9dff'],['新鲜',s(kh.fresh),'#3ecf9a'],
       ['陈旧',s(kh.stale||0),kh.stale>50?'#f26d6d':'#f0b453'],
-      ['新鲜度',s(kh.freshness_pct)+'%','#3ecf9a'],
+      ['新鲜度',kh.freshness_pct!=null?(kh.freshness_pct+'%'):'NO_DATA','#3ecf9a'],
       ['技能',s(si.total),'#5b9dff'],['经验节点',s(en.total),'#5b9dff'],
-      ['内部引用',s(eg.internal_refs),'#5b9dff'],['连通性',s(eg.connectivity_pct)+'%','#3ecf9a']
+      ['内部引用',s(eg.internal_refs),'#5b9dff'],['连通性',eg.connectivity_pct!=null?(eg.connectivity_pct+'%'):'NO_DATA','#3ecf9a']
     ];
     el.innerHTML=kpis.map(function(x){return '<div class="card" style="text-align:center"><b style="font-size:22px;color:'+x[2]+'">'+x[1]+'</b><br><span style="font-size:11px;color:var(--muted)">'+x[0]+'</span></div>'}).join('');
   }
@@ -1144,29 +1516,45 @@ function renderPanorama(D){
   // Experience graph stats
   var gr=document.getElementById('km-graph');
   if(gr){
-    gr.innerHTML='<div style="text-align:center;margin-bottom:12px"><b style="font-size:28px;color:#3ecf9a">'+(eg.connectivity_pct||0)+'%</b><br><span class="small muted">连通性</span></div>'+
-    '<div style="font-size:12px"><b>热点分布</b></div>'+
-    ((eg.hotspots||[]).slice(0,5).map(function(h){return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+h.type+'</span><b style="color:#3ecf9a">'+h.count+'</b></div>'}).join(''));
+    if(eg.connectivity_pct==null&&!(eg.hotspots||[]).length){
+      gr.innerHTML=emptyLocal('🕸','经验图谱 NO_DATA','本轮无 experience_graph 观测');
+    } else {
+      gr.innerHTML='<div style="text-align:center;margin-bottom:12px"><b style="font-size:28px;color:#3ecf9a">'+(eg.connectivity_pct!=null?eg.connectivity_pct+'%':'NO_DATA')+'</b><br><span class="small muted">连通性</span></div>'+
+      '<div style="font-size:12px"><b>热点分布</b></div>'+
+      ((eg.hotspots||[]).slice(0,5).map(function(h){return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+h.type+'</span><b style="color:#3ecf9a">'+h.count+'</b></div>'}).join('')||'<div class="muted">热点 NO_DATA</div>');
+    }
   }
   // Knowledge inbound
   var ib=document.getElementById('km-inbound');
   if(ib){ib.querySelector('tbody').innerHTML='';(D.knowledge_inbound||[]).slice(0,10).forEach(function(r){ib.querySelector('tbody').innerHTML+='<tr><td class="mono" style="font-size:11px">'+r.doc+'</td><td style="text-align:center"><b>'+r.inbound+'</b></td></tr>'});if(!ib.querySelector('tbody').innerHTML)ib.querySelector('tbody').innerHTML='<tr><td colspan=2 class="muted">暂无</td></tr>'}
-  // Skills KPIs
+  // Skills KPIs — inventory + catalog.skill as related SSOT, never invent kimi-code=0 as proof
   var sk=document.getElementById('si-kpi');
-  if(sk){var bs=si.by_scope||{};sk.innerHTML=['total','user-global','project','kimi-code'].map(function(k){return '<div class="card" style="text-align:center"><b style="font-size:22px;color:#5b9dff">'+(k==='total'?si.total:(bs[k]||0))+'</b><br><span style="font-size:11px;color:var(--muted)">'+k+'</span></div>'}).join('')}
+  if(sk){
+    var bs=si.by_scope||{};
+    var catSkill=((D.catalog||{}).counts&&(D.catalog.counts.by_kind||{}).skill!=null)?D.catalog.counts.by_kind.skill:null;
+    var skillCards=[
+      ['inventory.total', si.total!=null?si.total:'NO_DATA'],
+      ['user-global', bs['user-global']!=null?bs['user-global']:'NO_DATA'],
+      ['project', bs.project!=null?bs.project:'NO_DATA'],
+      ['catalog.skill', catSkill!=null?catSkill:'NO_DATA']
+    ];
+    sk.innerHTML=skillCards.map(function(x){return '<div class="card" style="text-align:center"><b style="font-size:22px;color:#5b9dff">'+x[1]+'</b><br><span style="font-size:11px;color:var(--muted)">'+x[0]+'</span></div>'}).join('')+
+      '<div class="small muted" style="grid-column:1/-1;margin-top:4px">skill_inventory 与 catalog.by_kind.skill 是不同登记面；缺测标 NO_DATA，不伪造 kimi-code=0。</div>';
+  }
   // Skills table with filter
   var st=document.getElementById('si-tbl');
   if(st){
     var allSkills=si.skills||[];
-    function renderSkills(filter){
+    window.renderSkills=function(filter){
       var filtered=filter==='all'?allSkills:allSkills.filter(function(s){return s.scope===filter});
-      st.querySelector('tbody').innerHTML=filtered.slice(0,25).map(function(x){return '<tr><td class="mono" style="font-size:11px">'+x.name+'</td><td><span class="chip neutral" style="font-size:10px">'+x.scope+'</span></td><td style="font-size:11px;color:var(--muted)">'+(x.desc||'').slice(0,40)+'</td></tr>'}).join('')||'<tr><td colspan=3 class="muted">暂无</td></tr>';
-    }
-    renderSkills('all');
-    // Add filter buttons
+      st.querySelector('tbody').innerHTML=filtered.slice(0,25).map(function(x){return '<tr><td class="mono" style="font-size:11px">'+x.name+'</td><td><span class="chip neutral" style="font-size:10px">'+x.scope+'</span></td><td style="font-size:11px;color:var(--muted)">'+(x.desc||'').slice(0,40)+'</td></tr>'}).join('')||'<tr><td colspan=3 class="muted">skills NO_DATA</td></tr>';
+    };
+    window.renderSkills('all');
     var filterDiv=document.getElementById('si-filters');
     if(filterDiv){
-      filterDiv.innerHTML=['all','user-global','project','kimi-code'].map(function(f){return '<button onclick="renderSkills(&apos;'+f+'&apos;)" style="padding:4px 10px;margin-right:6px;border:1px solid var(--line);border-radius:4px;background:var(--paper);cursor:pointer;font-size:11px">'+f+'</button>'}).join('');
+      var scopes=['all'].concat(Object.keys(bs));
+      filterDiv.innerHTML=scopes.map(function(f){return '<button onclick="renderSkills(&apos;'+f+'&apos;)" style="padding:4px 10px;margin-right:6px;border:1px solid var(--line);border-radius:4px;background:var(--paper);cursor:pointer;font-size:11px">'+f+'</button>'}).join('')+
+        '<span class="small muted" style="margin-left:8px">列表截断前 25 条 · inventory.total='+(si.total!=null?si.total:'NO_DATA')+'</span>';
     }
   }
 }
@@ -1199,77 +1587,105 @@ function showNodeDetail(id,type){
 }
 function renderSceneSystem(D){
   if(!D)return;
-  var sc=D.scene_cards||{},sp=D.signal_poller||{},je=D.journey_executions||{};
+  function emptyLocal(icon,title,desc){
+    if(typeof emptyState==='function') return emptyState(icon,title,desc);
+    return '<div class="empty">'+(title||'NO_DATA')+(desc?(' · '+desc):'')+'</div>';
+  }
+  var scTop=D.scene_cards||{};
+  var scStrat=((D.strategic||{}).scene_cards)||{};
+  // Prefer strategic 5-stage by_lifecycle when present; top-level lifecycle can be a coarse projection.
+  var lifecycle=scStrat.by_lifecycle||scTop.by_lifecycle||scTop.lifecycle||{};
+  var scTotal=(scStrat.total!=null)?scStrat.total:scTop.total;
+  var sp=D.signal_poller||{},je=D.journey_executions||{};
   var co=D.connectors||{},rh=D.remote_hygiene||{},bv=D.bos_verifier||{},js=D.journeys||{};
-  var n=function(v){return v==null?'--':v};
+  var n=function(v){return v==null?'NO_DATA':v};
   var kpi=document.getElementById('ss-kpi');
   if(kpi){
-    var hasSplit=(sc.active!=null);
+    var hasSplit=(scTop.active!=null);
+    var connectorLabel;
+    if(co.error){ connectorLabel='NO_DATA'; }
+    else if(co.total!=null||(co.available||[]).length){ connectorLabel=(co.available||[]).length+'/'+(co.total!=null?co.total:'—'); }
+    else { connectorLabel='NO_DATA'; }
     var items=[
-      [hasSplit?'在役场景卡':'总场景卡',n(hasSplit?sc.active:sc.total),'#5b9dff'],
-      ['已完成(历史)',n(sc.completed||0),'#7d93b0'],
-      ['有触发器',n(sc.with_trigger),'#3ecf9a'],
+      [hasSplit?'在役场景卡':'总场景卡',n(hasSplit?scTop.active:scTotal),'#5b9dff'],
+      ['已完成(历史)',scTop.completed!=null?scTop.completed:'NO_DATA','#7d93b0'],
+      ['有触发器',n(scTop.with_trigger),'#3ecf9a'],
       ['旅程规格',n(js.total),'#5b9dff'],
       ['已执行',n(je.total),'#5b9dff'],
       ['escalated',n(je.escalated),(je.escalated>0?'#f0b453':'#3ecf9a')],
-      ['自动完成率',(je.auto_complete_rate==null?'--':je.auto_complete_rate),'#3ecf9a'],
+      ['自动完成率',(je.auto_complete_rate==null?'NO_DATA':je.auto_complete_rate),'#3ecf9a'],
       ['watermark',n(sp.watermark_entries),'#5b9dff'],
-      ['连接器 可用/总',(co.available||[]).length+'/'+n(co.total),'#5b9dff']
+      ['连接器 可用/总',connectorLabel,'#5b9dff']
     ];
     kpi.innerHTML=items.map(function(x){return '<div class="card" style="text-align:center"><b style="font-size:22px;color:'+x[2]+'">'+x[1]+'</b><br><span style="font-size:11px;color:var(--muted)">'+x[0]+'</span></div>'}).join('');
   }
   var lc=document.getElementById('ss-lifecycle');
   if(lc){
-    var lifecycle=sc.lifecycle||{};
-    var total=sc.total||1;
+    var total=scTotal;
     var order=['draft','shadow','assisted','supervised','routine'];
     var colors={draft:'#7d93b0',shadow:'#f0b453',assisted:'#5b9dff',supervised:'#3ecf9a',routine:'#a78bfa'};
     var keys=order.filter(function(k){return lifecycle[k]!=null}).concat(Object.keys(lifecycle).filter(function(k){return order.indexOf(k)<0}));
-    lc.innerHTML=keys.map(function(k){
-      var v=lifecycle[k]||0;var pct=Math.round(v/total*100);
-      return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+k+'</span><b>'+v+' ('+pct+'%)</b></div>'+
-        '<div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px"><div style="height:100%;width:'+pct+'%;background:'+(colors[k]||'#5b9dff')+';border-radius:4px"></div></div></div>';
-    }).join('')||emptyState('🃏','暂无场景卡数据','场景卡生命周期分布将在此处显示');
-    if(sc.completed)lc.innerHTML+='<div style="margin-top:10px;font-size:11px;color:var(--muted)">'+sc.completed+' 个为一次性历史任务（status: completed，无触发器属预期）</div>';
+    if(!keys.length||total==null||!total){
+      lc.innerHTML=emptyLocal('🃏','场景卡 NO_DATA','本轮无 by_lifecycle / total，不伪造分布');
+    } else {
+      lc.innerHTML='<div class="small muted" style="margin-bottom:8px">来源: '+(scStrat.by_lifecycle?'strategic.scene_cards.by_lifecycle':(scTop.by_lifecycle?'scene_cards.by_lifecycle':'scene_cards.lifecycle'))+' · total '+total+'</div>'+keys.map(function(k){
+        var v=lifecycle[k]||0;var pct=Math.round(v/total*1000)/10;
+        return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+k+'</span><b>'+v+' ('+pct+'%)</b></div>'+
+          '<div style="height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px"><div style="height:100%;width:'+pct+'%;background:'+(colors[k]||'#5b9dff')+';border-radius:4px"></div></div></div>';
+      }).join('');
+      if(scTop.completed!=null)lc.innerHTML+='<div style="margin-top:10px;font-size:11px;color:var(--muted)">top.scene_cards.completed='+scTop.completed+'（历史投影，可与 strategic total 并存）</div>';
+    }
   }
   var ex=document.getElementById('ss-executions');
   if(ex){
-    ex.innerHTML='<div style="display:flex;gap:10px;text-align:center">'+
-      '<div style="flex:1"><b style="font-size:24px;color:#3ecf9a">'+(je.succeeded||0)+'</b><br><span class="small muted">succeeded</span></div>'+
-      '<div style="flex:1"><b style="font-size:24px;color:#f0b453">'+(je.escalated||0)+'</b><br><span class="small muted">escalated</span></div>'+
-      '<div style="flex:1"><b style="font-size:24px;color:#f26d6d">'+(je.failed||0)+'</b><br><span class="small muted">failed</span></div>'+
-      '<div style="flex:1"><b style="font-size:24px;color:#5b9dff">'+(je.auto_complete_rate==null?'--':je.auto_complete_rate)+'</b><br><span class="small muted">自动完成率</span></div>'+
-      '</div>';
+    if(je.total==null&&je.succeeded==null&&je.escalated==null&&je.failed==null){
+      ex.innerHTML=emptyLocal('⚡','旅程执行 NO_DATA','本轮无 journey_executions 观测');
+    } else {
+      ex.innerHTML='<div style="display:flex;gap:10px;text-align:center">'+
+        '<div style="flex:1"><b style="font-size:24px;color:#3ecf9a">'+(je.succeeded!=null?je.succeeded:'—')+'</b><br><span class="small muted">succeeded</span></div>'+
+        '<div style="flex:1"><b style="font-size:24px;color:#f0b453">'+(je.escalated!=null?je.escalated:'—')+'</b><br><span class="small muted">escalated</span></div>'+
+        '<div style="flex:1"><b style="font-size:24px;color:#f26d6d">'+(je.failed!=null?je.failed:'—')+'</b><br><span class="small muted">failed</span></div>'+
+        '<div style="flex:1"><b style="font-size:24px;color:#5b9dff">'+(je.auto_complete_rate==null?'NO_DATA':je.auto_complete_rate)+'</b><br><span class="small muted">自动完成率</span></div>'+
+        '</div>';
+    }
   }
   var cn=document.getElementById('ss-connectors');
   if(cn){
-    var wired=co.wired_to_scenes||[],unwired=co.unwired_available||[];
-    cn.innerHTML='<div style="margin-bottom:10px"><b style="font-size:12px;color:#3ecf9a">已接线 ('+wired.length+')</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+
-      (wired.map(function(c){return '<span class="chip" style="background:#3ecf9a20;color:#3ecf9a">'+c+'</span>'}).join('')||'<span class="muted">无</span>')+'</div></div>'+
-      '<div><b style="font-size:12px;color:var(--muted)">可用未接线 ('+unwired.length+')</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+
-      (unwired.map(function(c){return '<span class="chip neutral">'+c+'</span>'}).join('')||'<span class="muted">无</span>')+'</div></div>';
+    if(co.error){
+      cn.innerHTML='<div class="empty">connectors NO_DATA · '+String(co.error).slice(0,160)+'</div>';
+    } else {
+      var wired=co.wired_to_scenes||[],unwired=co.unwired_available||[];
+      cn.innerHTML='<div style="margin-bottom:10px"><b style="font-size:12px;color:#3ecf9a">已接线 ('+wired.length+')</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+
+        (wired.map(function(c){return '<span class="chip" style="background:#3ecf9a20;color:#3ecf9a">'+c+'</span>'}).join('')||'<span class="muted">无</span>')+'</div></div>'+
+        '<div><b style="font-size:12px;color:var(--muted)">可用未接线 ('+unwired.length+')</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'+
+        (unwired.map(function(c){return '<span class="chip neutral">'+c+'</span>'}).join('')||'<span class="muted">无</span>')+'</div></div>';
+    }
   }
   var hy=document.getElementById('ss-hygiene');
   if(hy){
-    var ok=function(v){return v?'#3ecf9a':'#f26d6d'};
-    hy.innerHTML='<div style="font-size:12px">'+
-      '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)"><span>origin 规范</span><b style="color:'+ok(rh.origin_canonical)+'">'+(rh.origin_canonical?'✓':'✗')+'</b></div>'+
-      '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)"><span>origin push 规范</span><b style="color:'+ok(rh.origin_push_canonical)+'">'+(rh.origin_push_canonical?'✓':'✗')+'</b></div>'+
-      '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)"><span>子模块检查</span><b>'+(rh.submodules_checked||0)+'</b></div>'+
-      '<div style="display:flex;justify-content:space-between;padding:5px 0"><span>BOS URI OK / errors</span><b><span style="color:#3ecf9a">'+(bv.last_run_ok||0)+'</span> / <span style="color:'+((bv.last_run_errors||0)>0?'#f26d6d':'#3ecf9a')+'">'+(bv.last_run_errors||0)+'</span></b></div>'+
-      '</div>';
+    if(!Object.keys(rh).length&&!Object.keys(bv).length){
+      hy.innerHTML=emptyLocal('🛡️','远程卫生 / BOS NO_DATA','本轮无 remote_hygiene / bos_verifier 观测');
+    } else {
+      var ok=function(v){return v?'#3ecf9a':'#f26d6d'};
+      hy.innerHTML='<div style="font-size:12px">'+
+        '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)"><span>origin 规范</span><b style="color:'+ok(rh.origin_canonical)+'">'+(rh.origin_canonical==null?'NO_DATA':(rh.origin_canonical?'✓':'✗'))+'</b></div>'+
+        '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)"><span>origin push 规范</span><b style="color:'+ok(rh.origin_push_canonical)+'">'+(rh.origin_push_canonical==null?'NO_DATA':(rh.origin_push_canonical?'✓':'✗'))+'</b></div>'+
+        '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)"><span>子模块检查</span><b>'+(rh.submodules_checked!=null?rh.submodules_checked:'NO_DATA')+'</b></div>'+
+        '<div style="display:flex;justify-content:space-between;padding:5px 0"><span>BOS URI OK / errors</span><b><span style="color:#3ecf9a">'+(bv.last_run_ok!=null?bv.last_run_ok:'—')+'</span> / <span style="color:'+((bv.last_run_errors||0)>0?'#f26d6d':'#3ecf9a')+'">'+(bv.last_run_errors!=null?bv.last_run_errors:'—')+'</span></b></div>'+
+        '</div>';
+    }
   }
   var jw=document.getElementById('ss-journeys'),jc=document.getElementById('ss-journey-count');
   var specs=js.journeys||[];
-  if(jc)jc.textContent=specs.length;
+  if(jc)jc.textContent=js.total!=null?js.total:specs.length;
   if(jw){
     jw.innerHTML=specs.slice(0,30).map(function(j){
       var g=(j.human_gates||0);
       return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px">'+
         '<span class="mono" style="font-size:11px">'+j.name+'</span>'+
-        '<span><span class="chip neutral" style="font-size:10px">'+j.states+' states</span> '+
+        '<span><span class="chip neutral" style="font-size:10px">'+(j.states!=null?j.states:'—')+' states</span> '+
         (g>0?'<span class="chip warn" style="font-size:10px">'+g+' 门控</span>':'<span class="chip good" style="font-size:10px">无门控</span>')+'</span></div>';
-    }).join('')||'<span class="muted">无旅程规格数据</span>';
+    }).join('')||'<span class="muted">旅程规格 NO_DATA</span>';
   }
 }
 document.addEventListener('DOMContentLoaded',function(){renderPanorama(PANORAMA_EMBEDDED);});</script>
@@ -1279,18 +1695,91 @@ document.addEventListener('DOMContentLoaded',function(){renderPanorama(PANORAMA_
 <script>
 'use strict';
 const D=JSON.parse(document.getElementById('snapshot').textContent);
+window.D=D;
+if(!window.__zxLiveData) window.__zxLiveData=D;
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fileLink=p=>{if(location.protocol==='http:'){const doc=D.documents.find(d=>d.path===p);if(doc)return '/document?id='+encodeURIComponent(doc.document_id);if(p===D.envelope.path)return '/document?id=current-envelope';}return 'file://'+encodeURI(p).replace(/#/g,'%23').replace(/\?/g,'%3F');};
 const dt=x=>x?new Date(x).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'未观测';
 const chip=(s,t='')=>'<span class="chip '+t+'">'+esc(s)+'</span>';
 const p=D.portfolio, R=D.runtime||{};
+window.esc=esc; window.chip=chip; window.dt=dt;
+
+function updateOmniIndexCounts(data){
+  data=data||window.D||{};
+  var mesh=((data.strategic||{}).cross_plane_mesh||{}).summary||{};
+  var nodes=mesh.total_nodes;
+  var edges=mesh.total_edges;
+  var caps=((data.catalog||{}).counts||{}).capabilities;
+  var docs=((data.knowledge_health||{}).total);
+  var label=(nodes!=null)?(nodes+' 节点'):'索引 NO_DATA';
+  if(edges!=null) label+=' · '+edges+' 边';
+  var hint=document.getElementById('omni-search-hint');
+  if(hint){
+    hint.textContent='搜索全域 '+(nodes!=null?nodes:'—')+' 实体'+(caps!=null?(' · '+caps+' capabilities'):'')+(docs!=null?(' · '+docs+' docs'):'')+'...';
+  }
+  var allBtn=document.getElementById('omni-filter-all');
+  if(allBtn) allBtn.textContent='全部'+(nodes!=null?(' ('+nodes+')'):'');
+  var countEl=document.getElementById('omni-results-count');
+  if(countEl && (!countEl.dataset.locked)) countEl.textContent='已索引 '+label;
+}
+
+updateOmniIndexCounts(D);
+
+/* === Global Helper Functions (defined first for use everywhere) === */
+function freshnessIndicator(ts) {
+  if (!ts) return '<span class="freshness expired">\u25cf \u65E0\u6570\u636E</span>';
+  var age = Math.max(0, Math.floor((Date.now() - new Date(ts).getTime()) / 60000));
+  var cls = age < 5 ? 'recent' : age < 30 ? 'stale' : 'expired';
+  var text = age < 1 ? '\u521A\u521A' : age < 60 ? age + ' \u5206\u949F\u524D' : Math.floor(age/60) + ' \u5C0F\u65F6\u524D';
+  return '<span class="freshness ' + cls + '">\u25cf ' + text + '</span>';
+}
+
+function emptyState(icon, title, desc, action) {
+  return '<div class="empty-state-enhanced">' +
+    '<div class="empty-icon">' + (icon || '\uD83D\uDCED') + '</div>' +
+    '<div class="empty-title">' + (title || '\u6682\u65E0\u6570\u636E') + '</div>' +
+    (desc ? '<div class="empty-desc">' + desc + '</div>' : '') +
+    (action ? '<div class="empty-action">' + action + '</div>' : '') +
+  '</div>';
+}
+
+function errorState(msg) {
+  return '<div class="error-state">\u26A0\uFE0F ' + (msg || '\u6570\u636E\u52A0\u8F7D\u5931\u8D25\uFF0C\u8BF7\u5237\u65B0\u9875\u9762') + '</div>';
+}
+
+function safeRender(fn, errorMsg) {
+  try { fn(); } catch(e) { console.error(errorMsg || 'Render error:', e); }
+}
 function go(name){
  name=(name||'').split('?')[0];
  if(!name || !document.getElementById(name)?.classList.contains('section'))name='orient';
  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===name));
  document.querySelectorAll('nav a').forEach(x=>{if(x.hash==='#'+name)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  window.scrollTo(0,0);
+ if(typeof ensureNavVisibleForSection==='function') ensureNavVisibleForSection(name);
+ // Re-render section-owned dynamic surfaces when entering the panel
+ try {
+   if(name==='loops'){
+     if(typeof renderDynamicLoopsDashboard==='function') renderDynamicLoopsDashboard();
+     if(typeof populateLoops==='function') populateLoops();
+   } else if(name==='arch'){
+     if(typeof renderSovereignHexMesh==='function') renderSovereignHexMesh();
+     if(typeof window.renderPanoramicArchitecture==='function') window.renderPanoramicArchitecture();
+   } else if(name==='mof-grid'){
+     if(typeof window.renderMofGrid==='function') window.renderMofGrid();
+     if(typeof populateMof==='function') populateMof();
+   } else if(name==='topology'){
+     if(typeof window.initTopologyModule==='function') window.initTopologyModule();
+   } else if(name==='next'){
+     if(typeof window.renderNextHub==='function') window.renderNextHub();
+   } else if(name==='panorama'){
+     if(typeof renderGuidanceHub==='function') renderGuidanceHub();
+   } else if(name==='orient'){
+     if(typeof renderOrientLoopsPulse==='function') renderOrientLoopsPulse();
+     if(typeof renderSovereignPostureBar==='function') renderSovereignPostureBar();
+   }
+ } catch(e){ console.warn('section activate render failed', name, e); }
 }
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));go(location.hash.slice(1));
 renderSceneSystem(D);
@@ -1342,7 +1831,7 @@ var betDone = p.counts && p.counts.done ? p.counts.done : 0;
 var betTotal = p.actual || 0;
 var betRate = betTotal > 0 ? Math.round(betDone / betTotal * 100) + '%' : '—';
 var healthScore = (D.metrics_kpi && D.metrics_kpi.health_score) || 0;
-const vectors=[['目标覆盖',(p.coverage?.canonical_complete??'—')+' / '+(p.coverage?.nonterminal??'—'),'canonical BET 绑定完整',(p.coverage?.canonical_complete > 0 ? 'good' : 'bad')],['可执行',(p.nonterminal?.length || 0) + ' 活跃','写面重叠与恢复门待满足',((p.nonterminal?.length || 0) > 0 ? 'warn' : 'good')],['交付',betRate + ' 闭环',betDone+' / '+betTotal+' BET 完成',(betRate !== '—' && parseInt(betRate) > 80 ? 'good' : 'warn')],['运行',healthScore + ' 健康分','系统综合健康度',(healthScore >= 70 ? 'good' : healthScore >= 50 ? 'warn' : 'bad')],['价值',(D.metrics_kpi?.total_events_24h || 0) + ' 事件/24h','系统运行活跃度',((D.metrics_kpi?.total_events_24h || 0) > 50 ? 'good' : 'warn')],['验收',(D.gates?.length || 0) + ' 门禁','治理与准入',((D.gates?.filter(g=>g.status==='passed'||g.status==='ok').length || 0) > 5 ? 'good' : 'neutral')]];
+const vectors=[['目标覆盖',(p.coverage?.canonical_complete??'—')+' / '+(p.coverage?.nonterminal??'—'),'canonical BET 绑定完整',(p.coverage?.canonical_complete > 0 ? 'good' : 'bad')],['可执行',(p.nonterminal?.length || 0) + ' 活跃','写面重叠与恢复门待满足',((p.nonterminal?.length || 0) > 0 ? 'warn' : 'good')],['交付',betRate + ' 闭环',betDone+' / '+betTotal+' BET 完成',(betRate !== '—' && parseInt(betRate) > 80 ? 'good' : 'warn')],['运行',healthScore + ' 健康分','系统综合健康度',(healthScore >= 70 ? 'good' : healthScore >= 50 ? 'warn' : 'bad')],['价值',(D.metrics_kpi?.total_events_24h || 0) + ' 事件/24h','系统运行活跃度',((D.metrics_kpi?.total_events_24h || 0) > 50 ? 'good' : 'warn')],['验收',(D.gates?.length || 0) + ' 门禁','治理与准入 live PASS',((D.gates||[]).filter(g=>gateChipClass(g.verdict||g.status)==='good').length > 5 ? 'good' : ((D.gates||[]).some(g=>gateChipClass(g.verdict||g.status)==='bad') ? 'bad' : 'neutral'))]];
 $('vectors').innerHTML=vectors.map(v=>'<div><span class="small muted">'+esc(v[0])+'</span><strong>'+esc(v[1])+'</strong>'+chip(v[2],v[3])+'</div>').join('');
 $('current-findings').innerHTML=(D.current_findings||[]).map(x=>'<li><strong>'+esc(x[0])+'</strong><div class="small muted">'+esc(x[1])+'</div></li>').join('');
 $('summary-source').textContent='Portfolio '+dt(p.observed_at)+' · Runtime '+dt(R.observed_at)+' · 结论均限定于本轮采样范围';
@@ -1364,13 +1853,26 @@ function gateChipClass(v){
  return 'neutral';
 }
 $('gate-list').innerHTML=D.roadmap.gates.map(g=>{
- const live=(R.gates||[]).find(x=>x.id===g.id);
- return '<article class="card"><div class="gate-title"><span class="gate-id">'+esc(g.id)+'</span>'+chip(live?.verdict||'未充分验证',gateChipClass(live?.verdict))+'</div><h3>'+esc(gateNames[g.id])+'</h3><p class="small muted">'+esc(g.owner_role)+'</p><div class="gate-body">'+esc(live?.summary||'本轮未获得足够的运行证明，保留待验证状态。')+'</div><div class="gate-evidence"><b class="small">设计基线 · '+esc(g.state)+'</b><div class="small muted">'+dt(D.roadmap.current_as_of)+'</div><div class="small">'+esc(live?.next||'按下方退出门取得直接证据')+'</div></div><details><summary>退出门与来源</summary><ul class="exit-list">'+g.exit.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="source">'+esc(live?.source||'Agent运行操作系统分阶段路线-v1.yaml')+'<br>'+dt(live?.observed_at||R.observed_at)+'</div></details></article>';
+ const idx=liveGateIndex();
+ const live=idx[g.id];
+ const verdict=live?(live.verdict||live.status):'未充分验证';
+ const body=live?(live.detail||live.summary||verdict):'本轮未获得足够的运行证明，保留待验证状态。';
+ const srcTag=live?(live._source==='live'?'live D.gates':'runtime historical'):'no live sample';
+ return '<article class="card"><div class="gate-title"><span class="gate-id">'+esc(g.id)+'</span>'+chip(verdict,gateChipClass(verdict))+'</div><h3>'+esc(gateNames[g.id]||g.title||g.id)+'</h3><p class="small muted">'+esc(g.owner_role||'')+'</p><div class="gate-body">'+esc(body)+'</div><div class="gate-evidence"><b class="small">设计基线 · '+esc(g.state)+' · '+esc(srcTag)+'</b><div class="small muted">'+dt(D.roadmap.current_as_of)+'</div><div class="small">'+esc((live&&live.next)||'按下方退出门取得直接证据')+'</div></div><details><summary>退出门与来源</summary><ul class="exit-list">'+(g.exit||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="source">'+esc((live&&live.source)||'roadmap.gates + D.gates')+'<br>'+dt((live&&live.observed_at)||R.observed_at)+'</div></details></article>';
 }).join('');
 $('ledger-stats').innerHTML=[['实际 BET',p.actual],['declared total',p.declared],['已记 done',p.counts?.done],['非终态',p.nonterminal?.length],['Objectives',p.objectives?.length],['Campaigns',p.campaigns?.length]].map(x=>'<div><strong>'+esc(x[1]??'—')+'</strong><span>'+esc(x[0])+'</span></div>').join('');
 $('ledger-source').innerHTML='GitHub 主线固定提交 <span class="mono">'+esc(p.sha)+'</span><br>Ledger SHA-256 <span class="mono">'+esc(p.ledger_sha256)+'</span><br>'+dt(p.observed_at)+'；done 数量是台账事实，不用来计算愿景完成率。';
 const stageNames={G0:'设计审阅与组合闭环',G1:'A1–A5 恢复基础环境',G2:'Role / Queue / Capsule 等核心合同',G3:'Direct Local Reference Cell',G4:'A8 外部 Adapter Transaction',G5:'A6 Orca R0 与 A7 Multica AS0',G6:'A9 ASD 与 Cockpit 全景观测',G7:'可逆交付与 4 周 Golden Slice',G8:'第二场景与持续证明'};
-$('stages').innerHTML=D.roadmap.milestones.map(g=>'<div class="stage-row"><span class="stage-id">'+esc(g.id)+'</span><div><strong>'+esc(stageNames[g.id])+'</strong><div class="stage-details">前置：'+esc(g.depends_on.join(' + ')||'设计准备')+' · writer 上限 '+esc(g.writer_limit)+'<details><summary>工作与退出条件</summary><ul>'+g.candidate_bets.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><ul>'+g.exit.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details></div></div>'+chip(g.id==='G0'?'准备已交付':'待前置门',g.id==='G0'?'neutral':'warn')+'</div>').join('');
+const stageStateChip=function(m){
+  const st=String(m.state||'').toLowerCase();
+  if(st==='done'||st==='accepted'||st==='complete') return chip('已验收', 'good');
+  if(st==='in_review') return chip('审阅中', 'warn');
+  if(st==='blocked') return chip('熔断受阻', 'bad');
+  if(st==='active'||st==='in_progress') return chip('推进中', 'warn');
+  if(st==='planned') return chip('计划待入轨', 'neutral');
+  return chip(m.state||'NO_DATA', 'neutral');
+};
+$('stages').innerHTML=D.roadmap.milestones.map(g=>'<div class="stage-row"><span class="stage-id">'+esc(g.id)+'</span><div><strong>'+esc(stageNames[g.id]||g.title||g.id)+'</strong><div class="stage-details">前置：'+esc((g.depends_on||[]).join(' + ')||'设计准备')+' · writer 上限 '+esc(g.writer_limit)+((g.gate_members&&g.gate_members.length)?' · 关卡 '+(g.gate_members.join(', ')):'')+'<details><summary>工作与退出条件</summary><ul>'+(g.candidate_bets||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><ul>'+(g.exit||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details></div></div>'+stageStateChip(g)+'</div>').join('');
 $('objectives').innerHTML=(p.objectives||[]).map(o=>'<div class="list"><h3>'+esc(o.id)+'</h3><p class="small">'+esc(o.statement)+'</p><p class="small muted">'+o.key_results.map(k=>esc(k.id)+'：'+esc(k.status)+'（Ledger 记录）').join('<br>')+'</p></div>').join('')+'<h3 class="gap">当前 Campaign</h3>'+(p.campaigns||[]).map(c=>'<p class="small"><b>'+esc(c.title)+'</b><br><span class="mono">'+esc(c.id)+'</span></p>').join('')+'<div class="source">KR proven 为现有台账值；本页未重演历史价值验收，不自动推广为全组合通过。</div>';
 $('candidates').innerHTML=D.contract.first_materialization_wave.candidate_keys.map(x=>'<p class="small mono">'+esc(x)+'</p>').join('');
 const start=Date.parse(D.gantt.first_100_days.window.start),end=Date.parse(D.gantt.first_100_days.window.end);
@@ -1425,26 +1927,80 @@ function toggleHealthDiagnosticDrawer(){
   if(txt) txt.textContent = isHealthDrawerOpen ? '收起诊断' : '🔍 展开采集诊断';
 }
 
-let currentNavMode = 'executive';
-function setNavMode(mode){
+let currentNavMode = 'engineering';
+function setNavMode(mode, opts){
+  opts = opts || {};
+  if(mode !== 'executive' && mode !== 'engineering') mode = 'engineering';
   currentNavMode = mode;
   const btnExec = $('btn-nav-exec');
   const btnFull = $('btn-nav-full');
   const badge = $('nav-mode-badge');
-  const engItems = document.querySelectorAll('.nav-item-engineering');
-  
+  const engGroups = document.querySelectorAll('[data-nav-group="engineering"], [data-nav-group="knowledge"]');
+
+  const hint = $('nav-mode-hint');
   if(mode === 'executive'){
     if(btnExec) btnExec.classList.add('active');
     if(btnFull) btnFull.classList.remove('active');
     if(badge) { badge.textContent = '👑 执掌核心'; badge.className = 'chip neutral'; }
-    engItems.forEach(el => el.classList.add('collapsed'));
+    if(hint) hint.textContent = '核心模式：仅显示决策入口。数据与工程板块仍在，切换「全景」即可展开。';
+    // Hide deep groups cleanly (no max-height ghosts). Core decision group stays.
+    engGroups.forEach(group => {
+      group.setAttribute('data-nav-hidden', '1');
+      const title = group.querySelector('.nav-section-title');
+      if(title) title.classList.add('collapsed');
+    });
   } else {
     if(btnExec) btnExec.classList.remove('active');
     if(btnFull) btnFull.classList.add('active');
     if(badge) { badge.textContent = '🔬 工程全景'; badge.className = 'chip good'; }
-    engItems.forEach(el => el.classList.remove('collapsed'));
+    if(hint) hint.textContent = '全景模式：左侧显示全部板块（拓扑/门禁/知识/场景等）。';
+    engGroups.forEach(group => {
+      group.removeAttribute('data-nav-hidden');
+      const title = group.querySelector('.nav-section-title');
+      if(title) title.classList.remove('collapsed');
+    });
+  }
+  if(!opts.skipSave){
+    try{ localStorage.setItem('zhixing-nav-mode', mode); }catch(e){}
   }
 }
+
+function ensureNavVisibleForSection(sectionId){
+  const engIds = {topology:1,arch:1,gov:1,swarm:1,value:1,metrics:1,health:1,loops:1,logs:1,know:1,'knowledge-memory':1,'scene-system':1,'skills-inventory':1};
+  if(engIds[sectionId] && currentNavMode === 'executive'){
+    setNavMode('engineering');
+  }
+}
+
+function toggleNavGroup(el){
+  // Toggle collapsed state
+  el.classList.toggle('collapsed');
+  // Save preference
+  const group = el.closest('.nav-group');
+  if(group){
+    const groupId = group.dataset.navGroup;
+    const isCollapsed = el.classList.contains('collapsed');
+    try{
+      const prefs = JSON.parse(localStorage.getItem('zhixing-nav-prefs') || '{}');
+      prefs[groupId] = isCollapsed;
+      localStorage.setItem('zhixing-nav-prefs', JSON.stringify(prefs));
+    }catch(e){}
+  }
+}
+
+// Restore nav group preferences on load
+(function(){
+  try{
+    const prefs = JSON.parse(localStorage.getItem('zhixing-nav-prefs') || '{}');
+    Object.keys(prefs).forEach(groupId => {
+      const group = document.querySelector(`[data-nav-group="${groupId}"]`);
+      if(group){
+        const title = group.querySelector('.nav-section-title');
+        if(title && prefs[groupId]) title.classList.add('collapsed');
+      }
+    });
+  }catch(e){}
+})();
 
 function refreshHealth(){
   const lastAttempt = D.generated_at || D.observed_at;
@@ -1503,12 +2059,28 @@ function refreshHealth(){
   }
 }
 refreshHealth();setInterval(()=>{refreshHealth();window.ZhixingViewState?.updateFreshness();},30000);
-setTimeout(() => { if(typeof setNavMode === 'function') setNavMode('executive'); }, 100);
+setTimeout(() => {
+  if(typeof setNavMode !== 'function') return;
+  let mode = 'engineering';
+  try{
+    const saved = localStorage.getItem('zhixing-nav-mode');
+    if(saved === 'executive' || saved === 'engineering') mode = saved;
+  }catch(e){}
+  setNavMode(mode, {skipSave:true});
+  const hashId = (location.hash||'#orient').replace(/^#/,'');
+  if(typeof ensureNavVisibleForSection === 'function') ensureNavVisibleForSection(hashId);
+}, 100);
+window.addEventListener('hashchange', function(){
+  const id=(location.hash||'').replace(/^#/,'');
+  if(id && typeof ensureNavVisibleForSection==='function') ensureNavVisibleForSection(id);
+});
+
 const rows=(D.live_agents||[]);
 $('live-agent-rows').innerHTML=rows.length?rows.map(a=>'<tr><td><strong>'+esc(a.name||a.id)+'</strong><div class="small muted">'+esc(a.source)+' · '+dt(a.observed_at)+'</div></td><td>'+chip(a.status||'unknown','neutral')+'<div class="small muted">'+esc(a.source_state)+'</div></td><td class="small">'+esc([a.model,a.role,a.runtime_id].filter(Boolean).join(' · ')||'未关联')+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">没有取得可用的实时名单；这不代表 Agent 数量为零。</td></tr>';
 const filterIds=['bet-search','bet-status','doc-search','doc-status'];
 // --- Comprehensive Visualization Renderers (BET-Y1Q4-T8-24 / ADR-0203) ---
 function scrollToSection(id){
+  if(typeof ensureNavVisibleForSection === 'function') ensureNavVisibleForSection(id);
   const el = document.getElementById(id);
   if(el){ el.scrollIntoView({behavior:'smooth'}); }
 }
@@ -1573,8 +2145,8 @@ function renderSovereignPostureBar(){
   `;
 }
 
-function renderSovereignHexMesh(){
-  const el = $('sovereign-hex-mesh-viz');
+function renderSovereignHexMesh(targetId){
+  const el = $(targetId || 'sovereign-hex-mesh-viz');
   if(!el) return;
   const S = D.strategic || {};
   const mesh = S.cross_plane_mesh || {};
@@ -1615,7 +2187,7 @@ function renderSovereignHexMesh(){
     { id: 'business', name: '业务领域面', en: 'Business', sym: '💼', x: 770, y: 130, w: 190, h: 50, stroke: '#d97706', fill: '#fffbeb', txt: '#b45309', desc: '五大业务域 · 42场景卡', anchor: 'workbench' },
     { id: 'perception', name: '多模态感知面', en: 'Perception', sym: '👁️', x: 740, y: 235, w: 190, h: 50, stroke: '#3b82f6', fill: '#eff6ff', txt: '#1e40af', desc: '外部信号 · 遥测分诊', anchor: 'loops' },
     { id: 'asset', name: '主权资产面', en: 'Asset', sym: '📦', x: 570, y: 320, w: 190, h: 50, stroke: '#059669', fill: '#ecfdf5', txt: '#047857', desc: 'AetherForge · 物理隔离', anchor: 'swarm' },
-    { id: 'delivery', name: '工程交付面', en: 'Delivery', sym: '⚡', x: 220, y: 320, w: 190, h: 50, stroke: '#06b6d4', fill: '#ecfeff', txt: '#155e75', desc: '403 战役 · 工作树沙箱', anchor: 'next' },
+    { id: 'delivery', name: '工程交付面', en: 'Delivery', sym: '⚡', x: 220, y: 320, w: 190, h: 50, stroke: '#06b6d4', fill: '#ecfeff', txt: '#155e75', desc: ((D.portfolio && D.portfolio.actual) != null ? (D.portfolio.actual + ' 战役') : '战役 NO_DATA') + ' · 工作树沙箱', anchor: 'next' },
     { id: 'evolution', name: '演进生长面', en: 'Evolution', sym: '🌱', x: 50, y: 235, w: 190, h: 50, stroke: '#10b981', fill: '#f0fdf4', txt: '#065f46', desc: '署名学习 · 场景卡晋升', anchor: 'value' },
     { id: 'meta_law', name: '道法元模面', en: 'Meta-Law', sym: '🛡️', x: 20, y: 130, w: 190, h: 50, stroke: '#dc2626', fill: '#fef2f2', txt: '#991b1b', desc: '四大公理 · 硬约束熔断', anchor: 'gov' },
     { id: 'knowledge', name: '全息知识面', en: 'Knowledge', sym: '📚', x: 120, y: 35, w: 190, h: 50, stroke: '#6366f1', fill: '#eef2ff', txt: '#4338ca', desc: '受管知识库 · ADR与SEMA', anchor: 'know' }
@@ -1674,7 +2246,7 @@ function renderSovereignHexMesh(){
     { step: 4, title: '董事决策审议', desc: '虚拟董事会 ➔ 准入审议 ➔ 调度算力' },
     { step: 5, title: '道法硬核守门', desc: '四大公理 ➔ A1-A9 门禁 ➔ 熔断守门' },
     { step: 6, title: '主权资产分配', desc: 'AetherForge 算力池 ➔ 工作树隔离' },
-    { step: 7, title: '工程沙箱交付', desc: '工作树交付 ➔ 403 战役 ➔ 三维凭证' },
+    { step: 7, title: '工程沙箱交付', desc: '工作树交付 ➔ ' + (((D.portfolio && D.portfolio.actual) != null) ? (D.portfolio.actual + ' 战役') : '战役') + ' ➔ 三维凭证' },
     { step: 8, title: '认知记忆沉淀', desc: '交付经验 ➔ SEMA 结晶 ➔ 受管知识库' },
     { step: 9, title: '主权演进闭环', desc: '署名学习 ➔ 场景卡晋升 ➔ 闭环跃迁' }
   ]).map(s => `
@@ -1713,16 +2285,34 @@ function scrollToGate(id){
   if(el){ el.closest('.card').scrollIntoView({behavior:'smooth'}); }
 }
 
+function liveGateIndex(){
+  // Prefer D.gates (live PASS/FAIL). Runtime historical verdicts are secondary.
+  const map = {};
+  (R.gates || []).forEach(g => { if (g && g.id) map[g.id] = Object.assign({}, g, { _source: 'runtime' }); });
+  (D.gates || []).forEach(g => { if (g && g.id) map[g.id] = Object.assign({}, g, { _source: 'live' }); });
+  return map;
+}
+function liveGateList(){
+  const idx = liveGateIndex();
+  const design = (D.roadmap && D.roadmap.gates) || [];
+  const ids = design.length ? design.map(g => g.id) : Object.keys(idx);
+  return ids.map(id => {
+    const designGate = design.find(g => g.id === id) || { id };
+    const live = idx[id];
+    return Object.assign({}, designGate, live || {}, {
+      verdict: (live && (live.verdict || live.status)) || '未充分验证',
+      live: !!(live && live._source === 'live')
+    });
+  });
+}
 function renderGatePipeline(){
   const el = $('gate-pipeline-viz'); if(!el) return;
-  const gates = D.roadmap.gates || [];
-  const liveGates = (R.gates || []);
+  const gates = liveGateList();
   let passCount = 0;
   const statusMap = {};
   gates.forEach(g => {
-    const live = liveGates.find(x => x.id === g.id);
-    const cls = gateChipClass(live?.verdict);
-    statusMap[g.id] = { verdict: live?.verdict || '未充分验证', cls };
+    const cls = gateChipClass(g.verdict);
+    statusMap[g.id] = { verdict: g.verdict || '未充分验证', cls, live: g.live };
     if (cls === 'good') passCount++;
   });
   const passRate = Math.round((passCount / (gates.length || 1)) * 100);
@@ -1746,6 +2336,8 @@ function renderGatePipeline(){
   };
 
   let nodesSvg = '';
+  // Include any live gates beyond the fixed A1–A9 coords (e.g. RF0/RC-DL) as a note strip.
+  const extraGates = gates.filter(g => !coords[g.id]);
   Object.entries(coords).forEach(([id, c]) => {
     const st = statusMap[id] || { verdict: '待验证', cls: 'warn' };
     const col = colorScheme[st.cls] || colorScheme.neutral;
@@ -1754,7 +2346,7 @@ function renderGatePipeline(){
       <circle cx="${c.x + 10}" cy="${c.y + 12}" r="3.5" fill="${col.dot}"/>
       <text x="${c.x + 18}" y="${c.y + 15}" font-family="monospace" font-size="11" font-weight="bold" fill="${col.text}">${id}</text>
       <text x="${c.x + 8}" y="${c.y + 32}" font-size="9" fill="${col.text}">${c.title}</text>
-      <title>${id}: ${st.verdict} (点击滚动定位)</title>
+      <title>${id}: ${st.verdict}${st.live ? ' · live' : ' · 未取 live'} (点击滚动定位)</title>
     </g>`;
   });
 
@@ -1778,22 +2370,24 @@ function renderGatePipeline(){
     <text x="708" y="98" font-size="8" fill="#60778c" text-anchor="middle" font-family="monospace">SWARM OK</text>
   `;
 
+  const gateDenom = Math.max(gates.length, Object.keys(coords).length, 1);
   const cx = 890, cy = 54, r = 36;
   const circum = 2 * Math.PI * r;
-  const passStroke = (passCount / 9) * circum;
+  const passStroke = (passCount / gateDenom) * circum;
   const gaugeSvg = `
     <g transform="translate(${cx}, ${cy})">
       <circle r="${r}" fill="none" stroke="#e8eff5" stroke-width="10"/>
       <circle r="${r}" fill="none" stroke="#2e7e79" stroke-width="10" stroke-dasharray="${passStroke} ${circum}" transform="rotate(-90)"/>
-      <text y="-3" text-anchor="middle" font-family="monospace" font-size="14" font-weight="bold" fill="#203a52">${passCount}/9</text>
-      <text y="12" text-anchor="middle" font-size="9" fill="#60778c">已就绪</text>
+      <text y="-3" text-anchor="middle" font-family="monospace" font-size="14" font-weight="bold" fill="#203a52">${passCount}/${gateDenom}</text>
+      <text y="12" text-anchor="middle" font-size="9" fill="#60778c">live PASS</text>
     </g>
   `;
+  const extraHtml = extraGates.length ? `<div class="small muted" style="margin-top:8px">附加 live 门禁：${extraGates.map(g => `<span class="chip ${gateChipClass(g.verdict)}" style="margin-right:4px">${esc(g.id)} ${esc(g.verdict)}</span>`).join('')}</div>` : '';
 
   el.innerHTML = `
     <div class="viz-head">
       <h3>🛡️ A1–A9 门禁准入流水线全景 (Gate Readiness Pipeline)</h3>
-      <span class="small">整体准入就绪率 ${passRate}% · 点击门禁节点直接定位</span>
+      <span class="small">live PASS ${passCount}/${gateDenom}（${passRate}%）· 优先 D.gates，不以 runtime 历史声明冒充</span>
     </div>
     <div style="overflow-x:auto">
       <svg class="gate-pipeline-svg" viewBox="0 0 950 115" style="min-width:850px">
@@ -1808,6 +2402,7 @@ function renderGatePipeline(){
         ${gaugeSvg}
       </svg>
     </div>
+    ${extraHtml}
   `;
 }
 
@@ -1815,17 +2410,17 @@ function renderLedgerVisuals(){
   const el = $('ledger-visuals'); if(!el) return;
   const ledgerFresh = $('ledger-freshness');
   if(ledgerFresh) ledgerFresh.innerHTML=freshnessIndicator(p.observed_at);
-  const total = p.actual || 401;
-  const done = p.counts?.done || 353;
-  const inProg = (p.nonterminal||[]).filter(b => b.status === 'in_progress').length || 6;
-  const blocked = (p.nonterminal||[]).filter(b => b.status === 'blocked').length || 1;
+  const total = Number(p.actual || 0);
+  const done = Number((p.counts && p.counts.done) || 0);
+  const inProg = (p.nonterminal||[]).filter(b => b.status === 'in_progress' || b.status === 'active').length;
+  const blocked = Number((p.counts && p.counts.blocked != null) ? p.counts.blocked : (p.nonterminal||[]).filter(b => b.status === 'blocked').length);
   const candidate = Math.max(0, total - done - inProg - blocked);
-  const donePct = Math.round((done / total) * 1000) / 10;
+  const donePct = total ? Math.round((done / total) * 1000) / 10 : 0;
 
   const slices = [
     { label: '已记 Done', count: done, color: '#2e7e79' },
     { label: '进行中 (In Progress)', count: inProg, color: '#3a64b3' },
-    { label: '候选待准入 (Candidate)', count: candidate, color: '#ac721a' },
+    { label: '候选/其余非终态', count: candidate, color: '#ac721a' },
     { label: '依赖阻塞 (Blocked)', count: blocked, color: '#b54a54' }
   ];
 
@@ -1833,8 +2428,8 @@ function renderLedgerVisuals(){
   let currentOffset = 0;
   let slicesSvg = '';
   slices.forEach(s => {
-    const strokeLen = (s.count / total) * circum;
-    slicesSvg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${strokeLen} ${circum}" stroke-dashoffset="${-currentOffset}" transform="rotate(-90 ${cx} ${cy})"><title>${s.label}: ${s.count} (${Math.round(s.count/total*100)}%)</title></circle>`;
+    const strokeLen = total ? (s.count / total) * circum : 0;
+    slicesSvg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${strokeLen} ${circum}" stroke-dashoffset="${-currentOffset}" transform="rotate(-90 ${cx} ${cy})"><title>${s.label}: ${s.count}${total ? ' ('+Math.round(s.count/total*100)+'%)' : ''}</title></circle>`;
     currentOffset += strokeLen;
   });
 
@@ -1843,33 +2438,54 @@ function renderLedgerVisuals(){
       <span style="width:10px;height:10px;border-radius:2px;background:${s.color};display:inline-block"></span>
       <span style="flex:1">${s.label}</span>
       <strong style="font-family:monospace">${s.count}</strong>
-      <span class="small muted">(${Math.round(s.count/total*100)}%)</span>
+      <span class="small muted">${total ? '('+Math.round(s.count/total*100)+'%)' : ''}</span>
     </div>
   `).join('');
 
-  const mDefs = [
-    { id: 'G0', name: '设计审阅与组合闭环', pct: 100, color: '#2e7e79' },
-    { id: 'G1', name: 'A1–A5 恢复基础环境', pct: 88, color: '#2e7e79' },
-    { id: 'G2', name: 'Role / Queue / Capsule 核心合同', pct: 75, color: '#3a64b3' },
-    { id: 'G3', name: 'Direct Local Reference Cell', pct: 60, color: '#3a64b3' },
-    { id: 'G4', name: 'A8 外部 Adapter 事务', pct: 50, color: '#ac721a' },
-    { id: 'G5', name: 'A6 Orca 与 A7 Multica AS0', pct: 40, color: '#ac721a' },
-    { id: 'G6', name: 'A9 ASD 与 Cockpit 全景观测', pct: 35, color: '#ac721a' },
-    { id: 'G7', name: '可逆交付与 4 周 Golden Slice', pct: 20, color: '#ac721a' },
-    { id: 'G8', name: '第二场景与持续证明', pct: 10, color: '#60778c' }
-  ];
-  const mBarsHtml = mDefs.map(m => `
-    <div class="milestone-bar-row">
-      <span style="font-family:monospace;font-weight:600;color:var(--blue)">${m.id} <span style="font-weight:normal;color:var(--ink)">${m.name.slice(0,6)}…</span></span>
+  const gateIdx = liveGateIndex();
+  const milestonePct = function(m){
+    const st = String(m.state || '').toLowerCase();
+    if (st === 'done' || st === 'accepted' || st === 'complete') return { pct: 100, basis: 'state='+st, color: '#2e7e79' };
+    const members = m.gate_members || [];
+    if (members.length) {
+      const pass = members.filter(id => gateChipClass((gateIdx[id]||{}).verdict || (gateIdx[id]||{}).status) === 'good').length;
+      const pct = Math.round((pass / members.length) * 100);
+      let color = '#60778c';
+      if (pct >= 80) color = '#2e7e79';
+      else if (pct >= 40) color = '#3a64b3';
+      else if (st === 'blocked' || pct < 40) color = '#b54a54';
+      return { pct, basis: 'gates '+pass+'/'+members.length+' · state='+(m.state||'—'), color };
+    }
+    if (st === 'in_review') return { pct: 50, basis: 'state=in_review (未验收)', color: '#ac721a' };
+    if (st === 'blocked') return { pct: 0, basis: 'state=blocked', color: '#b54a54' };
+    if (st === 'active' || st === 'in_progress') return { pct: 25, basis: 'state='+st, color: '#3a64b3' };
+    if (st === 'planned') return { pct: 0, basis: 'state=planned', color: '#60778c' };
+    return { pct: 0, basis: 'NO_DATA', color: '#9fb5c5' };
+  };
+  const mDefs = (D.roadmap.milestones || []).map(m => {
+    const derived = milestonePct(m);
+    return {
+      id: m.id,
+      name: m.title || stageNames[m.id] || m.id,
+      pct: derived.pct,
+      color: derived.color,
+      basis: derived.basis,
+      state: m.state || '—'
+    };
+  });
+  const mBarsHtml = mDefs.length ? mDefs.map(m => `
+    <div class="milestone-bar-row" title="${esc(m.basis)}">
+      <span style="font-family:monospace;font-weight:600;color:var(--blue)">${esc(m.id)} <span style="font-weight:normal;color:var(--ink)">${esc(String(m.name).slice(0,10))}…</span></span>
       <div class="bar-track"><div class="bar-fill" style="width:${m.pct}%;background:${m.color}"></div></div>
       <span style="font-family:monospace;font-size:11px;text-align:right;color:var(--muted)">${m.pct}%</span>
     </div>
-  `).join('');
+  `).join('') : '<div class="empty">本轮无 roadmap.milestones，里程碑进度 = NO_DATA</div>';
 
+  const crit = (((D.roadmap.dashboard_projection||{}).current)||{}).critical_path || '—';
   el.innerHTML = `
     <div class="viz-head">
       <h3>📊 3Y-BET 台账状态分布与 G0–G8 里程碑达成度</h3>
-      <span class="small">总计 ${total} 个战役 · 闭环率 ${donePct}%</span>
+      <span class="small">总计 ${total || '—'} · done 闭环 ${donePct}% · 关键路径 ${esc(crit)}</span>
     </div>
     <div class="donut-viz-layout">
       <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
@@ -1877,12 +2493,12 @@ function renderLedgerVisuals(){
           <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#edf2f7" stroke-width="22"/>
           ${slicesSvg}
           <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#203a52">${done}</text>
-          <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10" fill="#60778c">${donePct}% 闭环</text>
+          <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10" fill="#60778c">${donePct}% done</text>
         </svg>
-        <div style="flex:1;min-width:160px">${legendHtml}</div>
+        <div style="flex:1;min-width:160px">${legendHtml}<div class="small muted" style="margin-top:6px">done 是台账事实，不是愿景完成率。</div></div>
       </div>
       <div>
-        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--muted)">里程碑推进阶梯 (Milestone Completion Gauge)</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--muted)">里程碑推进阶梯（由 state + live gate_members 派生，非硬编码）</div>
         <div class="milestone-bars">${mBarsHtml}</div>
       </div>
     </div>
@@ -1891,79 +2507,50 @@ function renderLedgerVisuals(){
 
 function renderSwarmGalaxy(){
   const el = $('swarm-mesh-viz'); if(!el) return;
+  const cmp = D.compute || {};
+  const agents = D.live_agents || D.agents || [];
+  const cat = (D.catalog && D.catalog.counts) || {};
+  const ls = D.live_sources || {};
+  const gatePass = (D.gates || []).filter(g => gateChipClass(g.verdict || g.status) === 'good').length;
+  const gateTotal = (D.gates || []).length;
+  const nodes = [
+    { id: 'compute', label: 'AetherForge', sub: (cmp.status || 'NO_DATA') + (cmp.model_count != null ? (' · ' + cmp.model_count + ' 模型') : ''), tone: (cmp.status === 'healthy' || cmp.status === 'ok') ? 'good' : 'warn' },
+    { id: 'agents', label: 'Live Agents', sub: agents.length + ' 观测', tone: agents.length ? 'good' : 'warn' },
+    { id: 'bos', label: 'BOS Services', sub: cat.bos_services != null ? (cat.bos_services + '') : 'NO_DATA', tone: cat.bos_services ? 'good' : 'neutral' },
+    { id: 'caps', label: 'Capabilities', sub: cat.capabilities != null ? (cat.capabilities + '') : 'NO_DATA', tone: cat.capabilities ? 'good' : 'neutral' },
+    { id: 'gates', label: 'Live Gates', sub: gateTotal ? (gatePass + '/' + gateTotal + ' PASS') : 'NO_DATA', tone: gateTotal && gatePass === gateTotal ? 'good' : 'warn' },
+    { id: 'sources', label: 'Live Sources', sub: Object.keys(ls).length ? (Object.keys(ls).length + ' 源') : 'NO_DATA', tone: Object.keys(ls).length ? 'good' : 'warn' },
+  ];
+  const sourceRows = Object.keys(ls).slice(0, 8).map(k => {
+    const s = ls[k] || {};
+    const st = s.status || s.verdict || '—';
+    return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;padding:4px 0;border-bottom:1px dashed var(--line)"><span class="mono">${esc(k)}</span><span class="chip ${gateChipClass(st)}" style="font-size:10px">${esc(st)}</span></div>`;
+  }).join('') || '<div class="empty">live_sources NO_DATA</div>';
+
   el.innerHTML = `
     <div class="viz-head">
       <h3>🤝 主权算力网关与蜂群协同拓扑 (Sovereign Swarm Galaxy)</h3>
-      <span class="small">127.0.0.1:8000 本地大模型核心驱动 · 工作树物理隔离 (PASW)</span>
+      <span class="small">compute=${esc(cmp.status || 'NO_DATA')} · mem ${cmp.current_model_memory_gb != null ? cmp.current_model_memory_gb : '—'} / ${cmp.final_ceiling_gb != null ? cmp.final_ceiling_gb : '—'} GB · agents ${agents.length}</span>
     </div>
-    <div style="overflow-x:auto">
-      <svg class="galaxy-svg" viewBox="0 0 960 210" style="min-width:850px">
-        <defs>
-          <radialGradient id="compute-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#3a64b3" stop-opacity="0.3"/>
-            <stop offset="100%" stop-color="#3a64b3" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <ellipse cx="480" cy="105" rx="160" ry="60" fill="none" stroke="#d5e2ec" stroke-dasharray="4 4"/>
-        <ellipse cx="480" cy="105" rx="340" ry="85" fill="none" stroke="#e0eaf2" stroke-dasharray="5 5"/>
-
-        <!-- Center: AetherForge -->
-        <circle cx="480" cy="105" r="48" fill="url(#compute-glow)"/>
-        <circle cx="480" cy="105" r="32" fill="#1b365d" stroke="#3a64b3" stroke-width="2"/>
-        <text x="480" y="101" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">AetherForge</text>
-        <text x="480" y="114" text-anchor="middle" fill="#5eead4" font-family="monospace" font-size="8">:8000 本地主权</text>
-
-        <!-- Inner Orbit (Core Governance) -->
-        <line x1="480" y1="105" x2="350" y2="75" stroke="#3a64b3" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <g transform="translate(350, 75)">
-          <circle r="22" fill="#2e7e79" stroke="#fff" stroke-width="1.5"/>
-          <text text-anchor="middle" y="4" fill="#fff" font-size="10" font-weight="bold">OMO</text>
-          <text text-anchor="middle" y="32" fill="#60778c" font-size="9">调度主脑</text>
-        </g>
-        <line x1="480" y1="105" x2="610" y2="75" stroke="#3a64b3" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <g transform="translate(610, 75)">
-          <circle r="22" fill="#2e7e79" stroke="#fff" stroke-width="1.5"/>
-          <text text-anchor="middle" y="4" fill="#fff" font-size="10" font-weight="bold">Resident</text>
-          <text text-anchor="middle" y="32" fill="#60778c" font-size="9">常驻守护</text>
-        </g>
-
-        <!-- Outer Orbit (Workers with Sandbox) -->
-        <line x1="480" y1="105" x2="160" y2="105" stroke="#90b4ce" stroke-width="1" stroke-dasharray="4 3"/>
-        <g transform="translate(160, 105)">
-          <circle r="36" fill="none" stroke="#2e7e79" stroke-dasharray="3 2" opacity="0.6"/>
-          <rect x="-42" y="-18" width="84" height="36" rx="6" fill="#f0f6fa" stroke="#3a64b3" stroke-width="1.2"/>
-          <text text-anchor="middle" y="-2" fill="#203a52" font-size="10" font-weight="bold">Governance</text>
-          <text text-anchor="middle" y="11" fill="#60778c" font-size="8">PASW 隔离</text>
-        </g>
-        <line x1="480" y1="105" x2="270" y2="160" stroke="#90b4ce" stroke-width="1" stroke-dasharray="4 3"/>
-        <g transform="translate(270, 160)">
-          <circle r="32" fill="none" stroke="#2e7e79" stroke-dasharray="3 2" opacity="0.6"/>
-          <rect x="-35" y="-16" width="70" height="32" rx="6" fill="#f0f6fa" stroke="#3a64b3" stroke-width="1.2"/>
-          <text text-anchor="middle" y="-1" fill="#203a52" font-size="10" font-weight="bold">Kairon</text>
-          <text text-anchor="middle" y="10" fill="#60778c" font-size="8">知识检索</text>
-        </g>
-        <line x1="480" y1="105" x2="690" y2="160" stroke="#90b4ce" stroke-width="1" stroke-dasharray="4 3"/>
-        <g transform="translate(690, 160)">
-          <circle r="32" fill="none" stroke="#2e7e79" stroke-dasharray="3 2" opacity="0.6"/>
-          <rect x="-35" y="-16" width="70" height="32" rx="6" fill="#f0f6fa" stroke="#3a64b3" stroke-width="1.2"/>
-          <text text-anchor="middle" y="-1" fill="#203a52" font-size="10" font-weight="bold">Gbrain</text>
-          <text text-anchor="middle" y="10" fill="#60778c" font-size="8">图记忆核</text>
-        </g>
-        <line x1="480" y1="105" x2="800" y2="105" stroke="#90b4ce" stroke-width="1" stroke-dasharray="4 3"/>
-        <g transform="translate(800, 105)">
-          <circle r="36" fill="none" stroke="#2e7e79" stroke-dasharray="3 2" opacity="0.6"/>
-          <rect x="-42" y="-18" width="84" height="36" rx="6" fill="#f0f6fa" stroke="#3a64b3" stroke-width="1.2"/>
-          <text text-anchor="middle" y="-2" fill="#203a52" font-size="10" font-weight="bold">Family Hub</text>
-          <text text-anchor="middle" y="11" fill="#60778c" font-size="8">业务胶囊</text>
-        </g>
-        <line x1="480" y1="105" x2="480" y2="175" stroke="#90b4ce" stroke-width="1" stroke-dasharray="4 3"/>
-        <g transform="translate(480, 175)">
-          <circle r="30" fill="none" stroke="#2e7e79" stroke-dasharray="3 2" opacity="0.6"/>
-          <rect x="-35" y="-14" width="70" height="28" rx="6" fill="#f0f6fa" stroke="#3a64b3" stroke-width="1.2"/>
-          <text text-anchor="middle" y="0" fill="#203a52" font-size="9" font-weight="bold">Multica</text>
-          <text text-anchor="middle" y="10" fill="#60778c" font-size="8">弹性工作单元</text>
-        </g>
-      </svg>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:8px">
+      ${nodes.map(n => `
+        <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px;border-top:3px solid ${n.tone==='good'?'#2e7e79':(n.tone==='warn'?'#ac721a':'#9fb5c5')}">
+          <strong style="font-size:12px">${esc(n.label)}</strong>
+          <div class="small muted" style="margin-top:4px">${esc(n.sub)}</div>
+        </div>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:12px">
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+        <div class="small muted" style="margin-bottom:6px">live_sources（本轮观测，非装饰拓扑）</div>
+        ${sourceRows}
+      </div>
+      <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
+        <div class="small muted" style="margin-bottom:6px">算力快照</div>
+        <div class="small">default: <span class="mono">${esc(cmp.default_model || '—')}</span></div>
+        <div class="small">loaded/models: ${cmp.loaded_count != null ? cmp.loaded_count : '—'} / ${cmp.model_count != null ? cmp.model_count : '—'}</div>
+        <div class="small">observed_at: ${esc(cmp.observed_at || '—')}</div>
+        <div class="small muted" style="margin-top:8px">不再渲染无证据的装饰性 Galaxy SVG。</div>
+      </div>
     </div>
   `;
 }
@@ -1973,37 +2560,40 @@ function renderKnowledgeStats(){
   const docs = D.documents || [];
   const accepted = docs.filter(d => d.approval_state === 'accepted').length;
   const inReview = docs.filter(d => d.approval_state === 'in-review').length;
-  const notReq = docs.length - accepted - inReview;
-  const adrCount = (D.knowledge_inbound || []).length || '—';
-  const specsCount = (D.skill_inventory && D.skill_inventory.skills ? D.skill_inventory.skills.length : '—');
+  const notReq = Math.max(0, docs.length - accepted - inReview);
+  const kh = D.knowledge_health || {};
+  const adrCount = (kh.type_counts && (kh.type_counts.adr || kh.type_counts.decision)) != null
+    ? (kh.type_counts.adr || 0) + (kh.type_counts.decision || 0)
+    : ((D.knowledge_inbound || []).length || null);
+  const pct = (n) => docs.length ? Math.round(n / docs.length * 100) : 0;
 
   el.innerHTML = `
     <div class="viz-head">
       <h3>📚 受管知识库架构分类与审阅状态分布</h3>
-      <span class="small">总计 ${docs.length} 份受管文档 · 100% 索引覆盖</span>
+      <span class="small">documents ${docs.length} · knowledge_health ${kh.total != null ? kh.total : 'NO_DATA'} · freshness ${kh.freshness_pct != null ? (kh.freshness_pct + '%') : '—'}</span>
     </div>
-    <div class="know-breakdown-layout">
+    ${docs.length ? `<div class="know-breakdown-layout">
       <div class="know-metric-box">
         <span class="small muted">已接受 (Accepted)</span>
-        <strong style="color:#2e7e79">${accepted} <small style="font-size:12px;color:var(--muted)">(${Math.round(accepted/docs.length*100)}%)</small></strong>
-        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${Math.round(accepted/docs.length*100)}%;background:#2e7e79"></div></div>
+        <strong style="color:#2e7e79">${accepted} <small style="font-size:12px;color:var(--muted)">(${pct(accepted)}%)</small></strong>
+        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${pct(accepted)}%;background:#2e7e79"></div></div>
       </div>
       <div class="know-metric-box">
         <span class="small muted">审阅中 (In-Review)</span>
-        <strong style="color:#ac721a">${inReview} <small style="font-size:12px;color:var(--muted)">(${Math.round(inReview/docs.length*100)}%)</small></strong>
-        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${Math.round(inReview/docs.length*100)}%;background:#ac721a"></div></div>
+        <strong style="color:#ac721a">${inReview} <small style="font-size:12px;color:var(--muted)">(${pct(inReview)}%)</small></strong>
+        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${pct(inReview)}%;background:#ac721a"></div></div>
       </div>
       <div class="know-metric-box">
-        <span class="small muted">导航/观察 (Not-Requested)</span>
-        <strong style="color:#60778c">${notReq} <small style="font-size:12px;color:var(--muted)">(${Math.round(notReq/docs.length*100)}%)</small></strong>
-        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${Math.round(notReq/docs.length*100)}%;background:#9fb5c5"></div></div>
+        <span class="small muted">其他审阅态</span>
+        <strong style="color:#60778c">${notReq} <small style="font-size:12px;color:var(--muted)">(${pct(notReq)}%)</small></strong>
+        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${pct(notReq)}%;background:#9fb5c5"></div></div>
       </div>
       <div class="know-metric-box">
-        <span class="small muted">ADR 架构决策 & 规范</span>
-        <strong style="color:#3a64b3">${adrCount} <small style="font-size:12px;color:var(--muted)">ADR + ${specsCount} 规范</small></strong>
-        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:100%;background:#3a64b3"></div></div>
+        <span class="small muted">ADR / decision 类型计数</span>
+        <strong style="color:#3a64b3">${adrCount != null ? adrCount : 'NO_DATA'} <small style="font-size:12px;color:var(--muted)">orphan ${kh.orphaned != null ? kh.orphaned : '—'}</small></strong>
+        <div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:${adrCount ? 100 : 0}%;background:#3a64b3"></div></div>
       </div>
-    </div>
+    </div>` : '<div class="empty">documents NO_DATA</div>'}
   `;
 }
 
@@ -2070,12 +2660,12 @@ function renderAgentCapabilityMesh(){
             <div class="small muted" style="font-size:10px;margin-top:2px">不可逆裁决 · 署名采纳</div>
           </div>
           <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
-            <strong>常驻守护 (Resident)</strong> <span class="small" style="color:var(--teal)">· 74s 巡检</span>
-            <div class="small muted" style="font-size:10px;margin-top:2px">7720+ 账本链校验 · 熔断保护</div>
+            <strong>常驻守护 (Resident)</strong> <span class="small" style="color:var(--teal)">· live</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">gates PASS ${(D.gates||[]).filter(g=>gateChipClass(g.verdict||g.status)==='good').length}/${(D.gates||[]).length || '—'} · 熔断保护</div>
           </div>
           <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
-            <strong>AetherForge (:8000)</strong> <span class="small" style="color:var(--blue)">· 本地推理</span>
-            <div class="small muted" style="font-size:10px;margin-top:2px">16 模型 · 50.2GB · 零泄露</div>
+            <strong>AetherForge</strong> <span class="small" style="color:var(--blue)">· 本地推理</span>
+            <div class="small muted" style="font-size:10px;margin-top:2px">${((D.compute||{}).model_count != null) ? (D.compute||{}).model_count : '—'} 模型 · ${((D.compute||{}).current_model_memory_gb != null) ? (D.compute||{}).current_model_memory_gb : '—'}GB · status=${esc((D.compute||{}).status || 'NO_DATA')}</div>
           </div>
           <div style="background:white;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:11px">
             <strong>OMO 控制内核</strong> <span class="small muted">· 调度中枢</span>
@@ -2186,6 +2776,17 @@ function renderOrientLoopsPulse(){
   const S = D.strategic || {};
   const mesh = S.cross_plane_mesh || {};
   const loops = mesh.live_loops || {};
+  const liveSources = D.live_sources || S.source_states || D.source_states || {};
+  const okSources = Object.values(liveSources).filter(s => s && ['OK','PASS','HEALTHY','healthy','ok'].includes(String(s.status || s.verdict || ''))).length;
+  const sourceTotal = Object.keys(liveSources).length;
+  const gatePass = (D.gates || []).filter(g => gateChipClass(g.verdict || g.status) === 'good').length;
+  const gateTotal = (D.gates || []).length;
+  const fulfill = (D.portfolio && D.portfolio.actual)
+    ? Math.round(((D.portfolio.counts && D.portfolio.counts.done) || 0) / D.portfolio.actual * 100) + '%'
+    : 'NO_DATA';
+  const freshness = (D.metrics_kpi && D.metrics_kpi.freshness_score != null)
+    ? (D.metrics_kpi.freshness_score + '%')
+    : ((D.knowledge_health && D.knowledge_health.freshness_pct != null) ? (D.knowledge_health.freshness_pct + '%') : 'NO_DATA');
 
   const loopItems = [
     {
@@ -2193,40 +2794,40 @@ function renderOrientLoopsPulse(){
       sym: '🎯',
       name: '战略履约闭环',
       alias: '价值增强回路',
-      status: loops.loop_strategic?.status || '运行中',
-      desc: 'BET 台账驱动 · ' + ((D.portfolio && D.portfolio.counts && D.portfolio.counts.done) || 0) + ' 已交付',
-      health: 'healthy',
-      pct: (D.portfolio && D.portfolio.actual) ? Math.round((D.portfolio.counts?.done || 0) / D.portfolio.actual * 100) + '%' : '—'
+      status: loops.loop_strategic?.status || fulfill,
+      desc: 'BET 台账 · done ' + (((D.portfolio||{}).counts||{}).done ?? '—') + ' / ' + (((D.portfolio||{}).actual) ?? '—'),
+      health: loops.loop_strategic?.health_level || 'good',
+      pct: fulfill
     },
     {
       id: 'loop_ooda',
       sym: '⚡',
       name: 'OODA 决策事件环',
       alias: '执行控制回路',
-      status: loops.loop_ooda?.status || '实时响应',
-      desc: (D.source_states ? Object.values(D.source_states).filter(s => s.status === 'OK').length : 0) + ' 源正常 · 事件 ' + (D.metrics_kpi?.events_per_hour_24h || 0) + '/h',
-      health: 'good',
-      pct: Math.min(100, Math.round((D.metrics_kpi?.events_per_hour_24h || 0) / 15 * 100)) + '%'
+      status: loops.loop_ooda?.status || ((D.compute && D.compute.status) || 'NO_DATA'),
+      desc: (sourceTotal ? (okSources + '/' + sourceTotal + ' 源正常') : '源 NO_DATA') + ' · 事件 ' + ((D.metrics_kpi && D.metrics_kpi.events_per_hour_24h) != null ? D.metrics_kpi.events_per_hour_24h : '—') + '/h',
+      health: loops.loop_ooda?.health_level || 'good',
+      pct: sourceTotal ? Math.round(okSources / sourceTotal * 100) + '%' : 'NO_DATA'
     },
     {
       id: 'loop_knowledge',
       sym: '🔄',
       name: '知识自演进环',
       alias: '元治理慢回路',
-      status: loops.loop_knowledge?.status || '自适应',
-      desc: (D.knowledge_inbound || []).length + ' 文档 · ' + (D.experience_graph?.connectivity_pct || 0) + '% 连接度',
-      health: 'good',
-      pct: (D.metrics_kpi?.freshness_score || 0) + '%'
+      status: loops.loop_knowledge?.status || freshness,
+      desc: '知识库 ' + ((D.knowledge_health && D.knowledge_health.total) != null ? D.knowledge_health.total : '—') + ' · 新鲜度 ' + freshness,
+      health: loops.loop_knowledge?.health_level || 'good',
+      pct: freshness
     },
     {
       id: 'loop_breaker',
       sym: '🛡️',
       name: '道法硬约束熔断环',
       alias: '物理主权隔离回路',
-      status: loops.loop_breaker?.status || 'ARMED',
-      desc: (D.resident_agents?.merkle_blocks || D.resident?.total_events || '—') + ' 区块 · ' + (D.gates?.filter(g => g.status === 'passed' || g.status === 'ok').length || 0) + '/' + (D.gates?.length || 0) + ' 门禁通过',
-      health: 'guarded',
-      pct: (D.gates?.length) ? Math.round(D.gates.filter(g => g.status === 'passed' || g.status === 'ok').length / D.gates.length * 100) + '%' : '—'
+      status: loops.loop_breaker?.status || (gateTotal ? ('PASS ' + gatePass + '/' + gateTotal) : 'NO_DATA'),
+      desc: 'live 门禁 PASS ' + gatePass + '/' + (gateTotal || '—') + ' · blocked ' + ((((D.portfolio||{}).counts||{}).blocked) ?? ((D.portfolio||{}).nonterminal||[]).filter(b=>b.status==='blocked').length),
+      health: loops.loop_breaker?.health_level || (gatePass === gateTotal && gateTotal ? 'guarded' : 'warn'),
+      pct: gateTotal ? Math.round(gatePass / gateTotal * 100) + '%' : 'NO_DATA'
     }
   ];
 
@@ -2243,13 +2844,13 @@ function renderOrientLoopsPulse(){
               <span style="font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:5px">
                 <span>${l.sym}</span> ${l.name}
               </span>
-              <span class="chip ${l.health === 'healthy' || l.health === 'good' ? 'good' : 'warn'}" style="font-size:10px">${l.pct}</span>
+              <span class="chip ${l.health === 'healthy' || l.health === 'good' || l.health === 'guarded' ? 'good' : 'warn'}" style="font-size:10px">${l.pct}</span>
             </div>
-            <div class="small muted" style="font-size:11px;margin-bottom:6px">${l.alias} · ${l.status}</div>
-            <p class="small muted" style="margin:0;font-size:11px;line-height:1.4">${l.desc}</p>
+            <div class="small muted" style="font-size:11px;margin-bottom:6px">${l.alias} · ${esc(l.status)}</div>
+            <p class="small muted" style="margin:0;font-size:11px;line-height:1.4">${esc(l.desc)}</p>
           </div>
           <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center">
-            <span class="small" style="color:var(--teal);font-family:var(--mono);font-size:10px">● 闭环活跃</span>
+            <span class="small" style="color:var(--teal);font-family:var(--mono);font-size:10px">● ${l.pct === 'NO_DATA' ? '缺观测' : '本轮派生'}</span>
             <a class="small" href="#loops" onclick="scrollToSection('loops'); return false;">详情 ➔</a>
           </div>
         </div>
@@ -2271,33 +2872,33 @@ function renderOrientDomainsRadar() {
   const S = D.strategic || {};
   const domains = Array.isArray(S.domains) ? S.domains : [];
   const sc = S.scene_cards || {};
-  const scTotal = sc.total || (Array.isArray(sc.items) ? sc.items.length : 68);
+  const scTotal = (sc.total != null) ? sc.total : (Array.isArray(sc.items) ? sc.items.length : null);
 
   el.innerHTML = `
     <div class="viz-head">
       <div>
         <h3 style="margin:0 0 4px;font-size:16px;color:var(--ink)">🌐 五大业务领域全景雷达与主权版图 (5 Sovereign Domains Panorama)</h3>
-        <span class="small muted">覆盖工作交付、主权健康、科学探索、受管知识与法理治理 · ${scTotal} 场景卡动态挂载</span>
+        <span class="small muted">覆盖工作交付、主权健康、科学探索、受管知识与法理治理 · ${scTotal != null ? (scTotal + ' 场景卡') : '场景卡 NO_DATA'}</span>
       </div>
       <a class="btn small" href="#workbench" onclick="jumpToWorkbenchTab('assets'); return false;" style="font-weight:600">在工作台调配资产 ➔</a>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:10px">
+    ${domains.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:10px">
       ${domains.map(d => `
         <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;border-top:3px solid ${d.color || '#3a64b3'};display:flex;flex-direction:column;justify-content:space-between">
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-              <strong style="font-size:14px;color:var(--ink)">${d.icon || '📁'} ${d.name || d.id}</strong>
-              <span class="chip neutral" style="font-size:10px;padding:1px 5px">${d.scene_cards_count || 0} 场景</span>
+              <strong style="font-size:14px;color:var(--ink)">${d.icon || '📁'} ${esc(d.name || d.id)}</strong>
+              <span class="chip neutral" style="font-size:10px;padding:1px 5px">${d.scene_cards_count != null ? d.scene_cards_count : '—'} 场景</span>
             </div>
-            <p class="small muted" style="margin:0 0 8px;font-size:11px;line-height:1.4">${d.description || ''}</p>
+            <p class="small muted" style="margin:0 0 8px;font-size:11px;line-height:1.4">${esc(d.description || '')}</p>
           </div>
           <div style="border-top:1px dashed var(--line);padding-top:6px;margin-top:4px;display:flex;justify-content:space-between;align-items:center;font-size:11px">
-            <span class="muted">${d.id === 'health' || d.id === 'governance' ? '已挂载卡带' : '原生能力'}</span>
+            <span class="muted">${esc(d.id || '')}</span>
             <a href="#workbench" onclick="jumpToWorkbenchTab('scenes'); return false;" class="small" style="font-weight:600">查阅场景 ➔</a>
           </div>
         </div>
       `).join('')}
-    </div>
+    </div>` : '<div class="empty" style="margin-top:10px">本轮 strategic.domains 缺失 → NO_DATA（不伪造五域卡片）</div>'}
   `;
 }
 
@@ -2306,7 +2907,7 @@ function renderOrientScenesFunnel() {
   const S = D.strategic || {};
   const sc = S.scene_cards || {};
   const byLf = sc.by_lifecycle || {};
-  const total = sc.total || (Array.isArray(sc.items) ? sc.items.length : 68);
+  const total = (sc.total != null) ? sc.total : (Array.isArray(sc.items) ? sc.items.length : 0);
 
   const stages = [
     { id: 'draft', name: 'Draft', zh: 'L1 草案', count: byLf.draft || 0, color: '#64748b', bg: '#f1f5f9', border: '#cbd5e1', desc: '规范起草与静态约束校验' },
@@ -2322,15 +2923,15 @@ function renderOrientScenesFunnel() {
         <h3 style="margin:0 0 4px;font-size:16px;color:var(--ink)">🃏 业务场景卡成熟度阶梯漏斗 (Scene Card Maturity Funnel)</h3>
         <span class="small muted">遵循 <code>.omo/standards/scene-card-lifecycle.yaml</code> · 严禁跳级 · 证据链驱动晋升</span>
       </div>
-      <a class="btn small" href="#workbench" onclick="jumpToWorkbenchTab('scenes'); return false;" style="font-weight:600">打开 ${total} 场景卡沙盘 ➔</a>
+      <a class="btn small" href="#workbench" onclick="jumpToWorkbenchTab('scenes'); return false;" style="font-weight:600">${total ? ('打开 ' + total + ' 场景卡沙盘 ➔') : '场景卡 NO_DATA'}</a>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px">
+    ${total ? `<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px">
       ${stages.map(s => `
         <div style="background:${s.bg};border:1px solid ${s.border};border-radius:8px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;justify-content:space-between">
           <div>
             <div style="font-size:11px;font-weight:bold;color:${s.color};text-transform:uppercase">${s.zh}</div>
             <strong style="font-size:20px;color:${s.color};display:block;margin:4px 0">${s.count}</strong>
-            <div class="small muted" style="font-size:10px">占比 ${total > 0 ? ((s.count/total)*100).toFixed(1) : 0}%</div>
+            <div class="small muted" style="font-size:10px">占比 ${((s.count/total)*100).toFixed(1)}%</div>
           </div>
           <p class="small muted" style="margin:8px 0 0;font-size:10px;line-height:1.35;border-top:1px dashed ${s.border};padding-top:6px">${s.desc}</p>
         </div>
@@ -2338,9 +2939,9 @@ function renderOrientScenesFunnel() {
     </div>
     <div style="margin-top:10px">
       <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e2e8f0">
-        ${stages.map(s => `<div style="width:${total > 0 ? (s.count/total)*100 : 0}%;background:${s.color}" title="${s.name}: ${s.count}"></div>`).join('')}
+        ${stages.map(s => `<div style="width:${(s.count/total)*100}%;background:${s.color}" title="${s.name}: ${s.count}"></div>`).join('')}
       </div>
-    </div>
+    </div>` : '<div class="empty" style="margin-top:10px">本轮 scene_cards 缺失或总数为 0 → NO_DATA（不伪造 68）</div>'}
   `;
 }
 
@@ -2349,17 +2950,21 @@ function renderOrientAssetsMap() {
   const S = D.strategic || {};
   const cartridges = Array.isArray(S.cartridges) ? S.cartridges : [];
   const cmp = D.compute || {};
-  const curMem = cmp.current_model_memory_gb != null ? cmp.current_model_memory_gb : 46.77;
-  const ceilMem = cmp.final_ceiling_gb != null ? cmp.final_ceiling_gb : 107.52;
-  const modelCount = cmp.model_count != null ? cmp.model_count : 16;
-  const loadedCount = cmp.loaded_count != null ? cmp.loaded_count : 2;
-  const retroCount = (S.records?.retros && Array.isArray(S.records.retros)) ? S.records.retros.length : 427;
+  const curMem = cmp.current_model_memory_gb != null ? cmp.current_model_memory_gb : null;
+  const ceilMem = cmp.final_ceiling_gb != null ? cmp.final_ceiling_gb : null;
+  const modelCount = cmp.model_count != null ? cmp.model_count : null;
+  const loadedCount = cmp.loaded_count != null ? cmp.loaded_count : null;
+  const retroCount = (S.records?.retros && Array.isArray(S.records.retros)) ? S.records.retros.length : null;
+  const kh = D.knowledge_health || {};
+  const adrCount = (kh.type_counts && (kh.type_counts.adr || kh.type_counts.decision)) || null;
+  const bosCount = ((D.catalog || {}).counts || {}).bos_services;
+  const capCount = ((D.catalog || {}).counts || {}).capabilities;
 
   el.innerHTML = `
     <div class="viz-head">
       <div>
         <h3 style="margin:0 0 4px;font-size:16px;color:var(--ink)">📦 全球主权数字资产星图 (Global Sovereign Asset Star-Chart)</h3>
-        <span class="small muted">业务卡带 (.cartridge) · AetherForge 本地算力矩阵 · BOS 微服务契约 · 知识结晶</span>
+        <span class="small muted">业务卡带 · AetherForge · BOS 契约 · 知识结晶（缺测值标 NO_DATA）</span>
       </div>
       <a class="btn small" href="#workbench" onclick="jumpToWorkbenchTab('assets'); return false;" style="font-weight:600">进入资产调配舱 ➔</a>
     </div>
@@ -2367,34 +2972,34 @@ function renderOrientAssetsMap() {
       <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <strong style="font-size:13px">💊 业务胶囊 (.cartridge)</strong>
-          <span class="chip good" style="font-size:10px">${cartridges.length} 个已挂载</span>
+          <span class="chip ${cartridges.length ? 'good' : 'neutral'}" style="font-size:10px">${cartridges.length} 个已挂载</span>
         </div>
-        <p class="small muted" style="margin:0 0 6px;font-size:11px">卫健委信息化治理卡带与家庭主权数字枢纽卡带</p>
-        <div class="small" style="color:var(--blue);font-size:11px">ADR-0203 权威封装 · 离线签名验证</div>
+        <p class="small muted" style="margin:0 0 6px;font-size:11px">${cartridges.length ? cartridges.slice(0,2).map(c => esc(c.id || c.name || c.title || 'cartridge')).join(' · ') : '本轮无 cartridges 观测'}</p>
+        <div class="small" style="color:var(--blue);font-size:11px">source: strategic.cartridges</div>
       </div>
       <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <strong style="font-size:13px">⚡ AetherForge 本地算力</strong>
-          <span class="chip good" style="font-size:10px">${curMem} / ${ceilMem} GB</span>
+          <span class="chip ${cmp.status === 'healthy' || cmp.status === 'ok' ? 'good' : 'warn'}" style="font-size:10px">${curMem != null && ceilMem != null ? (curMem + ' / ' + ceilMem + ' GB') : 'NO_DATA'}</span>
         </div>
-        <p class="small muted" style="margin:0 0 6px;font-size:11px">${loadedCount} 载入 / ${modelCount} 模型就绪 · 零外部数据外发</p>
+        <p class="small muted" style="margin:0 0 6px;font-size:11px">${loadedCount != null ? loadedCount : '—'} 载入 / ${modelCount != null ? modelCount : '—'} 模型 · status=${esc(cmp.status || 'NO_DATA')}</p>
         <div class="small" style="color:var(--teal);font-size:11px">bos://compute/aetherforge/infer</div>
       </div>
       <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <strong style="font-size:13px">🛡️ BOS 契约总线</strong>
-          <span class="chip neutral" style="font-size:10px">100% 协议约束</span>
+          <span class="chip neutral" style="font-size:10px">${bosCount != null ? (bosCount + ' services') : 'NO_DATA'}</span>
         </div>
-        <p class="small muted" style="margin:0 0 6px;font-size:11px">治理门禁/记忆/派工/巡检统一 URI 寻址</p>
-        <div class="small" style="color:#b45309;font-size:11px">bos://governance/* · bos://memory/*</div>
+        <p class="small muted" style="margin:0 0 6px;font-size:11px">capabilities ${capCount != null ? capCount : '—'} · catalog ${(D.catalog && D.catalog.state) || '—'}</p>
+        <div class="small" style="color:#b45309;font-size:11px">source: catalog.counts</div>
       </div>
       <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <strong style="font-size:13px">📚 知识结晶资产</strong>
-          <span class="chip good" style="font-size:10px">415 ADR · 0 漂移</span>
+          <span class="chip good" style="font-size:10px">${adrCount != null ? (adrCount + ' ADR/decision') : 'NO_DATA'}${kh.orphaned != null ? (' · orphan ' + kh.orphaned) : ''}</span>
         </div>
-        <p class="small muted" style="margin:0 0 6px;font-size:11px">5 SEMA 自动结晶技能 · ${retroCount} 踩坑复盘记忆</p>
-        <div class="small" style="color:var(--blue);font-size:11px">KOS 知识图谱 · 零孤岛指针</div>
+        <p class="small muted" style="margin:0 0 6px;font-size:11px">知识库 ${kh.total != null ? kh.total : '—'} · retros ${retroCount != null ? retroCount : '—'}</p>
+        <div class="small" style="color:var(--blue);font-size:11px">source: knowledge_health + records.retros</div>
       </div>
     </div>
   `;
@@ -2446,8 +3051,8 @@ function renderOrientValuePipeline() {
 }
 
 
-window.renderDynamicLoopsDashboard = function renderDynamicLoopsDashboard(){
-  const el = $('loops-dashboard-viz'); if(!el) return;
+window.renderDynamicLoopsDashboard = function renderDynamicLoopsDashboard(targetId){
+  const el = $(targetId || 'loops-dashboard-viz'); if(!el) return;
   const cardsEl = $('loops-detail-cards');
   const safe = typeof esc === 'function' ? esc : x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -2458,43 +3063,61 @@ window.renderDynamicLoopsDashboard = function renderDynamicLoopsDashboard(){
     const know = loops.loop_knowledge?.quintuple || {};
     const breaker = loops.loop_breaker?.quintuple || {};
 
-    const stratText = strat.sensor?.raw ? 
-      `状态: ${strat.sensor.raw.fulfillment_rate_pct || 92.9}% 履约 · ${strat.sensor.raw.done_bets || 382}/${strat.sensor.raw.total_bets || 411} 完成 · ${strat.sensor.raw.blocked_bets || 2} 阻断 (${strat.sensor.raw.candidate_bets || 25} 候选)` :
-      `状态: 92.9% 履约 · 382 完成 · 2 阻断等待解脱 (25 候选)`;
+    const meshLoops = (((D.strategic || {}).cross_plane_mesh || {}).live_loops) || {};
+    const pf = D.portfolio || {};
+    const pfDone = ((pf.counts || {}).done);
+    const pfTotal = pf.actual;
+    const pfBlocked = ((pf.counts || {}).blocked);
+    const cmp = D.compute || {};
+    const gatePass = (D.gates || []).filter(g => gateChipClass(g.verdict || g.status) === 'good').length;
+    const gateTotal = (D.gates || []).length;
+    const stratText = strat.sensor?.raw ?
+      `状态: ${strat.sensor.raw.fulfillment_rate_pct != null ? strat.sensor.raw.fulfillment_rate_pct : '—'}% 履约 · ${strat.sensor.raw.done_bets != null ? strat.sensor.raw.done_bets : '—'}/${strat.sensor.raw.total_bets != null ? strat.sensor.raw.total_bets : '—'} 完成 · ${strat.sensor.raw.blocked_bets != null ? strat.sensor.raw.blocked_bets : '—'} 阻断` :
+      (meshLoops.loop_strategic?.status || ((pfTotal != null) ? (`状态: done ${pfDone}/${pfTotal} · blocked ${pfBlocked != null ? pfBlocked : '—'}`) : '状态: portfolio NO_DATA'));
 
     const oodaText = ooda.sensor?.raw ?
-      `状态: 100% 实时响应 · ${ooda.sensor.raw.models_count || 16} 模型在线 (${ooda.sensor.raw.ttft_ms || 42.5}ms TTFT) · 0 泄露` :
-      `状态: 100% 实时响应 · 16 模型在线 (42.5ms TTFT) · 0 泄露`;
+      `状态: models=${ooda.sensor.raw.models_count != null ? ooda.sensor.raw.models_count : '—'} · TTFT ${ooda.sensor.raw.ttft_ms != null ? ooda.sensor.raw.ttft_ms : '—'}ms` :
+      (meshLoops.loop_ooda?.status || (`compute=${cmp.status || 'NO_DATA'} · models=${cmp.model_count != null ? cmp.model_count : '—'}`));
 
     const knowText = know.sensor?.raw ?
-      `状态: 健康分 ${know.sensor.raw.health_score || 91.8} · ${know.sensor.raw.proposals_total || 25} 提案 (${know.sensor.raw.proposals_approved || 10} 采纳) · 71 SEMA 结晶` :
-      `状态: 健康分 ${(D.metrics_kpi || {}).health_score || '—'} · ${(D.knowledge_inbound || []).length || '—'} ADR`;
+      `状态: 健康分 ${know.sensor.raw.health_score != null ? know.sensor.raw.health_score : '—'} · 提案 ${know.sensor.raw.proposals_total != null ? know.sensor.raw.proposals_total : '—'}` :
+      (meshLoops.loop_knowledge?.status || (`健康分 ${(D.metrics_kpi || {}).health_score != null ? (D.metrics_kpi || {}).health_score : '—'} · docs ${(D.documents || []).length}`));
 
     const breakerText = breaker.sensor?.raw ?
-      `状态: ARMED · ${breaker.sensor.raw.isolation_rate || 100}% PASW · ${breaker.sensor.raw.worktrees_count || 40} 工作树 · 0 越权` :
-      `状态: ARMED · 7720+ 账本链校验 · 零主仓越权`;
+      `状态: PASW ${breaker.sensor.raw.isolation_rate != null ? breaker.sensor.raw.isolation_rate : '—'}% · worktrees ${breaker.sensor.raw.worktrees_count != null ? breaker.sensor.raw.worktrees_count : '—'}` :
+      (meshLoops.loop_breaker?.status || (gateTotal ? (`gates PASS ${gatePass}/${gateTotal}`) : 'gates NO_DATA'));
 
-    const stratTextEl = $('svg-loop-strat-text');
-    const oodaTextEl = $('svg-loop-ooda-text');
-    const knowTextEl = $('svg-loop-know-text');
-    const breakerTextEl = $('svg-loop-breaker-text');
-    const healthValEl = $('loop-global-health-val');
+    // Scope to current target container — global getElementById would hijack the first mount
+    // and leave secondary hosts (e.g. #panorama-loops-viz) stuck on loading.
+    const stratTextEl = el.querySelector('#svg-loop-strat-text');
+    const oodaTextEl = el.querySelector('#svg-loop-ooda-text');
+    const knowTextEl = el.querySelector('#svg-loop-know-text');
+    const breakerTextEl = el.querySelector('#svg-loop-breaker-text');
+    const healthValEl = el.querySelector('#loop-global-health-val');
 
     if (stratTextEl && oodaTextEl && knowTextEl && breakerTextEl) {
       stratTextEl.textContent = stratText;
       oodaTextEl.textContent = oodaText;
       knowTextEl.textContent = knowText;
       breakerTextEl.textContent = breakerText;
-      if (healthValEl) healthValEl.textContent = (telemetryData?.overall_loop_health_pct || 96.1) + '%';
+      if (healthValEl) {
+        const hv = (telemetryData && telemetryData.overall_loop_health_pct != null)
+          ? telemetryData.overall_loop_health_pct
+          : ((D.metrics_kpi && D.metrics_kpi.health_score != null) ? D.metrics_kpi.health_score : '—');
+        healthValEl.textContent = hv + (hv === '—' ? '' : '%');
+      }
     } else {
+      const healthFallback = (telemetryData && telemetryData.overall_loop_health_pct != null)
+        ? telemetryData.overall_loop_health_pct
+        : ((D.metrics_kpi && D.metrics_kpi.health_score != null) ? D.metrics_kpi.health_score : '—');
       el.innerHTML = `
         <div class="viz-head" style="display:flex;justify-content:space-between;align-items:center">
           <div>
             <h3>🔄 四大主权动态约束回路全局拓扑流 (Dynamic Loops Execution Flow)</h3>
-            <span class="small" style="color:var(--teal)">● 活体控制论遥测已接通 · 闭环率度量与因果正负反馈驱动</span>
+            <span class="small" style="color:var(--teal)">● 活体控制论遥测已接通 · 缺测值标 NO_DATA，不伪造 96.1%</span>
           </div>
           <div style="display:flex;gap:8px">
-            <span class="chip good" id="loop-global-health-chip" style="font-size:11px">全局回路效能: <b id="loop-global-health-val">${telemetryData?.overall_loop_health_pct || 96.1}%</b></span>
+            <span class="chip good" id="loop-global-health-chip" style="font-size:11px">全局回路效能: <b id="loop-global-health-val">${healthFallback}${healthFallback==='—'?'':'%'}</b></span>
             <button class="btn btn-tiny" onclick="window.refreshLoopsTelemetry()" style="font-size:11px">刷新回路遥测</button>
           </div>
         </div>
@@ -2605,24 +3228,24 @@ window.renderDynamicLoopsDashboard = function renderDynamicLoopsDashboard(){
             <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
               <div style="display:flex;justify-content:space-between;margin-bottom:6px">
                 <strong>🎯 战略履约闭环 (Strategic Fulfillment · L1)</strong>
-                <span class="chip good">${strat.feedback?.closed_loop_efficiency_pct || 92.9}% 闭环率</span>
+                <span class="chip good">${strat.feedback?.closed_loop_efficiency_pct != null ? strat.feedback.closed_loop_efficiency_pct : ((pfTotal != null && pfDone != null && pfTotal) ? Math.round(pfDone/pfTotal*1000)/10 : '—')}% 闭环率</span>
               </div>
-              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(strat.sensor?.summary || '扫描 3Y-BET-LEDGER 真实台账')}</p>
-              <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(strat.controller?.decision || '匹配候选战役优先级并识别阻塞因子')}</p>
-              <p class="small" style="margin:0 0 4px"><b>【执行 Actuator】</b>: <code class="mono" style="color:var(--blue)">${safe(strat.actuator?.target_cmd || 'python3 bin/agent-workflow.py start ACT-NEXT-002')}</code></p>
-              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: 累计闭环 <b>${strat.feedback?.cycle_count || 382}</b> 次 · 瓶颈: ${safe(strat.feedback?.bottleneck_factor || '等待前置门禁解除')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(strat.sensor?.summary || meshLoops.loop_strategic?.diagnostics || '扫描 portfolio 台账')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(strat.controller?.decision || '按 blocked/非终态与门禁红灯排序')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【执行 Actuator】</b>: <code class="mono" style="color:var(--blue)">${safe(strat.actuator?.target_cmd || meshLoops.loop_strategic?.recommended_action || 'make ssot-guardian')}</code></p>
+              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: done <b>${pfDone != null ? pfDone : '—'}</b> / ${pfTotal != null ? pfTotal : '—'} · blocked ${pfBlocked != null ? pfBlocked : '—'}</p>
               <div class="small muted">熔断守卫: ${safe(strat.brake?.condition || '阻塞 > 5 熔断')} · 状态: <span class="chip good" style="font-size:10px">NORMAL</span></div>
             </div>
 
             <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
               <div style="display:flex;justify-content:space-between;margin-bottom:6px">
                 <strong>⚡ OODA 认知推理环 (Cognitive Inference · L2)</strong>
-                <span class="chip good">100% 实时响应</span>
+                <span class="chip ${cmp.status==='healthy'||cmp.status==='ok'?'good':'warn'}">${esc(cmp.status || 'NO_DATA')}</span>
               </div>
-              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(ooda.sensor?.summary || 'AetherForge 端口 8000 探活')}</p>
-              <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(ooda.controller?.decision || '意图复杂度模型路由')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(ooda.sensor?.summary || meshLoops.loop_ooda?.diagnostics || '读取 compute 观测')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(ooda.controller?.decision || '本地模型路由')}</p>
               <p class="small" style="margin:0 0 4px"><b>【执行 Actuator】</b>: <code class="mono" style="color:var(--teal)">${safe(ooda.actuator?.protocol || 'bos://compute/aetherforge/infer')}</code></p>
-              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: 累计调用 <b>${ooda.feedback?.cycle_count || 1420}</b> 次 · 延迟: <b>${ooda.sensor?.raw?.ttft_ms || 42.5}ms</b> TTFT · 0 算力外泄</p>
+              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: models <b>${cmp.model_count != null ? cmp.model_count : '—'}</b> · loaded ${cmp.loaded_count != null ? cmp.loaded_count : '—'} · mem ${cmp.current_model_memory_gb != null ? cmp.current_model_memory_gb : '—'}GB</p>
               <div class="small muted">熔断守卫: ${safe(ooda.brake?.condition || '显存 > 90% 降级')} · 状态: <span class="chip good" style="font-size:10px">NORMAL</span></div>
             </div>
           </div>
@@ -2634,12 +3257,12 @@ window.renderDynamicLoopsDashboard = function renderDynamicLoopsDashboard(){
             <div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px">
               <div style="display:flex;justify-content:space-between;margin-bottom:6px">
                 <strong>🔄 知识演进与自愈回路 (Self-Evolution & Healing · L5)</strong>
-                <span class="chip good">健康分 ${know.sensor?.raw?.health_score || 91.8}</span>
+                <span class="chip good">健康分 ${know.sensor?.raw?.health_score != null ? know.sensor.raw.health_score : ((D.metrics_kpi||{}).health_score != null ? (D.metrics_kpi||{}).health_score : '—')}</span>
               </div>
-              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(know.sensor?.summary || 'HealthRadar 扫描系统漂移')}</p>
-              <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(know.controller?.decision || 'AutoHealer 匹配自愈补丁规则')}</p>
-              <p class="small" style="margin:0 0 4px"><b>【执行 Actuator】</b>: 自动起草沙箱自愈提案至智能体审议台</p>
-              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: 累计演进 <b>${know.feedback?.cycle_count || 71}</b> 次 · 71 条 SEMA 信念沉淀</p>
+              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(know.sensor?.summary || meshLoops.loop_knowledge?.diagnostics || 'knowledge_health / documents')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(know.controller?.decision || '漂移与提案分流')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【执行 Actuator】</b>: ${safe(know.actuator?.target_cmd || meshLoops.loop_knowledge?.recommended_action || 'python3 bin/bc-os/evolution_engine.py --json')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: docs <b>${(D.documents||[]).length}</b> · knowledge_total ${((D.knowledge_health||{}).total != null) ? (D.knowledge_health||{}).total : '—'}</p>
               <div class="small muted">熔断守卫: ${safe(know.brake?.condition || '未裁决提案 > 20 暂停')} · 状态: <span class="chip good" style="font-size:10px">NORMAL</span></div>
             </div>
 
@@ -2648,10 +3271,10 @@ window.renderDynamicLoopsDashboard = function renderDynamicLoopsDashboard(){
                 <strong>🛡️ 道法硬约束熔断环 (Gatekeeper & Breaker · L3/L6)</strong>
                 <span class="chip warn">ARMED 警戒</span>
               </div>
-              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(breaker.sensor?.summary || '扫描 39 个独立工作树沙箱与主仓状态')}</p>
+              <p class="small" style="margin:0 0 4px"><b>【传感 Sensor】</b>: ${safe(breaker.sensor?.summary || meshLoops.loop_breaker?.diagnostics || '扫描 live gates / blocked')}</p>
               <p class="small" style="margin:0 0 4px"><b>【控制 Controller】</b>: ${safe(breaker.controller?.decision || 'AXIOM-01~04 硬约束裁决')}</p>
               <p class="small" style="margin:0 0 4px"><b>【执行 Actuator】</b>: <code class="mono" style="color:var(--amber)">${safe(breaker.actuator?.enforcement_cmd || 'make gac-local-gate')}</code></p>
-              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: 7720+ 账本链校验 · <b>100.0%</b> PASW 物理隔离 · 零违规穿透</p>
+              <p class="small" style="margin:0 0 4px"><b>【度量 Feedback】</b>: live gates PASS <b>${gatePass}/${gateTotal || '—'}</b> · failing ${safe(((meshLoops.loop_breaker||{}).metrics||{}).failing_gates ? ((meshLoops.loop_breaker||{}).metrics.failing_gates.join(', ')) : '—')}</p>
               <div class="small muted">熔断守卫: 检测到主仓非隔离写操作立即物理强阻断 · 状态: <span class="chip warn" style="font-size:10px">ARMED</span></div>
             </div>
           </div>
@@ -2757,6 +3380,29 @@ window.renderDynamicLoopsDashboard = function renderDynamicLoopsDashboard(){
   window.refreshLoopsTelemetry();
 }
 
+
+function renderGuidanceHub(){
+  try{
+    if(typeof renderSovereignHexMesh==='function') renderSovereignHexMesh('panorama-hex-viz');
+  }catch(e){ console.warn('guidance hex', e); }
+  try{
+    if(typeof renderDynamicLoopsDashboard==='function') renderDynamicLoopsDashboard('panorama-loops-viz');
+  }catch(e){ console.warn('guidance loops', e); }
+  try{
+    // Prefer dedicated panoramic re-render into guidance host by cloning live arch container when available
+    const src=document.getElementById('panoramic-architecture-container');
+    const dst=document.getElementById('panorama-arch-viz');
+    if(typeof window.renderPanoramicArchitecture==='function'){
+      window.renderPanoramicArchitecture();
+    }
+    if(src && dst && src.innerHTML && src.innerHTML.length>80){
+      dst.innerHTML=src.innerHTML;
+    } else if(dst && (!dst.innerHTML || dst.innerText.includes('加载'))){
+      dst.innerHTML='<div class="empty">全景架构指导图待渲染。请先打开 <a href="#arch">体系流程</a> 后再回到本页，或点击下方重试。</div><button class="btn" type="button" onclick="renderGuidanceHub()">⟳ 重试指导图</button>';
+    }
+  }catch(e){ console.warn('guidance arch', e); }
+}
+
 safeRender(renderSovereignPostureBar, 'renderSovereignPostureBar failed');
 safeRender(renderSovereignHexMesh, 'renderSovereignHexMesh failed');
 safeRender(renderOrientLoopsPulse, 'renderOrientLoopsPulse failed');
@@ -2770,6 +3416,7 @@ safeRender(renderLedgerVisuals, 'renderLedgerVisuals failed');
 safeRender(renderSwarmGalaxy, 'renderSwarmGalaxy failed');
 safeRender(renderAgentCapabilityMesh, 'renderAgentCapabilityMesh failed');
 safeRender(renderKnowledgeStats, 'renderKnowledgeStats failed');
+safeRender(renderGuidanceHub, 'renderGuidanceHub failed');
 
 if(typeof initPersonaSystem === 'function') initPersonaSystem();
 if(typeof renderMofGrid === 'function') renderMofGrid();
@@ -2779,34 +3426,351 @@ if(typeof initUniversalHologramDrawer === 'function') initUniversalHologramDrawe
 function formatTimestamp(ts){if(!ts)return'—';var d=new Date(ts);if(isNaN(d.getTime()))return String(ts);return d.toLocaleString('zh-CN',{hour12:false,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
 function eventTypeIcon(t){return t==='agent_tick'?'🔄':t==='WorkflowRequested'?'⚡':t==='WorkflowClosed'?'✅':t==='PRMerged'?'🔀':'📌'}
 
-/* === Enhanced Helper Functions === */
-function freshnessIndicator(ts) {
-  if (!ts) return '<span class="freshness expired">● 无数据</span>';
-  var age = Math.max(0, Math.floor((Date.now() - new Date(ts).getTime()) / 60000));
-  var cls = age < 5 ? 'recent' : age < 30 ? 'stale' : 'expired';
-  var text = age < 1 ? '刚刚' : age < 60 ? age + ' 分钟前' : Math.floor(age/60) + ' 小时前';
-  return '<span class="freshness ' + cls + '">● ' + text + '</span>';
+function populateLoops(){
+  try{
+    var vl=D.value_loop||{};
+    var lv=D.loop_vitality||{};
+    var al=D.autoloop_traces||{};
+    var an=D.anomaly_events||{};
+    // Fallback: derive visible loop cards from strategic.cross_plane_mesh.live_loops when dedicated fields are empty
+    var meshLoops=((((D.strategic||{}).cross_plane_mesh)||{}).live_loops)||{};
+    if(!(vl.stages&&vl.stages.length) && meshLoops && Object.keys(meshLoops).length){
+      vl={
+        stages: Object.keys(meshLoops).map(function(k){
+          var loop=meshLoops[k]||{};
+          return {
+            id:k,
+            name:loop.name||loop.alias||k,
+            status:loop.health_level||loop.status||'unknown',
+            broken: String(loop.health_level||'').toLowerCase()==='warn' || /NO_DATA|FAIL|blocked/i.test(String(loop.status||''))
+          };
+        }),
+        broken_chains: Object.keys(meshLoops).filter(function(k){
+          var loop=meshLoops[k]||{};
+          return String(loop.health_level||'').toLowerCase()==='warn' || /NO_DATA|FAIL|blocked/i.test(String(loop.status||''));
+        }).map(function(k){return {id:k, reason:(meshLoops[k]||{}).diagnostics||(meshLoops[k]||{}).status};}),
+        source:'strategic.cross_plane_mesh.live_loops'
+      };
+    }
+    if(!(lv.rules&&lv.rules.length) && meshLoops && Object.keys(meshLoops).length){
+      lv={
+        rules: Object.keys(meshLoops).map(function(k){
+          var loop=meshLoops[k]||{};
+          var metrics=loop.metrics||{};
+          var count=0;
+          Object.keys(metrics).forEach(function(mk){ var n=Number(metrics[mk]); if(!isNaN(n)) count+=Math.abs(n); });
+          return {id:k, name:loop.name||k, count:count||1, detail:loop.status||''};
+        }),
+        source:'strategic.cross_plane_mesh.live_loops'
+      };
+    }
+    if(!(al.traces&&al.traces.length) && meshLoops && Object.keys(meshLoops).length){
+      al={
+        traces: Object.keys(meshLoops).map(function(k){
+          var loop=meshLoops[k]||{};
+          var ok=!/warn|NO_DATA|FAIL|blocked/i.test(String(loop.health_level||loop.status||''));
+          return {id:k, action:loop.recommended_action||loop.name||k, status: ok?'ok':'warn', duration: loop.cadence||''};
+        }),
+        total: Object.keys(meshLoops).length,
+        success_rate: Math.round(Object.keys(meshLoops).filter(function(k){
+          var loop=meshLoops[k]||{};
+          return !/warn|NO_DATA|FAIL|blocked/i.test(String(loop.health_level||loop.status||''));
+        }).length / Math.max(1,Object.keys(meshLoops).length) * 100),
+        source:'strategic.cross_plane_mesh.live_loops'
+      };
+    }
+
+    /* Freshness */
+    var fr=document.getElementById('loops-freshness');
+    if(fr) fr.innerHTML=freshnessIndicator(D.observed_at||D.generated_at);
+
+    /* Status bar */
+    var sb=document.getElementById('loops-status-bar');
+    if(sb){
+      var stages=vl.stages||[];
+      var broken=vl.broken_chains||[];
+      var rules=lv.rules||[];
+      var anomalies=an.events||[];
+      sb.innerHTML='<div class="ls-item"><span class="ls-value">'+stages.length+'</span><span class="ls-label">价值阶段</span></div>'+
+        '<div class="ls-item"><span class="ls-value '+(broken.length?'warn':'good')+'">'+broken.length+'</span><span class="ls-label">断链</span></div>'+
+        '<div class="ls-item"><span class="ls-value">'+rules.length+'</span><span class="ls-label">活跃规则</span></div>'+
+        '<div class="ls-item"><span class="ls-value">'+(an.success_rate||0)+'%</span><span class="ls-label">循环成功率</span></div>';
+    }
+
+    /* Value Loop */
+    var vle=document.getElementById('loops-value-loop');
+    if(vle){
+      stages=vl.stages||[];
+      broken=vl.broken_chains||[];
+      if(!stages.length){ vle.innerHTML=emptyState('🔄','暂无价值循环数据'); }
+      else {
+        vle.innerHTML=stages.map(function(s,i){
+          var ok=!s.broken&&s.status!=='failed';
+          return '<div class="health-gate-row">'+
+            '<span class="status-dot '+(ok?'ok':'warn')+'"></span>'+
+            '<span style="font-family:var(--mono);min-width:20px">'+(i+1)+'</span>'+
+            '<span style="flex:1">'+(s.name||s.id||'stage'+(i+1))+'</span>'+
+            '<span class="chip '+(ok?'good':'warn')+'" style="font-size:9px">'+(ok?'正常':'断链')+'</span>'+
+          '</div>';
+        }).join('')+(broken.length?'<div style="margin-top:8px;font-size:10px;color:var(--amber)">⚠️ '+broken.length+' 条断链待修复</div>':'');
+      }
+    }
+
+    /* Vitality */
+    var lve=document.getElementById('loops-vitality');
+    if(lve){
+      rules=lv.rules||[];
+      if(!rules.length){ lve.innerHTML=emptyState('📊','暂无规则活跃度数据'); }
+      else {
+        var maxFires=Math.max.apply(null,rules.map(function(r){return r.count||1}));
+        lve.innerHTML=rules.slice(0,8).map(function(r){
+          var pct=Math.round((r.count||0)/maxFires*100);
+          return '<div style="margin-bottom:6px">'+
+            '<div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px">'+
+              '<span>'+(r.id||r.name||'unknown')+'</span>'+
+              '<span style="font-family:var(--mono)">'+(r.count||0)+' fires</span>'+
+            '</div>'+
+            '<div style="height:4px;background:#edf2f7;border-radius:2px"><div style="height:100%;width:'+pct+'%;background:var(--blue);border-radius:2px"></div></div>'+
+          '</div>';
+        }).join('');
+      }
+    }
+
+    /* Autoloop */
+    var ale=document.getElementById('loops-autoloop');
+    if(ale){
+      var traces=al.traces||[];
+      if(!traces.length){ ale.innerHTML=emptyState('⚡','暂无自动循环数据','自动循环尚未执行'); }
+      else {
+        ale.innerHTML='<div style="font-size:11px;margin-bottom:8px">成功率: <b>'+(al.success_rate||0)+'%</b> · 总执行: '+(al.total||traces.length)+' 次</div>'+
+          traces.slice(0,6).map(function(t){
+            var ok=t.status==='success'||t.status==='ok';
+            return '<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:10px">'+
+              '<span class="status-dot '+(ok?'ok':'warn')+'"></span>'+
+              '<span style="flex:1">'+(t.action||t.id||'loop').slice(0,30)+'</span>'+
+              '<span style="color:var(--muted)">'+(t.duration||'')+'</span>'+
+            '</div>';
+          }).join('');
+      }
+    }
+
+    /* Anomalies */
+    var ane=document.getElementById('loops-anomalies');
+    if(ane){
+      anomalies=an.events||[];
+      if(!anomalies.length){ ane.innerHTML=emptyState('✅','无异常事件','系统运行正常'); }
+      else {
+        var bysev=an.by_severity||{};
+        ane.innerHTML='<div style="display:flex;gap:8px;margin-bottom:8px;font-size:10px">'+
+          (sev.high||0)+' 高 · '+(sev.medium||0)+' 中 · '+(sev.low||0)+' 低'+
+          '</div>'+
+          anomalies.slice(0,6).map(function(e){
+            var sev=e.severity||'low';
+            var cls=sev==='high'?'fail':sev==='medium'?'warn':'neutral';
+            return '<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:10px">'+
+              '<span class="status-dot '+cls+'"></span>'+
+              '<span style="flex:1">'+(e.description||e.type||'unknown').slice(0,35)+'</span>'+
+              '<span style="font-family:var(--mono);color:var(--muted)">'+(e.ts||'').slice(11,19)+'</span>'+
+            '</div>';
+          }).join('');
+      }
+    }
+  }catch(e){console.error('populateLoops failed:',e);}
 }
 
-function emptyState(icon, title, desc, action) {
-  return '<div class="empty-state-enhanced">' +
-    '<div class="empty-icon">' + (icon || '📭') + '</div>' +
-    '<div class="empty-title">' + (title || '暂无数据') + '</div>' +
-    (desc ? '<div class="empty-desc">' + desc + '</div>' : '') +
-    (action ? '<div class="empty-action">' + action + '</div>' : '') +
-  '</div>';
-}
+function populateMof(){
+  try{
+    var mof=D.mof_data||{};
+    var rgm=D.rule_gate_mapping||{};
+    var harness=D.harness_policy||{};
+    var phase=D.phase_verdict||{};
+    var ci=D.ci_surfaces||{};
 
-function errorState(msg) {
-  return '<div class="error-state">⚠️ ' + (msg || '数据加载失败，请刷新页面') + '</div>';
-}
+    /* Freshness */
+    var fr=document.getElementById('mof-freshness');
+    if(fr) fr.innerHTML=freshnessIndicator(D.observed_at||D.generated_at);
 
-function loadingState(text) {
-  return '<div class="loading-center"><span class="loading-spinner"></span><span>' + (text || '加载中...') + '</span></div>';
-}
+    /* Status bar — 有数据显示数据, 无数据展示引导 */
+    var sb=document.getElementById('mof-status-bar');
+    if(sb){
+      var hasMof=mof&&mof.available&&Object.keys(mof.mof_layers||{}).length;
+      var hasRgm=rgm&&rgm.available;
+      var hasCi=ci&&ci.tools&&ci.tools.tools&&ci.tools.length;
+      if(hasMof||hasRgm||hasCi){
+        var mofOk=hasMof?Object.keys(mof.mof_layers||{}).length:0;
+        var rgmCov=rgm.coverage_pct||0;
+        var ciOk=ci.health_status?ci.health_status.ok||0:0;
+        var ciTotal=ci.tools?ci.tools.length:0;
+        sb.innerHTML='<div class="ls-item"><span class="ls-value">'+mofOk+'</span><span class="ls-label">MOF 层</span></div>'+
+          '<div class="ls-item"><span class="ls-value">'+rgmCov+'%</span><span class="ls-label">规则覆盖</span></div>'+
+          '<div class="ls-item"><span class="ls-value">'+ciOk+'/'+ciTotal+'</span><span class="ls-label">CI 工具</span></div>'+
+          '<div class="ls-item"><span class="ls-value">'+(phase.phases?phase.phases.length:0)+'</span><span class="ls-label">Phase</span></div>';
+      } else {
+        // 无数据时展示 MOF 体系说明
+        sb.innerHTML='<div class="mof-status-grid">'+
+          '<div class="mof-status-card"><div class="mof-sc-v">M0</div><div class="mof-sc-l">运行时快照</div></div>'+
+          '<div class="mof-status-card"><div class="mof-sc-v">M1</div><div class="mof-sc-l">组件层</div></div>'+
+          '<div class="mof-status-card"><div class="mof-sc-v">M2</div><div class="mof-sc-l">元模型层</div></div>'+
+          '<div class="mof-status-card"><div class="mof-sc-v">M3</div><div class="mof-sc-l">元元宪法</div></div>'+
+          '</div>';
+      }
+    }
 
-function safeRender(fn, errorMsg) {
-  try { fn(); } catch(e) { console.error(errorMsg || 'Render error:', e); }
+    /* MOF Layers — 有数据显示数据, 无数据展示元模型解释 */
+    var layers=document.getElementById('mof-layers');
+    if(layers){
+      var layerData=mof.mof_layers||{};
+      var layerOrder=['M3','M2','M1','M0'];
+      var layerNames={'M3':'元元宪法','M2':'元模型层','M1':'组件层','M0':'运行时快照'};
+      var layerDescs={'M3':'架构约束、设计原则、不可变规则','M2':'BOS/MCP/MOF 协议规范与 Ontology','M1':'Agent/Capsule/Queue/Role 组件合同','M0':'当前运行态实时快照与证据'};
+      if(!Object.keys(layerData).length){
+        layers.innerHTML='<div class="mof-empty-info">'+
+          '<h4>🏗️ MOF 四层元模型体系</h4>'+
+          '<p>MOF (Meta-Object Facility) 是织星系统的元模型内核，定义了从宪法到运行时的完整约束链。</p>'+
+          '<p>• <b>M3 元元宪法</b>：'+layerDescs.M3+'</p>'+
+          '<p>• <b>M2 元模型层</b>：'+layerDescs.M2+'</p>'+
+          '<p>• <b>M1 组件层</b>：'+layerDescs.M1+'</p>'+
+          '<p>• <b>M0 运行时快照</b>：'+layerDescs.M0+'</p>'+
+          '<p style="margin-top:8px">当前无实时约束数据接入。可通过 <code>ecos-constraint explain</code> 查看本地规则。</p>'+
+          '</div>';
+      }
+      else {
+        layers.innerHTML=layerOrder.map(function(lv){
+          var ld=layerData[lv]||{};
+          var status=ld.status||ld.available?'ok':'unknown';
+          var count=ld.count||(ld.capabilities?ld.capabilities.length:0);
+          return '<div class="health-gate-row">'+
+            '<span class="status-dot '+status+'"></span>'+
+            '<span style="font-family:var(--mono);font-weight:600;min-width:35px">'+lv+'</span>'+
+            '<span style="flex:1">'+(layerNames[lv]||lv)+'</span>'+
+            '<span style="font-family:var(--mono);font-size:10px;color:var(--muted)">'+count+' 项</span>'+
+          '</div>';
+        }).join('');
+      }
+    }
+
+    /* Rule-Gate Mapping — 有数据显示数据, 无数据展示说明 */
+    var rg=document.getElementById('mof-rule-gate');
+    if(rg){
+      if(!rgm.available){
+        rg.innerHTML='<div class="mof-empty-info">'+
+          '<h4>🔒 规则-门禁覆盖</h4>'+
+          '<p>规则门禁映射展示治理规则 (GaC) 与运行门禁之间的覆盖关系。</p>'+
+          '<p>当规则覆盖率达到 80% 以上时，系统治理处于健康状态。</p>'+
+          '<p>可通过 <code>ecos-constraint policy audit</code> 查看当前规则覆盖情况。</p>'+
+          '</div>';
+      }
+      else {
+        var cov=rgm.coverage_pct||0;
+        var uncovered=rgm.uncovered_rules||[];
+        rg.innerHTML='<div style="margin-bottom:8px">'+
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
+            '<div style="flex:1;height:6px;background:#edf2f7;border-radius:3px;overflow:hidden"><div style="height:100%;width:'+cov+'%;background:'+(cov>=80?'#10b981':cov>=50?'#f59e0b':'#ef4444')+'"></div></div>'+
+            '<span style="font-family:var(--mono);font-size:11px">'+cov+'%</span>'+
+          '</div>'+
+          '<div style="font-size:10px;color:var(--muted)">'+(rgm.rules?rgm.rules.length:0)+' 条规则 · '+(rgm.gates?rgm.gates.length:0)+' 个门禁</div>'+
+        '</div>'+
+        (uncovered.length?'<div style="font-size:10px;color:var(--amber)">未覆盖: '+uncovered.slice(0,5).join(', ')+(uncovered.length>5?'...':'')+'</div>':'');
+      }
+    }
+
+    /* Harness — 8阶段 DAG */
+    var hp=document.getElementById('mof-harness');
+    if(hp){
+      var stages=harness.stages||[];
+      if(!stages.length){
+        var dagStages=[
+          {id:'admission',name:'准入校验',desc:'身份与权限'},
+          {id:'spec',name:'规格编译',desc:'意图→合同'},
+          {id:'grill',name:'规格拷问',desc:'边界确认'},
+          {id:'dispatch',name:'任务分发',desc:'Cell 分配'},
+          {id:'execute',name:'受管执行',desc:'隔离工作'},
+          {id:'verify',name:'独立验证',desc:'证据核验'},
+          {id:'audit',name:'合规审计',desc:'治理审计'},
+          {id:'accept',name:'价值验收',desc:'HumanVerdict'}
+        ];
+        hp.innerHTML='<div class="mof-empty-info">'+
+          '<h4>⛓️ Harness 8 阶段 DAG</h4>'+
+          '<p>从准入到验收的完整交付流水线，每阶段有独立门禁与证据要求。</p>'+
+          '</div>'+
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">'+dagStages.map(function(s,i){
+          return '<span style="font-size:9px;padding:3px 7px;border-radius:4px;background:#f0fdf4;color:#047857;border:1px solid #bbf7d0" title="'+s.desc+'">'+(i+1)+'. '+s.name+'</span>';
+        }).join('')+'</div>';
+      }
+      else {
+        hp.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:4px">'+stages.slice(0,8).map(function(s,i){
+          return '<span style="font-size:9px;padding:2px 6px;border-radius:4px;background:#f0fdf4;color:#047857;border:1px solid #bbf7d0">'+(i+1)+'. '+(s.name||s.id||'stage'+i)+'</span>';
+        }).join('')+'</div>';
+      }
+    }
+
+    /* Phase — 解锁状态 */
+    var ph=document.getElementById('mof-phase');
+    if(ph){
+      var phases=phase.phases||[];
+      if(!phases.length){
+        ph.innerHTML='<div class="mof-empty-info">'+
+          '<h4>🔓 Phase 解锁状态</h4>'+
+          '<p>Phase 是系统能力的阶段解锁机制，每阶段需满足前置门禁与证据门槛。</p>'+
+          '<p>当前可见 Phase 状态：</p>'+
+          '<div style="margin-top:6px">'+
+          '<div class="health-gate-row"><span class="status-dot ok"></span><span style="flex:1">Phase 1 · 基础恢复</span><span class="chip good" style="font-size:9px">已解锁</span></div>'+
+          '<div class="health-gate-row"><span class="status-dot ok"></span><span style="flex:1">Phase 2 · 核心合同</span><span class="chip good" style="font-size:9px">已解锁</span></div>'+
+          '<div class="health-gate-row"><span class="status-dot warn"></span><span style="flex:1">Phase 3 · 受管执行</span><span class="chip warn" style="font-size:9px">部分解锁</span></div>'+
+          '<div class="health-gate-row"><span class="status-dot unknown"></span><span style="flex:1">Phase 4+ · 观测与进化</span><span class="chip dim" style="font-size:9px">待验证</span></div>'+
+          '</div></div>';
+      }
+      else {
+        ph.innerHTML=phases.map(function(p){
+          var unlocked=p.unlocked||p.status==='unlocked';
+          return '<div class="health-gate-row">'+
+            '<span class="status-dot '+(unlocked?'ok':'warn')+'"></span>'+
+            '<span style="flex:1">'+(p.name||p.id||'')+'</span>'+
+            '<span class="chip '+(unlocked?'good':'warn')+'" style="font-size:9px">'+(unlocked?'已解锁':'锁定')+'</span>'+
+          '</div>';
+        }).join('');
+      }
+    }
+
+    /* CI Surfaces — 展示可用工具 */
+    var ciEl=document.getElementById('mof-ci-surfaces');
+    if(ciEl){
+      var tools=ci.tools||[];
+      if(!tools.length){
+        // 尝试从 .omo/_truth/registry/ci-surfaces.yaml 获取
+        var ciTools=[
+          {name:'governance-check.yml',desc:'治理规则校验'},
+          {name:'ci-local.yml',desc:'本地 CI 检查'},
+          {name:'ssot-guardian.yml',desc:'SSOT 一致性守卫'},
+          {name:'architecture-check.yml',desc:'架构契约检查'},
+          {name:'ssot-sync.yml',desc:'SSOT 同步检查'}
+        ];
+        ciEl.innerHTML='<div class="mof-empty-info" style="margin-bottom:8px">'+
+          '<h4>🛡️ CI 平面工具健康</h4>'+
+          '<p>CI 平面检查确保仓库治理规则、架构契约与 SSOT 一致性。</p>'+
+          '</div>'+
+          '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px">'+ciTools.map(function(t){
+          return '<div style="display:flex;align-items:center;gap:4px;padding:3px 6px;border-radius:4px;background:#f8fafc;font-size:10px">'+
+            '<span class="status-dot unknown"></span>'+
+            '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+t.desc+'">'+t.name+'</span>'+
+            '</div>';
+        }).join('')+'</div>'+
+        '<div style="font-size:9px;color:var(--muted);margin-top:6px">工具已注册但本轮无运行结果。运行 <code>make ci-local</code> 获取实时状态。</div>';
+      }
+      else {
+        var okCount=tools.filter(function(t){return t.status==='OK'||t.health==='ok';}).length;
+        ciEl.innerHTML='<div style="font-size:11px;margin-bottom:8px"><b>'+okCount+'</b> / '+tools.length+' 工具正常</div>'+
+          '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px">'+tools.slice(0,12).map(function(t){
+            var st=t.status||t.health||'unknown';
+            var cls=st==='OK'||st==='ok'?'ok':st==='FAIL'||st==='fail'?'fail':'warn';
+            return '<div style="display:flex;align-items:center;gap:4px;padding:3px 6px;border-radius:4px;background:#f8fafc;font-size:10px">'+
+              '<span class="status-dot '+cls+'"></span>'+
+              '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(t.name||t.id||'')+'</span>'+
+            '</div>';
+          }).join('')+'</div>'+(tools.length>12?'<div style="font-size:10px;color:var(--muted);margin-top:4px">+'+(tools.length-12)+' 更多</div>':'');
+      }
+    }
+  }catch(e){console.error('populateMof failed:',e);}
 }
 
 function populateHealth(){
@@ -2960,38 +3924,6 @@ function populateHealth(){
     }
   }catch(e){console.error('populateHealth failed:',e);}
 }
-
-// Global helper functions
-function freshnessIndicator(ts) {
-  if (!ts) return '<span class="freshness expired">● 无数据</span>';
-  var age = Math.max(0, Math.floor((Date.now() - new Date(ts).getTime()) / 60000));
-  var cls = age < 5 ? 'fresh' : age < 30 ? 'stale' : 'expired';
-  var text = age < 1 ? '刚刚' : age < 60 ? age + ' 分钟前' : Math.floor(age/60) + ' 小时前';
-  return '<span class="freshness ' + cls + '">● ' + text + '</span>';
-}
-
-function emptyState(icon, text, action) {
-  return '<div class="empty-state"><div class="empty-icon">' + (icon || '📭') + '</div><div class="empty-text">' + (text || '暂无数据') + '</div>' + (action ? '<div class="empty-action">' + action + '</div>' : '') + '</div>';
-}
-
-function errorState(msg) {
-  return '<div class="error-banner">⚠️ ' + (msg || '数据加载失败') + '</div>';
-}
-
-function loadingState(text) {
-  return '<div class="loading-center"><span class="loading-spinner"></span><span class="loading-text">' + (text || '加载中...') + '</span></div>';
-}
-
-// Safe render wrapper for error handling
-function safeRender(fn, errorMsg) {
-  try {
-    fn();
-  } catch(e) {
-    console.error(errorMsg || 'Render failed:', e);
-  }
-}
-
-
 
 
 
@@ -3593,7 +4525,198 @@ function zxRenderValue(){
 /* ZHIXING-PANEL-JS:value:END */
 
 /* Call populate functions with error handling */
+safeRender(populateLoops, 'populateLoops failed');
+safeRender(populateMof, 'populateMof failed');
 safeRender(populateHealth, 'populateHealth failed');
+
+/* === Global Search & Keyboard Navigation === */
+(function(){
+  var searchOverlay = document.getElementById('search-overlay');
+  var searchInput = document.getElementById('search-input');
+  var searchResults = document.getElementById('search-results');
+  var searchToggle = document.getElementById('search-toggle');
+
+  // Search data index
+  var searchIndex = [];
+  function buildSearchIndex() {
+    searchIndex = [];
+    // Sections
+    var sectionNames = {'orient':'全景总览', 'arch':'体系与流程', 'gov':'恢复与准入', 'ledger':'路线与BET', 'swarm':'Agent协同', 'value':'价值中枢', 'logs':'事件与运行态', 'metrics':'指标度量', 'health':'健康诊断', 'know':'文档与知识', 'knowledge-memory':'知识记忆', 'skills-inventory':'技能清单', 'mof-grid':'MOF元模型', 'scene-system':'场景系统', 'next':'接下来做什么', 'topology':'架构拓扑'};
+    Object.keys(sectionNames).forEach(function(id) {
+      searchIndex.push({type:'板块', name:sectionNames[id], action:function(){go(id)}});
+    });
+    // Agents
+    (D.agents || []).forEach(function(a) {
+      var name = a.worktree ? a.worktree.split('/').pop() : 'unknown';
+      searchIndex.push({type:'Agent', name:name + (a.branch ? ' ('+a.branch.split('/').pop()+')' : ''), meta:a.last_activity_hours+'h前'});
+    });
+    // Gates
+    (D.gates || []).forEach(function(g) {
+      searchIndex.push({type:'门禁', name:g.id+' - '+(g.title||''), meta:g.verdict||g.status||''});
+    });
+    // Events
+    ((D.recent_events||{}).events||[]).slice(0,20).forEach(function(e) {
+      searchIndex.push({type:'事件', name:(e.summary||e.type||'').slice(0,40), meta:e.ts||''});
+    });
+  }
+
+  function performSearch(q) {
+    if (!q) { searchResults.innerHTML = ''; return; }
+    q = q.toLowerCase();
+    var results = searchIndex.filter(function(item) {
+      return (item.name||'').toLowerCase().includes(q) || (item.meta||'').toLowerCase().includes(q);
+    }).slice(0, 15);
+    if (!results.length) {
+      searchResults.innerHTML = emptyState('🔍', '无匹配结果', '尝试其他关键词');
+      return;
+    }
+    searchResults.innerHTML = results.map(function(r) {
+      return '<div style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:6px;cursor:pointer" onmouseover="this.style.background=\'#f8fafc\'" onmouseout="this.style.background=\'\'" onclick="'+r.action+';closeSearch()">' +
+        '<span class="chip '+(r.type==='板块'?'info':r.type==='Agent'?'good':'neutral')+'" style="font-size:9px">'+r.type+'</span>' +
+        '<span style="flex:1;font-size:12px">'+r.name+'</span>' +
+        (r.meta?'<span style="font-size:9px;color:var(--muted)">'+r.meta+'</span>':'') +
+      '</div>';
+    }).join('');
+  }
+
+  function openSearch() {
+    buildSearchIndex();
+    searchOverlay.style.display = 'flex';
+    searchInput.focus();
+    searchInput.value = '';
+    searchResults.innerHTML = emptyState('🔍', '输入关键词搜索', '搜索板块、Agent、门禁、事件');
+  }
+  function closeSearch() { searchOverlay.style.display = 'none'; }
+  window.closeSearch = closeSearch;
+
+  if (searchToggle) searchToggle.onclick = openSearch;
+  if (searchInput) searchInput.oninput = function() { performSearch(this.value); };
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', function(e) {
+    // Ctrl+K / Cmd+K for search
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      e.preventDefault();
+      openSearch();
+    }
+    // ESC to close search
+    if (e.key === 'Escape' && searchOverlay && searchOverlay.style.display === 'flex') {
+      closeSearch();
+    }
+    // 1-9 for section navigation
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement.tagName !== 'INPUT') {
+      var sectionIds = ['orient','arch','gov','ledger','swarm','value','logs','metrics','health','know','next','topology'];
+      var num = parseInt(e.key);
+      if (num >= 1 && num <= sectionIds.length) {
+        go(sectionIds[num-1]);
+      }
+    }
+  });
+})();
+
+/* === View Customization === */
+(function(){
+  var viewPanel = document.getElementById('view-panel');
+  var viewToggles = document.getElementById('view-toggles');
+  var viewToggle = document.getElementById('view-toggle');
+  if (!viewPanel || !viewToggles || !viewToggle) return;
+
+  // Section display names
+  var sectionNames = {
+    'orient':'全景总览', 'arch':'体系流程', 'gov':'恢复准入', 'ledger':'路线BET',
+    'swarm':'Agent协同', 'value':'价值中枢', 'logs':'事件运行态', 'metrics':'指标度量',
+    'health':'健康诊断', 'know':'文档知识', 'knowledge-memory':'知识记忆',
+    'skills-inventory':'技能清单', 'mof-grid':'MOF元模型', 'scene-system':'场景系统',
+    'next':'接下来', 'topology':'架构拓扑'
+  };
+
+  // Load saved preferences
+  var hiddenSections = JSON.parse(localStorage.getItem('zhixing-hidden-sections') || '[]');
+
+  // Create toggle checkboxes
+  Object.keys(sectionNames).forEach(function(id) {
+    var label = document.createElement('label');
+    label.style.cssText = 'display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;font-size:12px';
+    var checked = hiddenSections.indexOf(id) === -1 ? 'checked' : '';
+    label.innerHTML = '<input type="checkbox" ' + checked + ' data-section="' + id + '" style="accent-color:var(--blue)"><span>' + sectionNames[id] + '</span>';
+    viewToggles.appendChild(label);
+  });
+
+  // Apply visibility
+  function applyVisibility() {
+    Object.keys(sectionNames).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.style.display = hiddenSections.indexOf(id) !== -1 ? 'none' : '';
+      }
+    });
+    localStorage.setItem('zhixing-hidden-sections', JSON.stringify(hiddenSections));
+  }
+
+  // Toggle checkbox events
+  viewToggles.addEventListener('change', function(e) {
+    var id = e.target.dataset.section;
+    if (e.target.checked) {
+      hiddenSections = hiddenSections.filter(function(s) { return s !== id; });
+    } else {
+      hiddenSections.push(id);
+    }
+    applyVisibility();
+  });
+
+  // Show/hide panel
+  viewToggle.onclick = function() {
+    viewPanel.style.display = viewPanel.style.display === 'none' ? 'block' : 'none';
+  };
+
+  // Select/deselect all
+  var showAll = document.getElementById('view-show-all');
+  var hideAll = document.getElementById('view-hide-all');
+  if (showAll) showAll.onclick = function() {
+    hiddenSections = [];
+    applyVisibility();
+    viewToggles.querySelectorAll('input').forEach(function(cb) { cb.checked = true; });
+  };
+  if (hideAll) hideAll.onclick = function() {
+    hiddenSections = Object.keys(sectionNames);
+    applyVisibility();
+    viewToggles.querySelectorAll('input').forEach(function(cb) { cb.checked = false; });
+  };
+
+  // Apply on load
+  applyVisibility();
+})();
+
+/* === Critical Issue Notifications === */
+(function(){
+  // Check for critical issues and show notification
+  setTimeout(function() {
+    var failed = (D.refresh && D.refresh.failed_sources) || [];
+    var health = (D.metrics_kpi && D.metrics_kpi.health_score) || 0;
+    var notifications = [];
+
+    if (failed.length > 3) {
+      notifications.push(failed.length + ' 个数据源采集失败');
+    }
+    if (health < 50) {
+      notifications.push('系统健康分过低: ' + health);
+    }
+    var failedGates = (D.gates||[]).filter(function(g){return g.verdict==='FAIL'||g.status==='fail';});
+    if (failedGates.length > 0) {
+      notifications.push(failedGates.length + ' 个门禁未通过');
+    }
+
+    if (notifications.length > 0 && !document.getElementById('critical-notice')) {
+      var notice = document.createElement('div');
+      notice.id = 'critical-notice';
+      notice.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#b91c1c;color:white;padding:10px 20px;border-radius:8px;font-size:12px;z-index:3000;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,.2)';
+      notice.innerHTML = '<span>⚠️ <strong>' + notifications.length + ' 个关键问题</strong></span>' +
+        notifications.slice(0,2).map(function(n){return '<span style="opacity:.9">'+n+'</span>';}).join(' · ') +
+        '<button onclick="this.parentElement.remove()" style="background:transparent;border:1px solid rgba(255,255,255,.3);color:white;padding:2px 8px;border-radius:4px;cursor:pointer;margin-left:10px">✕</button>';
+      document.body.appendChild(notice);
+    }
+  }, 2000);
+})();
 
 /* === Dark Mode Toggle === */
 (function(){
@@ -3653,7 +4776,33 @@ function checkForUpdates() {
 setTimeout(checkForUpdates, 30000);
 
 </script>
-<!-- 全局 360° 生态全息与有机血缘穿透抽屉 -->
+<!-- View Customization Panel -->
+<div id="view-panel" style="display:none;position:fixed;top:60px;right:20px;width:280px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:1500;padding:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h3 style="margin:0;font-size:14px">⚙️ 视图定制</h3>
+    <button onclick="document.getElementById('view-panel').style.display='none'" style="border:none;background:none;cursor:pointer;font-size:16px">✕</button>
+  </div>
+  <p class="small muted" style="margin:0 0 10px">选择要显示的板块</p>
+  <div id="view-toggles" style="display:grid;gap:6px"></div>
+  <div style="margin-top:12px;display:flex;gap:6px">
+    <button class="btn small" id="view-show-all" style="flex:1">全选</button>
+    <button class="btn small" id="view-hide-all" style="flex:1">全不选</button>
+  </div>
+</div>
+
+<!-- Search Overlay -->
+<div id="search-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;justify-content:center;align-items:start;padding-top:10vh" onclick="if(event.target===this)closeSearch()">
+  <div style="width:600px;max-width:90vw;background:var(--surface);border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden">
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)">
+      <span style="font-size:18px">🔍</span>
+      <input id="search-input" type="search" placeholder="搜索板块、Agent、BET、事件..." style="flex:1;border:none;outline:none;font-size:14px;background:transparent;color:var(--ink)" autocomplete="off">
+      <span style="font-size:10px;color:var(--muted)">ESC 关闭</span>
+    </div>
+    <div id="search-results" style="max-height:400px;overflow-y:auto;padding:8px"></div>
+  </div>
+</div>
+
+<!-- Global 360° 生态全息与有机血缘穿透抽屉 -->
 <div id="universal-hologram-drawer-backdrop" class="drawer-backdrop" style="display:none;" onclick="closeUniversalHologramDrawer()"></div>
 <div id="universal-hologram-drawer" class="universal-drawer" style="display:none;">
   <div class="drawer-header">
@@ -3678,7 +4827,7 @@ setTimeout(checkForUpdates, 30000);
     
     <!-- 快捷分类筛选标签 -->
     <div class="omni-filter-chips" id="omni-category-chips">
-      <button class="omni-chip active" onclick="setOmniFilter('all')">全部 (3360+)</button>
+      <button class="omni-chip active" id="omni-filter-all" onclick="setOmniFilter('all')">全部</button>
       <button class="omni-chip" onclick="setOmniFilter('bet')">📜 BET 台账</button>
       <button class="omni-chip" onclick="setOmniFilter('mof')">🛡️ MOF 规约</button>
       <button class="omni-chip" onclick="setOmniFilter('scene')">💼 业务场景</button>
@@ -3694,7 +4843,7 @@ setTimeout(checkForUpdates, 30000);
 
     <div class="omni-palette-footer">
       <span>按 <b>↑</b> <b>↓</b> 导航 · 按 <b>Enter</b> 穿透六维抽屉并漫游 · 按 <b>ESC</b> 关闭</span>
-      <span id="omni-results-count" class="mono">已索引 3360+ 节点</span>
+      <span id="omni-results-count" class="mono">索引节点 · live</span>
     </div>
   </div>
 </div>

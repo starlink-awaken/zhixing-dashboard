@@ -1,0 +1,60 @@
+{
+  "activation": "NOT_AUTHORIZED",
+  "created_at_source": "managed exact-main clone",
+  "execution": "NOT_EXECUTED",
+  "human_authorization": {
+    "not_sufficient": [
+      "general agent authorization",
+      "accepted spec binding alone",
+      "dashboard status",
+      "AI statement"
+    ],
+    "observation_after_activation": {
+      "duration_seconds": 86400,
+      "maximum_gap_seconds": 120,
+      "minimum_samples": 1440
+    },
+    "required": true,
+    "required_binding": [
+      "exact request_digest",
+      "exact descriptor_digest",
+      "authority_id=omo-claims-authority-r0",
+      "operation=activate-shadow",
+      "fresh authorization at execution time"
+    ],
+    "status": "UNPROVEN"
+  },
+  "managed_main_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "request": {
+    "authority_id": "omo-claims-authority-r0",
+    "descriptor": {
+      "accepted_clone_identity_schemas": [
+        "agent-clone-identity/v2"
+      ],
+      "authority_id": "omo-claims-authority-r0",
+      "broker_transport": "stdio",
+      "critical_dependency_closure_digest": "sha256:09c9bb770b02547be4e5433962a81c924370983ac6ffd9cef695f8a354b37425",
+      "digest": "sha256:e2be953eb9d04d421f184c60c7d1c4196d6698a874bcf0827795a8b4e8d357cd",
+      "operating_mode": "shadow",
+      "operator_authorization_verifier_digest": "sha256:f7409fad16debb5065b34dceaa7880716aaa51ac03950bfef9b6df36cf5b8483",
+      "repository": "starlink-awaken/omostation",
+      "schema": "claims-authority-descriptor/v2",
+      "security_level": "cooperative-r0",
+      "stopped_process_verifier_digest": "sha256:23fc6c4013a5c10a90debe23f774a0bf9d63560a697d425690e22db2b32bcde6",
+      "store_identity": "production-store",
+      "v1_compatibility": "legacy-effective-shadow"
+    },
+    "expected_authority_epoch": 0,
+    "expected_state": "unactivated",
+    "operation": "activate-shadow",
+    "request_id": "2893a502-72d0-44a7-b899-0bb82adbdd85",
+    "schema": "claim-mutation-envelope/v2"
+  },
+  "request_digest": "sha256:7b03ef7b8c0f48166042dd536fe011554fc3a13b88beeeaef9a7c97f46427594",
+  "rollback": {
+    "automatic_execution": false,
+    "mode": "authority-store backup and governed restore"
+  },
+  "schema": "claims-activation-request-package/v1",
+  "status": "READY_FOR_OPERATION_SPECIFIC_HUMAN_REVIEW"
+}
