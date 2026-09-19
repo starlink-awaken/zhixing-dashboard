@@ -65,8 +65,8 @@
   const nav = document.querySelector('aside nav');
   if (nav) {
     const anchors = Object.fromEntries([...nav.querySelectorAll('a')].map(a => [a.hash.slice(1), a]));
-    const home = document.createElement('a'); home.href = '#workbench'; home.innerHTML = '<span class="nav-symbol">⚙️</span>中枢工作台'; anchors.workbench = home;
-    const personalHome = document.createElement('a'); personalHome.href = '#personal'; personalHome.innerHTML = '<span class="nav-symbol">👤</span>主权中心'; anchors.personal = personalHome;
+    const home = document.createElement('a'); home.href = '#workbench'; home.dataset.system = 'S1,S5'; home.innerHTML = '<span class="nav-symbol">⚙️</span>中枢工作台'; anchors.workbench = home;
+    const personalHome = document.createElement('a'); personalHome.href = '#personal'; personalHome.dataset.system = 'S1'; personalHome.innerHTML = '<span class="nav-symbol">👤</span>主权中心'; anchors.personal = personalHome;
     if (anchors.orient) anchors.orient.innerHTML = '<span class="nav-symbol">◎</span>全景总览';
     if (anchors.gov) anchors.gov.innerHTML = '<span class="nav-symbol">🛡️</span>A1-A9 门禁';
     if (anchors.ledger) anchors.ledger.innerHTML = '<span class="nav-symbol">📊</span>3Y台账与甘特';
@@ -77,9 +77,9 @@
     if (anchors.metrics) anchors.metrics.innerHTML = '<span class="nav-symbol">📈</span>指标度量';
     if (anchors.value) anchors.value.innerHTML = '<span class="nav-symbol">💎</span>价值闭环';
     if (anchors.learning) anchors.learning.innerHTML = '<span class="nav-symbol">🧬</span>经验与结晶';
-    if (!anchors.topology) { const a = document.createElement('a'); a.href = '#topology'; anchors.topology = a; }
+    if (!anchors.topology) { const a = document.createElement('a'); a.href = '#topology'; a.dataset.system = 'META'; anchors.topology = a; }
     anchors.topology.innerHTML = '<span class="nav-symbol">☵</span>架构拓扑与接口';
-    if (!anchors['mof-grid']) { const a = document.createElement('a'); a.href = '#mof-grid'; anchors['mof-grid'] = a; }
+    if (!anchors['mof-grid']) { const a = document.createElement('a'); a.href = '#mof-grid'; a.dataset.system = 'META'; anchors['mof-grid'] = a; }
     anchors['mof-grid'].innerHTML = '<span class="nav-symbol">🛡️</span>MOF 元模型与约束';
     const groups = [
       ['👑 主权意志与总控', ['personal', 'workbench', 'orient']],
