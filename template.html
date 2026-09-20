@@ -523,14 +523,14 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <span class="nav-group-toggle">▼</span>
   </div>
   <div class="nav-group-items">
-    <a href="#ecosystem-map" data-system="META" class="nav-item-core"><span class="nav-symbol">🗺️</span>全域能力地图</a>
+    <a href="#ecosystem-map" data-system="META" data-asd-panel="P-ORIENT" class="nav-item-core"><span class="nav-symbol">🗺️</span>全域能力地图</a>
     <a href="#personal" data-system="S1" class="nav-item-core"><span class="nav-symbol">👑</span>主权中心</a>
     <a href="#workbench" data-system="S1,S5" class="nav-item-core"><span class="nav-symbol">🖥️</span>中枢工作台</a>
-    <a href="#orient" data-system="S1" aria-current="page" class="nav-item-core"><span class="nav-symbol">◎</span>全景总览</a>
-    <a href="#panorama" data-system="S1,S2,S3,S4,S5,S6,S7,S8" class="nav-item-core"><span class="nav-symbol">📐</span>白皮书指导</a>
-    <a href="#mof-grid" data-system="META" class="nav-item-core"><span class="nav-symbol">🛡️</span>MOF 元模型与约束</a>
-    <a href="#ledger" data-system="S4" class="nav-item-core"><span class="nav-symbol">▤</span>路线与 BET</a>
-    <a href="#next" data-system="S4,S5" class="nav-item-core"><span class="nav-symbol">→</span>接下来做什么</a>
+    <a href="#orient" data-system="S1" aria-current="page" data-asd-panel="P-ORIENT" class="nav-item-core"><span class="nav-symbol">◎</span>全景总览</a>
+    <a href="#panorama" data-system="S1,S2,S3,S4,S5,S6,S7,S8" data-asd-panel="P-ARCH" class="nav-item-core"><span class="nav-symbol">📐</span>白皮书指导（目标态）</a>
+    <a href="#mof-grid" data-system="META" data-asd-panel="P-ARCH" class="nav-item-core"><span class="nav-symbol">🛡️</span>MOF 元模型与约束</a>
+    <a href="#ledger" data-system="S4" data-asd-panel="P-LEDGER" class="nav-item-core"><span class="nav-symbol">▤</span>路线与 BET</a>
+    <a href="#next" data-system="S4,S5" data-asd-panel="P-NEXT" class="nav-item-core"><span class="nav-symbol">→</span>接下来做什么</a>
   </div>
 </div>
 <!-- Engineering Mode: Deep Audit -->
@@ -540,17 +540,17 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <span class="nav-group-toggle">▼</span>
   </div>
   <div class="nav-group-items">
-    <a href="#topology" data-system="META" class="nav-item-engineering"><span class="nav-symbol">☵</span>架构拓扑</a>
-    <a href="#arch" data-system="META" class="nav-item-engineering"><span class="nav-symbol">↕</span>体系流程</a>
-    <a href="#atlas" data-system="S3" class="nav-item-engineering"><span class="nav-symbol">◇</span>架构与模型</a>
-    <a href="#capabilities" data-system="S7" class="nav-item-engineering"><span class="nav-symbol">▦</span>能力与 BOS</a>
-    <a href="#gov" data-system="S6" data-plane="CP-SEC" class="nav-item-engineering"><span class="nav-symbol">◇</span>恢复准入</a>
-    <a href="#swarm" data-system="S7" class="nav-item-engineering"><span class="nav-symbol">↔</span>Agent 协同</a>
-    <a href="#value" data-system="S8" class="nav-item-engineering"><span class="nav-symbol">↗</span>价值验收</a>
-    <a href="#metrics" data-system="S8" data-plane="CP-ECON" class="nav-item-engineering"><span class="nav-symbol">📊</span>指标度量</a>
-    <a href="#health" data-system="S7" data-plane="CP-REL" class="nav-item-engineering"><span class="nav-symbol">🏥</span>健康诊断</a>
-    <a href="#loops" data-system="S8" class="nav-item-engineering"><span class="nav-symbol">⟳</span>回路观测</a>
-    <a href="#trace" data-system="S8" data-plane="CP-TEMP" class="nav-item-engineering"><span class="nav-symbol">🔗</span>因果拓扑图谱</a>
+    <a href="#topology" data-system="META" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">☵</span>架构拓扑</a>
+    <a href="#arch" data-system="META" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">↕</span>体系流程</a>
+    <a href="#atlas" data-system="S3" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">◇</span>架构与模型</a>
+    <a href="#capabilities" data-system="S7" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">▦</span>能力与 BOS</a>
+    <a href="#gov" data-system="S6" data-plane="CP-SEC" data-asd-panel="P-GOV" class="nav-item-engineering"><span class="nav-symbol">◇</span>恢复准入</a>
+    <a href="#swarm" data-system="S7" data-asd-panel="P-SWARM" class="nav-item-engineering"><span class="nav-symbol">↔</span>Agent 协同</a>
+    <a href="#value" data-system="S8" data-asd-panel="P-VALUE" class="nav-item-engineering"><span class="nav-symbol">↗</span>价值验收</a>
+    <a href="#metrics" data-system="S8" data-plane="CP-ECON" data-asd-panel="P-VALUE" class="nav-item-engineering"><span class="nav-symbol">📊</span>指标度量</a>
+    <a href="#health" data-system="S7" data-plane="CP-REL" data-asd-panel="P-GOV" class="nav-item-engineering"><span class="nav-symbol">🏥</span>健康诊断</a>
+    <a href="#loops" data-system="S8" data-asd-panel="P-GOV" class="nav-item-engineering"><span class="nav-symbol">⟳</span>回路观测</a>
+    <a href="#trace" data-system="S8" data-plane="CP-TEMP" data-asd-panel="P-SWARM" class="nav-item-engineering"><span class="nav-symbol">🔗</span>因果拓扑图谱</a>
   </div>
 </div>
 <!-- Engineering Mode: Knowledge & Ops -->
@@ -560,12 +560,12 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <span class="nav-group-toggle">▼</span>
   </div>
   <div class="nav-group-items">
-    <a href="#logs" data-system="S7" data-plane="CP-REL" class="nav-item-engineering"><span class="nav-symbol">📋</span>事件日志</a>
-    <a href="#know" data-system="S3" class="nav-item-engineering"><span class="nav-symbol">▧</span>文档知识</a>
-    <a href="#knowledge-memory" data-system="S3" class="nav-item-engineering"><span class="nav-symbol">◈</span>知识记忆</a>
-    <a href="#learning" data-system="S8" class="nav-item-engineering"><span class="nav-symbol">🧬</span>经验与结晶</a>
-    <a href="#scene-system" data-system="S2" class="nav-item-engineering"><span class="nav-symbol">🃏</span>场景系统</a>
-    <a href="#skills-inventory" data-system="S7" class="nav-item-engineering"><span class="nav-symbol">⚙</span>技能清单</a>
+    <a href="#logs" data-system="S7" data-plane="CP-REL" data-asd-panel="P-SWARM" class="nav-item-engineering"><span class="nav-symbol">📋</span>事件日志</a>
+    <a href="#know" data-system="S3" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">▧</span>文档知识</a>
+    <a href="#knowledge-memory" data-system="S3" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">◈</span>知识记忆</a>
+    <a href="#learning" data-system="S8" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">🧬</span>经验与结晶</a>
+    <a href="#scene-system" data-system="S2" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">🃏</span>场景系统</a>
+    <a href="#skills-inventory" data-system="S7" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">⚙</span>技能清单</a>
   </div>
 </div>
 </nav>
@@ -1220,6 +1220,7 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <h2>Claims Authority 激活门</h2>
     <div id="claims-authorization" class="list"></div>
     <div id="claims-observation-progress" class="list gap"></div>
+    <div id="claims-lifecycle-authorization" class="list gap"></div>
     <p class="small muted gap">激活后仍需完成 24 小时 / 1440 样本观察；这里只显示等待精确授权的请求，不提供写入接口。</p>
   </article>
   <article class="card">
@@ -1981,7 +1982,8 @@ function documents(){const q=$('doc-search').value.trim().toLowerCase(),status=$
 $('doc-status').querySelector('option[value="accepted"]').textContent='已接受（'+D.documents.filter(d=>d.approval_state==='accepted').length+'）';
 $('doc-search').oninput=documents;$('doc-status').onchange=documents;documents();
 $('actions').innerHTML=(D.next_actions||[]).map((x,i)=>'<li><span class="step-count">'+(i+1)+'</span><div><h3>'+esc(x.title||x.id||'法定行动')+'</h3><p class="small">'+esc(x.detail||x.gate||x.description||'')+'</p><span class="small muted">'+esc(x.owner||x.source||'OMO')+' · '+esc(x.state||'REQUIRED')+'</span></div></li>').join('');
-var pendingPubs=((D.pending_publications||{}).items||[]).filter(function(p){return p.verification==='READY_FOR_OPERATION_SPECIFIC_HUMAN_AUTHORIZATION';});
+var terminalPublicationStates={MERGED:1,CLOSED:1,WITHDRAWN:1,REJECTED:1,SUPERSEDED:1};
+var pendingPubs=((D.pending_publications||{}).items||[]).filter(function(p){return p && !terminalPublicationStates[String(p.state||'').toUpperCase()] && p.verification==='READY_FOR_OPERATION_SPECIFIC_HUMAN_AUTHORIZATION';});
 $('pending-authorizations').innerHTML=pendingPubs.map(function(p){return '<article class="loop"><h3>'+esc(p.id)+'</h3><p class="small mono">commit '+esc(p.commit)+'</p><p class="small mono">patch '+esc(p.patch_digest)+'</p><p class="small">dirty='+esc(p.dirty_count)+' · '+esc(p.authorization_scope||'exact-commit authorization required')+'</p></article>';}).join('')||'<p class="small muted">当前没有等待精确授权的发布候选。</p>';
 var objectiveCoverage=D.objective_coverage||{};
 var coverageItems=objectiveCoverage.items||[];
@@ -1999,6 +2001,13 @@ var claimsActivationRequest=D.claims_activation_request||{};
 var claimsActivationReadiness=D.claims_activation_readiness||{};
 var claimsObjective=coverageItems.find(function(x){return x.id==='CLAIMS_AUTHORITY_ACTIVATION';})||{};
 var claimsObservation=D.claims_observation_progress||claimsObjective.observation_progress||{};
+var lifecycleAuthorization=D.claims_lifecycle_authorization||{};
+var lifecycleArtifacts=lifecycleAuthorization.artifacts||{};
+var lifecycleArtifactRows=Object.entries(lifecycleArtifacts).map(function(entry){
+  var name=entry[0], artifact=entry[1]||{};
+  return '<tr><td class="mono">'+esc(name)+'</td><td>'+(artifact.available?'AVAILABLE':'MISSING')+'</td><td class="mono">'+esc(artifact.sha256||'—')+'</td></tr>';
+}).join('')||'<tr><td colspan="3" class="empty">NO_ARTIFACTS</td></tr>';
+$('claims-lifecycle-authorization').innerHTML='<article class="loop"><h3>WP1 Lifecycle Evidence · '+esc(lifecycleAuthorization.status||'UNAVAILABLE')+'</h3><p class="small mono">'+esc(lifecycleAuthorization.authority_id||'omo-claims-authority-r0')+' · execution '+esc(lifecycleAuthorization.execution||'NOT_EXECUTED')+' · activation '+esc(lifecycleAuthorization.activation||'SHADOW_ACTIVE')+'</p><div style="overflow-x:auto"><table class="table"><thead><tr><th>artifact</th><th>state</th><th>SHA-256</th></tr></thead><tbody>'+lifecycleArtifactRows+'</tbody></table></div><p class="small muted">此事务需要 operation-specific human approval；没有批准前不得写入 authority receipt 或触发 Git publication。</p></article>';
 var observationDuration=function(sec){sec=Math.max(0,Math.round(Number(sec)||0));var h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);return h+'h '+m+'m';};
 var observationCheckpoints=(claimsObservation.checkpoints||[]).map(function(c){
   var reached=c.reached===true;
