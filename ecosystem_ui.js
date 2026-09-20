@@ -1439,14 +1439,9 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
   // 数据来源: 织星分组照抄 workbench_ui.js 里实际生效(最后渲染)的 groups 数组;
   // cockpit-ui 路由照抄 projects/cockpit-ui/src/routes.tsx 的 id/path/label/group,
   // 不是猜测或臆造 -- 两边任何一边的路由/板块改名，这里都需要跟着手动同步一次。
-  const zhixingGroups = [
-    { label: '👑 主权意志与总控', ids: ['ecosystem-map', 'personal', 'workbench', 'orient'] },
-    { label: '⚖️ 决策与战略演进', ids: ['panorama', 'ledger', 'next'] },
-    { label: '🛡️ 道法元模与门禁', ids: ['mof-grid', 'gov', 'loops', 'arch', 'health'] },
-    { label: '📦 资产与主权算力', ids: ['topology', 'swarm', 'capabilities', 'atlas'] },
-    { label: '📚 知识结晶与演进', ids: ['know', 'learning', 'trace', 'knowledge-memory', 'scene-system', 'skills-inventory'] },
-    { label: '💎 度量证明与运行态', ids: ['metrics', 'value', 'logs'] }
-  ];
+  // 从 window.ZHIXING_NAV_GROUPS（单一权威源）派生，不再手动同步
+  const _zg = window.ZHIXING_NAV_GROUPS || [];
+  const zhixingGroups = _zg.map(g => ({ label: g.label, ids: [g.id, ...g.secondaryIds] }));
   const zhixingLabel = Object.assign({ 'ecosystem-map': '全域能力地图' }, panelLabel, {
     workbench: '中枢工作台', personal: '主权中心', 'mof-grid': 'MOF 元模型与约束',
     'know': '文档知识', 'knowledge-memory': '知识记忆', 'scene-system': '场景系统', 'skills-inventory': '技能清单',

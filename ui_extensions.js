@@ -1,6 +1,26 @@
 /* Read-only dashboard extensions. Registry facts are not runtime admission. */
 (function () {
   'use strict';
+  // ── 单一权威导航结构 (BET-Y2Q1-SURFACE-01) ──────────────────────────
+  // 8 个 ASD 对齐主面板 + personal/workbench 两个顶层独立条目。
+  // workbench_ui.js 和 ecosystem_ui.js 从这里派生，不再各自维护副本。
+  window.ZHIXING_NAV_GROUPS = [
+    { asdPanel: 'P-ORIENT',    id: 'orient',           label: '◎ 全景总览',     secondaryIds: ['ecosystem-map'] },
+    { asdPanel: 'P-ARCH',      id: 'arch',             label: '↕ 体系流程',     secondaryIds: ['topology', 'mof-grid', 'atlas', 'capabilities', 'panorama'] },
+    { asdPanel: 'P-GOV',       id: 'gov',              label: '◇ 恢复准入',     secondaryIds: ['loops', 'health'] },
+    { asdPanel: 'P-LEDGER',    id: 'ledger',           label: '▤ 路线与 BET',   secondaryIds: [] },
+    { asdPanel: 'P-SWARM',     id: 'swarm',            label: '↔ Agent 协同',   secondaryIds: ['trace', 'logs'] },
+    { asdPanel: 'P-VALUE',     id: 'value',            label: '↗ 价值验收',     secondaryIds: ['metrics'] },
+    { asdPanel: 'P-KNOW',      id: 'know',             label: '▧ 文档知识',     secondaryIds: ['learning', 'knowledge-memory', 'scene-system', 'skills-inventory'] },
+    { asdPanel: 'P-NEXT',      id: 'next',             label: '→ 接下来做什么', secondaryIds: [] },
+    { asdPanel: null,           id: 'personal',         label: '👑 主权中心',     secondaryIds: [], primary: false },
+    { asdPanel: null,           id: 'workbench',        label: '🖥️ 中枢工作台',  secondaryIds: [], primary: false }
+  ];
+  window.ZHIXING_NAV_LABELS = Object.fromEntries(
+    window.ZHIXING_NAV_GROUPS.map(g => [g.id, g.label.replace(/^[^\s]+\s/, '')])
+  );
+  // ── end 单一权威导航结构 ────────────────────────────────────────────
+
   const D = window.D || {};
   const byId = id => document.getElementById(id);
   const rows = value => Array.isArray(value) ? value : [];
