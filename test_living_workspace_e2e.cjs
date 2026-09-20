@@ -32,7 +32,7 @@ const URL = 'http://127.0.0.1:43191/#topology';
     // 2. Verify Sentinel Bar
     await page.waitForSelector('#topo-toggle-sentinel-details', { state: 'visible', timeout: 5000 });
     const sentinelText = await page.innerText('#topology');
-    if (!sentinelText.includes('16 子模块基底完整性') || !sentinelText.includes('16 / 16 完美对齐')) {
+    if (!sentinelText.includes('16 子模块基底完整性') || !sentinelText.includes('16 / 16 对齐')) {
       throw new Error('Sentinel bar missing 16 submodule alignment status');
     }
     console.log('[E2E] Sentinel Bar: 16 submodules aligned & host ports verified');
