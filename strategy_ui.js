@@ -88,34 +88,12 @@
   `;
   document.head.appendChild(styles);
 
-  const nav = document.querySelector('aside nav');
-  const newLinks = [
-    ['panorama', '⊙', '战略全景'], ['trace', '⌁', '执行追溯'], ['metrics', '⌾', '多维度量'], ['loops', '⟳', '回路观测'], ['learning', '✦', '复盘与进化'],
-    ['topology', '☵', '架构拓扑与接口'], ['mof-grid', '🛡️', 'MOF 元模型与约束']
-  ];
-  newLinks.forEach(([id, symbol, label]) => {
-    if (!nav || nav.querySelector('a[href="#' + id + '"]')) return;
-    const anchor = document.createElement('a'); anchor.href = '#' + id;
-    anchor.innerHTML = '<span class="nav-symbol">' + safe(symbol) + '</span>' + safe(label);
-    nav.appendChild(anchor);
-  });
-  if (nav) {
-    const definitions = [
-      ['strategy', '战略', ['ecosystem-map', 'panorama', 'orient', 'personal', 'workbench']],
-      ['execution', '执行', ['ledger', 'swarm', 'next']],
-      ['architecture-loops', '架构 + 回路', ['arch', 'topology', 'mof-grid', 'atlas', 'capabilities', 'loops', 'health']],
-      ['evidence', '证据', ['trace', 'metrics', 'gov', 'value', 'logs']],
-      ['knowledge-evolution', '知识 + 进化', ['know', 'learning', 'knowledge-memory', 'scene-system', 'skills-inventory']]
-    ];
-    const links = Object.fromEntries([...nav.querySelectorAll('a')].map(anchor => [anchor.hash.slice(1), anchor]));
-    const fragment = document.createDocumentFragment();
-    definitions.forEach(([key, label, ids]) => {
-      const group = document.createElement('div'); group.className = 'strategy-nav-group'; group.dataset.group = key;
-      const heading = document.createElement('div'); heading.className = 'strategy-nav-heading'; heading.setAttribute('role', 'heading'); heading.setAttribute('aria-level', '2'); heading.textContent = label;
-      group.appendChild(heading); ids.forEach(id => { if (links[id]) group.appendChild(links[id]); }); fragment.appendChild(group);
-    });
-    nav.replaceChildren(fragment);
-  }
+  // Nav building removed: strategy_ui.js previously built a 5-group nav here,
+  // but workbench_ui.js (loaded later in refresh.py concat order) unconditionally
+  // overwrites the nav with its own 6-group layout via nav.replaceChildren().
+  // This made the entire block above dead code. Nav is now owned by a single
+  // canonical array in ui_extensions.js (window.ZHIXING_NAV_GROUPS), consumed by
+  // both workbench_ui.js and ecosystem_ui.js -- see BET-Y2Q1-SURFACE-01.
 
   // panorama/metrics/loops each already have a richer, hand-authored static
   // counterpart in template.html with the SAME id (a long-standing dual-

@@ -62,40 +62,32 @@
   // Hydrate immediately after mount; end-of-file call may run before helpers settle.
   try { if (typeof hydratePersonalLiveStats === 'function') hydratePersonalLiveStats(); } catch (e) { console.warn('hydratePersonalLiveStats', e); }
   try { if (typeof renderSceneFunnel === 'function') renderSceneFunnel(); } catch (e) { console.warn('renderSceneFunnel', e); }
+  // Nav 构建已统一到 window.ZHIXING_NAV_GROUPS（定义在 ui_extensions.js）。
+  // 这里只负责把锚点渲染进 nav DOM，分组结构从规范数组派生。
   const nav = document.querySelector('aside nav');
-  if (nav) {
-    const anchors = Object.fromEntries([...nav.querySelectorAll('a')].map(a => [a.hash.slice(1), a]));
-    const home = document.createElement('a'); home.href = '#workbench'; home.dataset.system = 'S1,S5'; home.innerHTML = '<span class="nav-symbol">⚙️</span>中枢工作台'; anchors.workbench = home;
-    const personalHome = document.createElement('a'); personalHome.href = '#personal'; personalHome.dataset.system = 'S1'; personalHome.innerHTML = '<span class="nav-symbol">👤</span>主权中心'; anchors.personal = personalHome;
-    if (anchors.orient) anchors.orient.innerHTML = '<span class="nav-symbol">◎</span>全景总览';
-    if (anchors.gov) anchors.gov.innerHTML = '<span class="nav-symbol">🛡️</span>A1-A9 门禁';
-    if (anchors.ledger) anchors.ledger.innerHTML = '<span class="nav-symbol">📊</span>3Y台账与甘特';
-    if (anchors.swarm) anchors.swarm.innerHTML = '<span class="nav-symbol">🤝</span>蜂群与算力';
-    if (anchors.know) anchors.know.innerHTML = '<span class="nav-symbol">📚</span>受管知识库';
-    if (anchors.trace) anchors.trace.innerHTML = '<span class="nav-symbol">🔗</span>因果拓扑图谱';
-    if (anchors.logs) anchors.logs.innerHTML = '<span class="nav-symbol">📋</span>事件与运行态';
-    if (anchors.metrics) anchors.metrics.innerHTML = '<span class="nav-symbol">📈</span>指标度量';
-    if (anchors.value) anchors.value.innerHTML = '<span class="nav-symbol">💎</span>价值闭环';
-    if (anchors.learning) anchors.learning.innerHTML = '<span class="nav-symbol">🧬</span>经验与结晶';
-    if (!anchors.topology) { const a = document.createElement('a'); a.href = '#topology'; a.dataset.system = 'META'; anchors.topology = a; }
-    anchors.topology.innerHTML = '<span class="nav-symbol">☵</span>架构拓扑与接口';
-    if (!anchors['mof-grid']) { const a = document.createElement('a'); a.href = '#mof-grid'; a.dataset.system = 'META'; anchors['mof-grid'] = a; }
-    anchors['mof-grid'].innerHTML = '<span class="nav-symbol">🛡️</span>MOF 元模型与约束';
-    const groups = [
-      ['👑 主权意志与总控', ['ecosystem-map', 'personal', 'workbench', 'orient']],
-      ['⚖️ 决策与战略演进', ['panorama', 'ledger', 'next']],
-      ['🛡️ 道法元模与门禁', ['mof-grid', 'gov', 'loops', 'arch', 'health']],
-      ['📦 资产与主权算力', ['topology', 'swarm', 'capabilities', 'atlas']],
-      ['📚 知识结晶与演进', ['know', 'learning', 'trace', 'knowledge-memory', 'scene-system', 'skills-inventory']],
-      ['💎 度量证明与运行态', ['metrics', 'value', 'logs']]
-    ];
+  if (nav && window.ZHIXING_NAV_GROUPS) {
+    const labels = window.ZHIXING_NAV_LABELS || {};
+    const GROUPS = window.ZHIXING_NAV_GROUPS;
+    // 收集已有锚点，缺少的补建；用规范数组里的 label 统一显示名
+    const anchors = {};
+    GROUPS.forEach(g => {
+      [g.id, ...g.secondaryIds].forEach(id => {
+        let a = nav.querySelector('a[href="#' + id + '"]');
+        if (!a) { a = document.createElement('a'); a.href = '#' + id; nav.appendChild(a); }
+        if (labels[id]) a.innerHTML = '<span class="nav-symbol">' + labels[id].split(' ')[0] + '</span>' + labels[id].replace(/^[^\s]+\s/, '');
+        anchors[id] = a;
+      });
+    });
+    // 按规范数组的分组渲染（primary:false 的条目作为顶层独立组）
     nav.replaceChildren();
-    for (const [label, ids] of groups) {
+    const primaryGroups = GROUPS.filter(g => g.primary !== false);
+    const topLevel = GROUPS.filter(g => g.primary === false);
+    [...primaryGroups, ...topLevel].forEach(g => {
       const group = document.createElement('div'); group.className = 'workbench-nav-group';
-      const heading = document.createElement('div'); heading.className = 'workbench-nav-title'; heading.textContent = label; group.appendChild(heading);
-      for (const id of ids) if (anchors[id]) group.appendChild(anchors[id]);
+      const heading = document.createElement('div'); heading.className = 'workbench-nav-title'; heading.textContent = g.label; group.appendChild(heading);
+      [g.id, ...g.secondaryIds].forEach(id => { if (anchors[id]) group.appendChild(anchors[id]); });
       nav.appendChild(group);
-    }
+    });
   }
 
   function route() {
