@@ -42,12 +42,12 @@
   window.ZHIXING_NAV_GROUPS = [
     { asdPanel: 'P-ORIENT',    id: 'orient',           label: '◎ 全景总览',     secondaryIds: ['ecosystem-map'] },
     { asdPanel: 'P-NEXT',      id: 'next',             label: '→ 接下来做什么', secondaryIds: [] },
-    { asdPanel: 'P-ARCH',      id: 'arch',             label: '↕ 体系流程',     secondaryIds: ['topology', 'mof-grid', 'atlas', 'capabilities', 'panorama'] },
+    { asdPanel: 'P-ARCH',      id: 'arch',             label: '↕ 体系流程',     secondaryIds: ['topology', 'mof-grid', 'panorama'] },
     { asdPanel: 'P-GOV',       id: 'gov',              label: '◇ 恢复准入',     secondaryIds: ['loops', 'health'] },
     { asdPanel: 'P-LEDGER',    id: 'ledger',           label: '▤ 路线与 BET',   secondaryIds: [] },
-    { asdPanel: 'P-SWARM',     id: 'swarm',            label: '↔ Agent 协同',   secondaryIds: ['trace', 'logs'] },
+    { asdPanel: 'P-SWARM',     id: 'swarm',            label: '↔ Agent 协同',   secondaryIds: ['logs'] },
     { asdPanel: 'P-VALUE',     id: 'value',            label: '↗ 价值验收',     secondaryIds: ['metrics'] },
-    { asdPanel: 'P-KNOW',      id: 'know',             label: '▧ 文档知识',     secondaryIds: ['learning', 'knowledge-memory', 'scene-system', 'skills-inventory'] },
+    { asdPanel: 'P-KNOW',      id: 'know',             label: '▧ 文档知识',     secondaryIds: ['knowledge-memory', 'scene-system', 'skills-inventory'] },
     { asdPanel: null,           id: 'personal',         label: '👑 主权中心',     secondaryIds: [], primary: false },
     { asdPanel: null,           id: 'workbench',        label: '🖥️ 中枢工作台',  secondaryIds: [], primary: false }
   ];
