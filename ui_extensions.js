@@ -77,6 +77,7 @@
       '.orient-focus-body .focus-action:hover{border-color:var(--amber)}' +
       '.back-to-top{position:fixed;bottom:24px;right:24px;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:100;font-size:18px}' +
       '.back-to-top.visible{display:flex}' +
+      '.workbench-nav-sep{font-size:11px;font-weight:600;color:var(--muted);padding:12px 12px 4px;margin-top:8px;border-top:1px solid var(--line);text-transform:uppercase;letter-spacing:.5px}' +
       '@media(max-width:700px){.orient-l0-quad{grid-template-columns:repeat(2,1fr)}}';
     var style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
     // Back-to-top button
