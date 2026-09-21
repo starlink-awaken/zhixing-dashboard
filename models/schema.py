@@ -98,7 +98,7 @@ D_SCHEMA: dict[str, Any] = {
     "autoloop_traces": {"type": "dict"},
     "anomaly_events": {"type": "dict"},
     # Resident
-    "resident": {"type": "dict", "fields": {"agents": list, "sentinels": list}},
+    "resident": {"type": "dict", "fields": {"agents": list, "sentinels": dict}},
     # Reference cell
     "reference_cell": {"type": "dict"},
     # Environment
