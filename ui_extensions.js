@@ -1,6 +1,40 @@
 /* Read-only dashboard extensions. Registry facts are not runtime admission. */
 (function () {
   'use strict';
+
+  // ── 键盘快捷键 ────────────────────────────────────────────────────────
+  (function(){
+    var panelIds = window.ZHIXING_NAV_GROUPS ? window.ZHIXING_NAV_GROUPS.map(function(g){ return g.id; }) : [];
+    var gPending = false;
+    document.addEventListener('keydown', function(e){
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
+      if (e.key === 'Escape') { gPending = false; return; }
+      if (gPending) {
+        var idx = parseInt(e.key, 10);
+        if (!isNaN(idx) && idx >= 1 && idx <= panelIds.length) {
+          var go = document.getElementById('go') || window.go;
+          if (go) go(panelIds[idx - 1]);
+        }
+        gPending = false;
+        e.preventDefault();
+        return;
+      }
+      if (e.key === 'g') { gPending = true; e.preventDefault(); return; }
+      if (e.key === 'j' || e.key === 'ArrowDown' || e.key === 'k' || e.key === 'ArrowUp') {
+        var cur = window.location.hash.slice(1).split('?')[0] || 'orient';
+        var curIdx = panelIds.indexOf(cur);
+        if (e.key === 'j' || e.key === 'ArrowDown') {
+          curIdx = (curIdx + 1) % panelIds.length;
+        } else {
+          curIdx = (curIdx - 1 + panelIds.length) % panelIds.length;
+        }
+        var go = document.getElementById('go') || window.go;
+        if (go) go(panelIds[curIdx]);
+        e.preventDefault();
+      }
+    });
+  })();
+
   // ── 单一权威导航结构 (BET-Y2Q1-SURFACE-01) ──────────────────────────
   // 8 个 ASD 对齐主面板 + personal/workbench 两个顶层独立条目。
   // workbench_ui.js 和 ecosystem_ui.js 从这里派生，不再各自维护副本。
