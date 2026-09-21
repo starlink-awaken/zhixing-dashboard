@@ -1092,9 +1092,9 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <div id="health-score-breakdown" style="margin-top:10px;font-size:11px;text-align:center"></div>
   </div>
   <div class="card" style="padding:16px 20px">
-    <h3 style="margin:0 0 10px">🧭 五维健康雷达</h3>
-    <div style="display:flex;justify-content:center"><div id="health-radar"><div class="loading-center" style="padding:10px"><span class="loading-spinner"></span></div></div></div>
-    <div id="health-radar-legend" style="margin-top:8px"></div>
+    <h3 style="margin:0 0 10px">🧭 健康概览</h3>
+    <div id="health-summary"><div class="small muted">正在计算健康度…</div></div>
+    <div style="margin-top:10px"><a class="small" href="#metrics">查看完整五维雷达 →</a></div>
   </div>
 </div>
 <!-- Data Source Status -->
@@ -3999,43 +3999,17 @@ function populateHealth(){
         '<span style="color:#8b5cf6">时效:'+(mkpi.staleness_score||0)+'</span>';
     }
 
-    /* Radar chart */
-    var radar=document.getElementById('health-radar');
-    if(radar){
-      var _cx=100,_cy=100,_r=75;
-      var _dims=[
-        {name:'保鲜',val:mkpi.freshness_score||0,color:'#10b981'},
-        {name:'时效',val:mkpi.staleness_score||0,color:'#8b5cf6'},
-        {name:'漂移',val:mkpi.drift_score||0,color:'#f59e0b'},
-        {name:'对齐',val:mkpi.alignment_score||0,color:'#3a64b3'},
-        {name:'治理',val:mkpi.health_score||0,color:'#ef4444'}
-      ];
-      var _angles=_dims.map(function(_,i){return (i*72-90)*Math.PI/180});
-      var _points=_angles.map(function(a){return [_cx+Math.cos(a)*_r,_cy+Math.sin(a)*_r]});
-      var _svg='<svg width="200" height="200" viewBox="0 0 200 200">';
-      for(var lvl=1;lvl<=5;lvl++){
-        var _gr=(_r*lvl/5);
-        var _gp=_angles.map(function(a){return [_cx+Math.cos(a)*_gr,_cy+Math.sin(a)*_gr]});
-        _svg+='<polygon points="'+_gp.map(function(p){return p.join(',')}).join(' ')+'" fill="none" stroke="#e2e8f0" stroke-width="0.5"/>';
-      }
-      _points.forEach(function(p){_svg+='<line x1="'+_cx+'" y1="'+_cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#e2e8f0" stroke-width="0.5"/>';});
-      var _dataPts=_dims.map(function(d,i){var _vr=(_r*d.val/100);return [_cx+Math.cos(_angles[i])*_vr,_cy+Math.sin(_angles[i])*_vr];});
-      _svg+='<polygon points="'+_dataPts.map(function(p){return p.join(',')}).join(' ')+'" fill="#3a64b3" fill-opacity="0.15" stroke="#3a64b3" stroke-width="2"/>';
-      _dims.forEach(function(d,i){var _pt=_dataPts[i];_svg+='<circle cx="'+_pt[0]+'" cy="'+_pt[1]+'" r="3" fill="'+d.color+'" stroke="white" stroke-width="1.5"/>';});
-      _dims.forEach(function(d,i){var _lp=_points[i];_svg+='<text x="'+(_lp[0]+(_lp[0]>_cx?6:-6))+'" y="'+(_lp[1]+(_lp[1]>_cy?4:-2))+'" text-anchor="'+(_lp[0]>_cx?'start':'end')+'" font-size="8" fill="var(--ink)">'+d.name+'</text>';});
-      _svg+='</svg>';
-      radar.innerHTML=_svg;
-    }
-
-    /* Radar legend */
-    var radarLeg=document.getElementById('health-radar-legend');
-    if(radarLeg){
-      radarLeg.innerHTML='<div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">'+[
-        {name:'保鲜',val:mkpi.freshness_score,color:'#10b981'},
-        {name:'时效',val:mkpi.staleness_score,color:'#8b5cf6'},
-        {name:'漂移',val:mkpi.drift_score,color:'#f59e0b'},
-        {name:'对齐',val:mkpi.alignment_score,color:'#3a64b3'}
-      ].map(function(d){return '<span style="display:flex;align-items:center;gap:3px;font-size:9px"><span style="width:6px;height:6px;border-radius:50%;background:'+d.color+'"></span>'+d.name+': <b>'+(d.val||0)+'</b></span>';}).join('')+'</div>';
+    /* Health summary */
+    var healthSummary=document.getElementById('health-summary');
+    if(healthSummary){
+      var _gatesPass=gates.filter(function(g){return ['PASS','OK','HEALTHY'].includes(String(g.verdict||g.status||'').toUpperCase());}).length;
+      var _sourcesOk=Object.values(sources).filter(function(s){return s&&['OK','PASS','HEALTHY'].includes(String(s.status||''));}).length;
+      var _sourcesTotal=Object.keys(sources).length;
+      healthSummary.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
+        '<div style="text-align:center;padding:8px;background:#f8fafc;border-radius:6px"><div style="font-size:20px;font-weight:700;color:#10b981">'+_gatesPass+'/'+gates.length+'</div><div class="small muted">门禁通过</div></div>' +
+        '<div style="text-align:center;padding:8px;background:#f8fafc;border-radius:6px"><div style="font-size:20px;font-weight:700;color:#3a64b3">'+_sourcesOk+'/'+_sourcesTotal+'</div><div class="small muted">数据源正常</div></div>' +
+        '<div style="text-align:center;padding:8px;background:#f8fafc;border-radius:6px"><div style="font-size:20px;font-weight:700;color:#f59e0b">'+_age+'m</div><div class="small muted">快照年龄</div></div>' +
+        '</div>';
     }
 
     /* Data sources */
