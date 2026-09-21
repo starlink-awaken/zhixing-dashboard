@@ -97,6 +97,55 @@ class RefreshOrchestrator:
         """Validate data against schema. Returns list of errors."""
         return validate_data(data)
 
+    def render(self, data: dict, template_path: Path | None = None) -> str:
+        """Render the HTML page with embedded data and UI scripts."""
+        template_path = template_path or (APP / "template.html")
+        template = template_path.read_text(encoding="utf-8")
+
+        # Compute metadata
+        result_state = self._compute_result_state(data)
+        source_refs = self._compute_source_refs(data)
+        data.setdefault("metadata", {})["result_state"] = result_state
+        data["metadata"]["source_refs_publication"] = source_refs
+
+        # Encode data
+        encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+        # Concatenate UI scripts
+        ui_files = [
+            "data_access.js", "ui_extensions.js", "strategy_ui.js", "workbench_ui.js",
+            "panoramic_ui.js", "next_ui.js", "topology_ui.js", "mof_ui.js", "ecosystem_ui.js",
+        ]
+        ui_parts: list[str] = []
+        for fname in ui_files:
+            fpath = APP / fname
+            if fpath.exists():
+                ui_parts.append(fpath.read_text().replace("</script", "<\\/script"))
+        ui = "\n".join(ui_parts)
+
+        # Replace placeholders
+        result = template
+        result = result.replace("__SNAPSHOT_JSON__", encoded)
+        result = result.replace("__OBSERVED_AT__", data.get("observed_at", "unknown"))
+        result = result.replace("__LEDGER_SHA__", data.get("portfolio", {}).get("ledger_sha256", "unknown"))
+        result = result.replace("__RESULT_STATE__", result_state)
+        result = result.replace("__SOURCE_REFS__", source_refs)
+        if ui:
+            result = result.replace("</body>", "<script>" + ui + "</script>\n</body>")
+
+        return result
+
+    def publish(self, data: dict, page_path: Path | None = None) -> None:
+        """Publish data to current.json and render HTML."""
+        page_path = page_path or (APP / "index.html")
+
+        # Write current.json
+        CURRENT.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        # Render and write HTML
+        html = self.render(data)
+        page_path.write_text(html, encoding="utf-8")
+
     def refresh(self) -> dict:
         """Run a full refresh cycle. Returns the data blob."""
         started = time.monotonic()
@@ -109,6 +158,33 @@ class RefreshOrchestrator:
         elapsed = time.monotonic() - started
         log.info("Refresh complete in %.1fs with %d sources", elapsed, len(results))
         return data
+
+    @staticmethod
+    def _compute_result_state(data: dict) -> str:
+        """Compute overall result state from source health."""
+        states = data.get("source_states", {})
+        if not states:
+            return "UNKNOWN"
+        failed = sum(1 for s in states.values() if s.get("status") == "UNAVAILABLE")
+        total = len(states)
+        if failed == 0:
+            return "OBSERVED"
+        elif failed < total / 3:
+            return "PARTIAL"
+        elif failed < total * 2 / 3:
+            return "DEGRADED"
+        else:
+            return "UNAVAILABLE"
+
+    @staticmethod
+    def _compute_source_refs(data: dict) -> str:
+        """Compute source references string."""
+        states = data.get("source_states", {})
+        refs = []
+        for name, state in sorted(states.items()):
+            status = state.get("status", "UNKNOWN")
+            refs.append(f"{name}:{status}")
+        return ", ".join(refs)
 
 
 def main():

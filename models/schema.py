@@ -41,7 +41,7 @@ D_SCHEMA: dict[str, Any] = {
         "type": "dict",
         "fields": {"total": int, "freshness_pct": (int, float)},
     },
-    "knowledge_growth": {"type": "list"},
+    "knowledge_growth": {"type": "dict"},
     "experience_network": {
         "type": "dict",
         "fields": {"total": int, "nodes": list},
@@ -50,7 +50,7 @@ D_SCHEMA: dict[str, Any] = {
         "type": "dict",
         "fields": {"total": int, "by_scope": dict, "skills": list},
     },
-    "documents": {"type": "list", "item_type": "dict"},
+    "documents": {"type": "dict"},
     # System
     "metrics_kpi": {"type": "dict"},
     "source_states": {"type": "dict"},
@@ -60,7 +60,7 @@ D_SCHEMA: dict[str, Any] = {
     "generation_id": {"type": "str"},
     # Scene
     "scene_cards": {"type": "dict"},
-    "journey_executions": {"type": "list"},
+    "journey_executions": {"type": "dict"},
     "journeys": {"type": "dict", "fields": {"total": int, "journeys": list}},
     "connectors": {"type": "dict"},
     # Compute
@@ -95,10 +95,10 @@ D_SCHEMA: dict[str, Any] = {
     # Value loop
     "value_loop": {"type": "dict"},
     "loop_vitality": {"type": "dict"},
-    "autoloop_traces": {"type": "list"},
-    "anomaly_events": {"type": "list"},
+    "autoloop_traces": {"type": "dict"},
+    "anomaly_events": {"type": "dict"},
     # Resident
-    "resident": {"type": "dict", "fields": {"agents": list, "sentinels": dict}},
+    "resident": {"type": "dict", "fields": {"agents": list, "sentinels": list}},
     # Reference cell
     "reference_cell": {"type": "dict"},
     # Environment
