@@ -28,6 +28,22 @@ from collectors.base import DataCollector, CollectionError
 from collectors.registry import CollectorRegistry, get_registry, COLLECTORS
 from models.schema import validate_data
 
+# Import all collectors to trigger registration
+import collectors.portfolio  # noqa: F401
+import collectors.workflow  # noqa: F401
+import collectors.resident  # noqa: F401
+import collectors.scheduler  # noqa: F401
+import collectors.compute  # noqa: F401
+import collectors.references  # noqa: F401
+import collectors.orca  # noqa: F401
+import collectors.multica  # noqa: F401
+import collectors.ruflo  # noqa: F401
+import collectors.reference_cell  # noqa: F401
+import collectors.environment  # noqa: F401
+import collectors.documents  # noqa: F401
+import collectors.catalog  # noqa: F401
+import collectors.strategy  # noqa: F401
+
 # Paths
 CURRENT = APP / "current.json"
 SEED = APP / "seed.json"
