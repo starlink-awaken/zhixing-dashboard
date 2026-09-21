@@ -17,31 +17,92 @@ D_SCHEMA: dict[str, Any] = {
         "required": [],
         "fields": {
             "actual": int,
-            "counts": {"done": int, "blocked": int},
+            "declared": int,
+            "counts": {"done": int, "blocked": int, "in_progress": int, "candidate": int},
+            "bet_records": list,
+            "nonterminal": list,
         },
     },
+    # Actions
     "next_actions": {"type": "list", "item_type": "dict"},
     "safety_boundaries": {"type": "list", "item_type": str},
+    # Agents
+    "live_agents": {"type": "list", "item_type": "dict"},
+    "agents": {"type": "list", "item_type": "dict"},
+    "current_team": {"type": "list", "item_type": "dict"},
+    # Gates
+    "gates": {"type": "list", "item_type": "dict"},
+    "roadmap": {
+        "type": "dict",
+        "fields": {"gates": list, "milestones": list},
+    },
+    # Knowledge
+    "knowledge_health": {
+        "type": "dict",
+        "fields": {"total": int, "freshness_pct": (int, float)},
+    },
+    "knowledge_growth": {"type": "list"},
+    "experience_network": {
+        "type": "dict",
+        "fields": {"total": int, "nodes": list},
+    },
+    "skill_inventory": {
+        "type": "dict",
+        "fields": {"total": int, "by_scope": dict, "skills": list},
+    },
+    "documents": {"type": "list", "item_type": "dict"},
+    # System
+    "metrics_kpi": {"type": "dict"},
+    "source_states": {"type": "dict"},
+    "live_sources": {"type": "dict"},
+    "generated_at": {"type": "str"},
+    "observed_at": {"type": "str"},
+    "generation_id": {"type": "str"},
+    # Scene
+    "scene_cards": {"type": "dict"},
+    "journey_executions": {"type": "list"},
+    "journeys": {"type": "dict", "fields": {"total": int, "journeys": list}},
+    "connectors": {"type": "dict"},
+    # Compute
+    "compute": {
+        "type": "dict",
+        "fields": {"status": str, "model_count": int, "current_model_memory_gb": (int, float)},
+    },
+    # Strategic
+    "strategic": {"type": "dict", "fields": {"cross_plane_mesh": dict}},
+    # Agent visibility
     "agent_visibility": {
         "type": "dict",
         "fields": {
             "health": {"gates_passing": int, "gates_total": int},
             "next_actions": list,
+            "authority": dict,
         },
     },
-    "knowledge_health": {
-        "type": "dict",
-        "required": [],
-        "fields": {"total": int, "freshness_pct": (int, float)},
-    },
-    "scene_cards": {"type": "dict", "required": []},
-    "source_states": {"type": "dict", "required": []},
-    "gates": {"type": "list", "item_type": "dict"},
-    "live_agents": {"type": "list", "item_type": "dict"},
-    "metrics_kpi": {"type": "dict", "required": []},
-    "strategic": {"type": "dict", "required": []},
-    "documents": {"type": "list", "item_type": "dict"},
-    "generated_at": {"type": "str"},
+    # Refresh
+    "refresh": {"type": "dict", "fields": {"failed_sources": list, "local_server": dict}},
+    # Catalog
+    "catalog": {"type": "dict", "fields": {"counts": {"by_kind": dict}}},
+    # MOF
+    "mof_data": {"type": "dict"},
+    # Topology
+    "topology": {"type": "dict"},
+    # Swarm
+    "swarm_nodes": {"type": "dict"},
+    # Events
+    "panel_events": {"type": "dict"},
+    "recent_events": {"type": "dict"},
+    # Value loop
+    "value_loop": {"type": "dict"},
+    "loop_vitality": {"type": "dict"},
+    "autoloop_traces": {"type": "list"},
+    "anomaly_events": {"type": "list"},
+    # Resident
+    "resident": {"type": "dict", "fields": {"agents": list, "sentinels": dict}},
+    # Reference cell
+    "reference_cell": {"type": "dict"},
+    # Environment
+    "environment_evidence": {"type": "dict"},
 }
 
 
