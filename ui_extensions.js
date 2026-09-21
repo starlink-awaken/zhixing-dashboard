@@ -74,8 +74,15 @@
       '.orient-focus-body{font-size:13px;color:var(--ink);line-height:1.5}' +
       '.orient-focus-body .focus-action{display:block;padding:6px 10px;background:#fff;border:1px solid var(--line);border-radius:6px;margin-top:6px;text-decoration:none;color:var(--ink)}' +
       '.orient-focus-body .focus-action:hover{border-color:var(--amber)}' +
+      '.back-to-top{position:fixed;bottom:24px;right:24px;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:100;font-size:18px}' +
+      '.back-to-top.visible{display:flex}' +
       '@media(max-width:700px){.orient-l0-quad{grid-template-columns:repeat(2,1fr)}}';
     var style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
+    // Back-to-top button
+    var backBtn = document.createElement('button'); backBtn.className = 'back-to-top'; backBtn.textContent = '↑'; backBtn.setAttribute('aria-label','返回顶部');
+    backBtn.onclick = function(){ window.scrollTo({top:0,behavior:'smooth'}); };
+    document.body.appendChild(backBtn);
+    window.addEventListener('scroll', function(){ backBtn.classList.toggle('visible', window.scrollY > 300); });
   })();
 
   function initOrientL0(){
