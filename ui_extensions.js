@@ -19,6 +19,47 @@
   window.ZHIXING_NAV_LABELS = Object.fromEntries(
     window.ZHIXING_NAV_GROUPS.map(g => [g.id, g.label.replace(/^[^\s]+\s/, '')])
   );
+
+  // ── orient L0 首屏样式 + 初始化 ──────────────────────────────────────
+  (function(){
+    var css = '.orient-l0{margin-bottom:18px;padding:14px 16px;background:linear-gradient(135deg,#f0f7fc 0%,#e8f2f9 100%);border:1px solid #bfdbfe;border-radius:10px}' +
+      '.orient-l0-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}' +
+      '.orient-l0-health{font-size:13px;color:var(--muted)}' +
+      '.orient-l0-health b{color:var(--ink);font-size:15px}' +
+      '.orient-l0-actions{display:flex;gap:6px}' +
+      '.orient-l0-highlights{display:grid;gap:6px;margin-bottom:10px}' +
+      '.orient-l0-highlights:empty{display:none}' +
+      '.orient-l0-highlight{font-size:12px;color:var(--muted);padding:5px 10px;background:#fff;border:1px solid var(--line);border-radius:5px;border-left:3px solid var(--blue)}' +
+      '.orient-l0-quad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}' +
+      '.orient-quad-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;background:#fff;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);transition:box-shadow .15s}' +
+      '.orient-quad-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.08);border-color:var(--blue)}' +
+      '.quad-label{font-size:11px;color:var(--muted);text-align:center}' +
+      '.quad-val{font-size:18px;font-weight:700;color:var(--ink)}' +
+      '@media(max-width:700px){.orient-l0-quad{grid-template-columns:repeat(2,1fr)}}';
+    var style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
+  })();
+
+  function initOrientL0(){
+    var D = window.D || {};
+    var av = D.agent_visibility;
+    var health = av && av.health;
+    var el = document.getElementById('orient-l0-health-val');
+    if (el && health) el.textContent = (health.gates_passing != null ? health.gates_passing + '/' + (health.gates_total || '?') : '—');
+    var na = D.next_actions;
+    var p = document.getElementById('orient-l0-primary'), a = document.getElementById('orient-l0-alt');
+    if (p && na && na[0]) { p.href = '#next'; var pl = document.getElementById('orient-l0-primary-label'); if(pl) pl.textContent = na[0].title || na[0].id || '主行动'; }
+    if (a && na && na[1]) { a.href = '#next'; var al = document.getElementById('orient-l0-alt-label'); if(al) al.textContent = na[1].title || na[1].id || '次行动'; }
+    var hl = document.getElementById('orient-l0-highlights');
+    if (hl && na && na.length) { hl.innerHTML = na.slice(0,3).map(function(x,i){return '<div class="orient-l0-highlight">' + (i+1) + '. ' + (x.title || x.id || '') + (x.state ? ' <span class="chip neutral" style="font-size:9px;padding:1px 4px">' + x.state + '</span>' : '') + '</div>';}).join(''); }
+    function setQuad(id, val){ var e = document.getElementById(id); if(e) e.textContent = val; }
+    var pf = D.portfolio;
+    setQuad('quad-ledger', (pf && pf.counts && (pf.counts.done != null)) ? (pf.counts.done + '/' + (pf.actual || '?')) : '—');
+    setQuad('quad-swarm', D.live_agents ? D.live_agents.length : '—');
+    setQuad('quad-topo', D.submodules_summary ? (D.submodules_summary.aligned != null ? D.submodules_summary.aligned + '/' + (D.submodules_summary.total || '?') : '—') : '—');
+    setQuad('quad-logs', D.events ? D.events.length : '—');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initOrientL0);
+  else initOrientL0();
   // ── end 单一权威导航结构 ────────────────────────────────────────────
 
   const D = window.D || {};
