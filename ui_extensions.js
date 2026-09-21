@@ -35,6 +35,11 @@
       '.orient-quad-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.08);border-color:var(--blue)}' +
       '.quad-label{font-size:11px;color:var(--muted);text-align:center}' +
       '.quad-val{font-size:18px;font-weight:700;color:var(--ink)}' +
+      '.orient-focus{margin-top:12px;padding:12px 14px;background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border:1px solid #fcd34d;border-radius:8px}' +
+      '.orient-focus-title{font-size:13px;font-weight:700;color:#92400e;margin-bottom:6px}' +
+      '.orient-focus-body{font-size:13px;color:var(--ink);line-height:1.5}' +
+      '.orient-focus-body .focus-action{display:block;padding:6px 10px;background:#fff;border:1px solid var(--line);border-radius:6px;margin-top:6px;text-decoration:none;color:var(--ink)}' +
+      '.orient-focus-body .focus-action:hover{border-color:var(--amber)}' +
       '@media(max-width:700px){.orient-l0-quad{grid-template-columns:repeat(2,1fr)}}';
     var style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
   })();
@@ -57,6 +62,17 @@
     setQuad('quad-swarm', D.live_agents ? D.live_agents.length : '—');
     setQuad('quad-topo', D.submodules_summary ? (D.submodules_summary.aligned != null ? D.submodules_summary.aligned + '/' + (D.submodules_summary.total || '?') : '—') : '—');
     setQuad('quad-logs', D.events ? D.events.length : '—');
+    // 今日焦点
+    var focusBody = document.getElementById('orient-focus-body');
+    if (focusBody) {
+      var topAction = na && na[0];
+      if (topAction) {
+        focusBody.innerHTML = '<a class="focus-action" href="#next">● ' + esc(topAction.title || topAction.id || '未命名行动') + '</a>' +
+          (topAction.detail ? '<div class="small muted" style="margin-top:4px">' + esc(topAction.detail) + '</div>' : '');
+      } else {
+        focusBody.innerHTML = '<span class="small muted">暂无法定行动</span>';
+      }
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initOrientL0);
   else initOrientL0();
