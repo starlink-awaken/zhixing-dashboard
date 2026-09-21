@@ -1,10 +1,10 @@
 /* Read-only dashboard extensions. Registry facts are not runtime admission. */
 (function () {
   'use strict';
+  var navGroups = window.ZHIXING_NAV_GROUPS || [];
 
   // ── 键盘快捷键 ────────────────────────────────────────────────────────
   (function(){
-    var navGroups = window.ZHIXING_NAV_GROUPS || [];
     var panelIds = navGroups.filter(function(g){ return g.primary !== false; }).map(function(g){ return g.id; });
     var gPending = false;
     document.addEventListener('keydown', function(e){
