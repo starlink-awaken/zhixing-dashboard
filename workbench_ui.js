@@ -80,7 +80,15 @@
       });
     });
     nav.replaceChildren();
+    var addedSeparator = false;
     GROUPS.forEach(g => {
+      if (g.primary === false && !addedSeparator) {
+        var sep = document.createElement('div');
+        sep.className = 'workbench-nav-sep';
+        sep.textContent = '个人工作区';
+        nav.appendChild(sep);
+        addedSeparator = true;
+      }
       const group = document.createElement('div'); group.className = 'workbench-nav-group';
       const heading = document.createElement('div'); heading.className = 'workbench-nav-title'; heading.textContent = g.label; group.appendChild(heading);
       [g.id, ...g.secondaryIds].forEach(id => { if (anchors[id]) group.appendChild(anchors[id]); });
