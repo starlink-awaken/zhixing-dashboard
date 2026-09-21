@@ -1435,49 +1435,23 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
     });
   }
 
-  // === BET-Y2Q1-SURFACE-03: 跨板块合成条（镜头卡模式，纯深链不复制数据）===
-  function buildStuckLensCard() {
-    const targets = [
-      { href: '#gov', label: '恢复准入', desc: '哪个门没过' },
-      { href: '#health', label: '健康诊断', desc: '聚合分数' },
-      { href: '#swarm', label: 'Agent 协同', desc: '谁卡住了' },
-      { href: '#ledger', label: '路线与 BET', desc: '战役进度' },
-      { href: '#loops', label: '回路观测', desc: '熔断状态' }
-    ];
-    return buildSynthesisCard('我现在卡在哪', '当前系统卡点全景 — 点进对应板块看真实数据', targets);
-  }
-  function buildValueLensCard() {
-    const targets = [
-      { href: '#value', label: '价值验收', desc: 'NOT_PROVEN / PROVEN' },
-      { href: '#metrics', label: '指标度量', desc: '趋势' },
-      { href: '#personal', label: '主权中心', desc: '事件流' }
-    ];
-    return buildSynthesisCard('价值产出如何', '价值证据与度量趋势 — 点进对应板块看真实数据', targets);
-  }
-  function buildSynthesisCard(title, desc, targets) {
+  // === 跨板块合成条（镜头卡模式，纯深链不复制数据）===
+  function buildLensCard(title, desc, targets) {
     const card = document.createElement('div');
     card.className = 'card gap ecosystem-lens-card';
-    card.setAttribute('data-synthesis-card', title);
+    card.setAttribute('data-lens-card', title);
     card.innerHTML = '<h3 style="margin:0 0 4px">🔍 ' + esc(title) + '</h3>' +
       '<p class="small muted" style="margin:0 0 10px">' + esc(desc) + ' — 此处只做索引跳转，不复制、不合成任何数据。</p>' +
       '<div class="small gap" style="display:flex;flex-wrap:wrap;gap:6px">' +
-      targets.map(t => '<a href="#' + esc(t.href.slice(1)) + '" class="chip" style="text-decoration:none;background:var(--bluewash);border-color:var(--blue);color:var(--blue)">' + esc(t.label) + ' <span class="muted">· ' + esc(t.desc) + '</span></a>').join('') +
+      targets.map(t => '<a href="#' + esc(t.href) + '" class="chip" style="text-decoration:none;background:var(--bluewash);border-color:var(--blue);color:var(--blue)">' + esc(t.label) + ' <span class="muted">· ' + esc(t.desc) + '</span></a>').join('') +
       '</div>';
     return card;
   }
-  function mountStuckLensCard() {
+  function mountLensCard(title, desc, targets) {
     const section = byId('orient');
-    if (!section || section.querySelector('[data-synthesis-card="我现在卡在哪"]')) return;
+    if (!section || section.querySelector('[data-lens-card="' + title + '"]')) return;
     const head = section.querySelector('.section-head') || section.querySelector('.orient-l0');
-    const card = buildStuckLensCard();
-    if (head && head.nextSibling) head.parentNode.insertBefore(card, head.nextSibling);
-    else section.insertBefore(card, section.firstChild);
-  }
-  function mountValueLensCard() {
-    const section = byId('orient');
-    if (!section || section.querySelector('[data-synthesis-card="价值产出如何"]')) return;
-    const head = section.querySelector('.section-head') || section.querySelector('.orient-l0');
-    const card = buildValueLensCard();
+    const card = buildLensCard(title, desc, targets);
     if (head && head.nextSibling) head.parentNode.insertBefore(card, head.nextSibling);
     else section.insertBefore(card, section.firstChild);
   }
@@ -1536,8 +1510,8 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
   function mountEcosystemIntegration() {
     try { mountCockpitLinks(); } catch (e) { console.warn('mountCockpitLinks', e); }
     try { mountLensCard(); } catch (e) { console.warn('mountLensCard', e); }
-    try { mountStuckLensCard(); } catch (e) { console.warn('mountStuckLensCard', e); }
-    try { mountValueLensCard(); } catch (e) { console.warn('mountValueLensCard', e); }
+    try { mountLensCard('我现在卡在哪', '当前系统卡点全景', [{href:'gov',label:'恢复准入',desc:'哪个门没过'},{href:'health',label:'健康诊断',desc:'聚合分数'},{href:'swarm',label:'Agent 协同',desc:'谁卡住了'},{href:'ledger',label:'路线与 BET',desc:'战役进度'},{href:'loops',label:'回路观测',desc:'熔断状态'}]); } catch (e) { console.warn('mountLensCard', e); }
+    try { mountLensCard('价值产出如何', '价值证据与度量趋势', [{href:'value',label:'价值验收',desc:'NOT_PROVEN / PROVEN'},{href:'metrics',label:'指标度量',desc:'趋势'},{href:'personal',label:'主权中心',desc:'事件流'}]); } catch (e) { console.warn('mountLensCard', e); }
     try { mountEcosystemMap(); } catch (e) { console.warn('mountEcosystemMap', e); }
   }
   // 脚本本身在拼接顺序中排最后、且以内联方式在 body 结束标签前执行，此时全部 section 已挂载完毕，
