@@ -84,6 +84,42 @@
     backBtn.onclick = function(){ window.scrollTo({top:0,behavior:'smooth'}); };
     document.body.appendChild(backBtn);
     window.addEventListener('scroll', function(){ backBtn.classList.toggle('visible', window.scrollY > 300); });
+    // Global search (Ctrl/Cmd+K)
+    (function(){
+      var searchIndex = navGroups.map(function(g){
+        return { id: g.id, label: g.label, asd: g.asdPanel || '' };
+      });
+      var searchOverlay = null;
+      function openSearch(){
+        if (searchOverlay) { searchOverlay.querySelector('input').focus(); return; }
+        searchOverlay = document.createElement('div');
+        searchOverlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-start;justify-content:center;padding-top:15vh;z-index:200';
+        searchOverlay.innerHTML = '<div style="background:#fff;border-radius:12px;width:90%;max-width:500px;box-shadow:0 8px 32px rgba(0,0,0,.2);overflow:hidden">' +
+          '<input type="text" placeholder="搜索面板… (Esc 关闭)" style="width:100%;padding:14px 18px;border:none;border-bottom:1px solid var(--line);font-size:16px;outline:none" />' +
+          '<div id="search-results" style="max-height:50vh;overflow-y:auto"></div></div>';
+        var input = searchOverlay.querySelector('input');
+        var results = searchOverlay.querySelector('#search-results');
+        function renderResults(q){
+          var matches = !q ? searchIndex : searchIndex.filter(function(s){
+            return s.label.toLowerCase().indexOf(q.toLowerCase()) !== -1 || s.id.toLowerCase().indexOf(q.toLowerCase()) !== -1;
+          });
+          results.innerHTML = matches.map(function(s){
+            return '<a href="#' + s.id + '" class="search-result-item" style="display:block;padding:10px 18px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)"><b>' + s.label + '</b><span class="small muted" style="margin-left:8px">' + (s.asd ? s.asd + ' · ' : '') + '#' + s.id + '</span></a>';
+          }).join('') || '<div class="small muted" style="padding:18px">无匹配结果</div>';
+          results.querySelectorAll('.search-result-item').forEach(function(el){ el.onclick = function(){ closeSearch(); }; });
+        }
+        input.oninput = function(){ renderResults(input.value); };
+        searchOverlay.onclick = function(e){ if (e.target === searchOverlay) closeSearch(); };
+        renderResults('');
+        document.body.appendChild(searchOverlay);
+        input.focus();
+      }
+      function closeSearch(){ if (searchOverlay) { searchOverlay.remove(); searchOverlay = null; } }
+      document.addEventListener('keydown', function(e){
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+        if (e.key === 'Escape' && searchOverlay) { closeSearch(); }
+      });
+    })();
   })();
 
   function initOrientL0(){
