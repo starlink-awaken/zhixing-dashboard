@@ -68,21 +68,18 @@
   if (nav && window.ZHIXING_NAV_GROUPS) {
     const labels = window.ZHIXING_NAV_LABELS || {};
     const GROUPS = window.ZHIXING_NAV_GROUPS;
-    // 收集已有锚点，缺少的补建；用规范数组里的 label 统一显示名
+    const existing = new Map([...nav.querySelectorAll('a')].map(a => [a.hash.slice(1), a]));
     const anchors = {};
     GROUPS.forEach(g => {
       [g.id, ...g.secondaryIds].forEach(id => {
-        let a = nav.querySelector('a[href="#' + id + '"]');
-        if (!a) { a = document.createElement('a'); a.href = '#' + id; nav.appendChild(a); }
+        let a = existing.get(id);
+        if (!a) { a = document.createElement('a'); a.href = '#' + id; }
         if (labels[id]) a.innerHTML = '<span class="nav-symbol">' + labels[id].split(' ')[0] + '</span>' + labels[id].replace(/^[^\s]+\s/, '');
         anchors[id] = a;
       });
     });
-    // 按规范数组的分组渲染（primary:false 的条目作为顶层独立组）
     nav.replaceChildren();
-    const primaryGroups = GROUPS.filter(g => g.primary !== false);
-    const topLevel = GROUPS.filter(g => g.primary === false);
-    [...primaryGroups, ...topLevel].forEach(g => {
+    GROUPS.forEach(g => {
       const group = document.createElement('div'); group.className = 'workbench-nav-group';
       const heading = document.createElement('div'); heading.className = 'workbench-nav-title'; heading.textContent = g.label; group.appendChild(heading);
       [g.id, ...g.secondaryIds].forEach(id => { if (anchors[id]) group.appendChild(anchors[id]); });
