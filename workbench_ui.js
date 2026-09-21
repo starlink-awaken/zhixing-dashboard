@@ -75,6 +75,7 @@
         let a = existing.get(id);
         if (!a) { a = document.createElement('a'); a.href = '#' + id; }
         if (labels[id]) a.innerHTML = '<span class="nav-symbol">' + labels[id].split(' ')[0] + '</span>' + labels[id].replace(/^[^\s]+\s/, '');
+        a.setAttribute('data-asd-panel', g.asdPanel || '');
         anchors[id] = a;
       });
     });
@@ -90,7 +91,7 @@
   function route() {
     const [view, query = ''] = location.hash.slice(1).split('?');
     const params = new URLSearchParams(query);
-    return { view: view || 'personal', params, entity: params.get('entity'), generation: params.get('generation') || generation };
+    return { view: view || 'object', params, entity: params.get('entity'), generation: params.get('generation') || generation };
   }
   function href(identity) { return '#workbench?' + new URLSearchParams({ entity: identity, generation }); }
   function link(identity, title) { return '<a class="workbench-inline-link" data-observer-entity="' + safe(identity) + '" href="' + safe(href(identity)) + '">' + safe(title || identity) + '</a>'; }
