@@ -1,0 +1,240 @@
+"""Tests for the collectors infrastructure."""
+
+import sys
+import os
+import unittest
+from unittest.mock import patch
+
+# Ensure the dashboard directory is on sys.path
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from collectors.base import DataCollector, CollectionError
+from collectors.registry import CollectorRegistry, COLLECTORS, register
+
+
+class TestDataCollector(unittest.TestCase):
+    """Test the DataCollector base class."""
+
+    def test_base_collect_raises(self):
+        """Base collect() must raise NotImplementedError."""
+        c = DataCollector()
+        with self.assertRaises(NotImplementedError):
+            c.collect()
+
+    def test_validate_default_true(self):
+        """Default validate() returns True for any dict."""
+        c = DataCollector()
+        self.assertTrue(c.validate({}))
+        self.assertTrue(c.validate({"any": "thing"}))
+
+    def test_run_success(self):
+        """run() returns (name, data, None) on success."""
+
+        class GoodCollector(DataCollector):
+            name = "good"
+
+            def collect(self):
+                return {"key": "value"}
+
+        c = GoodCollector()
+        name, data, error = c.run()
+        self.assertEqual(name, "good")
+        self.assertEqual(data, {"key": "value"})
+        self.assertIsNone(error)
+
+    def test_run_validation_failure(self):
+        """run() returns error when validate() fails."""
+
+        class BadCollector(DataCollector):
+            name = "bad"
+
+            def collect(self):
+                return {"key": "value"}
+
+            def validate(self, data):
+                return False
+
+        c = BadCollector()
+        name, data, error = c.run()
+        self.assertEqual(name, "bad")
+        self.assertIsNone(data)
+        self.assertIn("Validation failed", error)
+
+    def test_run_collection_error(self):
+        """run() returns error when collect() raises CollectionError."""
+
+        class ErrorCollector(DataCollector):
+            name = "err"
+
+            def collect(self):
+                raise CollectionError("err", "something broke")
+
+        c = ErrorCollector()
+        name, data, error = c.run()
+        self.assertEqual(name, "err")
+        self.assertIsNone(data)
+        self.assertEqual(error, "something broke")
+
+    def test_run_unexpected_error(self):
+        """run() catches unexpected exceptions."""
+
+        class CrashCollector(DataCollector):
+            name = "crash"
+
+            def collect(self):
+                raise RuntimeError("boom")
+
+        c = CrashCollector()
+        name, data, error = c.run()
+        self.assertEqual(name, "crash")
+        self.assertIsNone(data)
+        self.assertIn("RuntimeError", error)
+
+    def test_run_no_name(self):
+        """run() returns error when collector has no name."""
+
+        class NoNameCollector(DataCollector):
+            def collect(self):
+                return {}
+
+        c = NoNameCollector()
+        name, data, error = c.run()
+        self.assertEqual(name, "")
+        self.assertIsNone(data)
+        self.assertIn("no name", error)
+
+
+class TestCollectorRegistry(unittest.TestCase):
+    """Test the CollectorRegistry."""
+
+    def setUp(self):
+        """Clear COLLECTORS before each test."""
+        COLLECTORS.clear()
+
+    def tearDown(self):
+        """Clear COLLECTORS after each test."""
+        COLLECTORS.clear()
+
+    def test_register(self):
+        """register() adds a collector to COLLECTORS."""
+
+        @register("test_source", timeout=30)
+        class TestCollector(DataCollector):
+            def collect(self):
+                return {"test": True}
+
+        self.assertEqual(len(COLLECTORS), 1)
+        self.assertEqual(COLLECTORS[0][0], "test_source")
+        self.assertEqual(COLLECTORS[0][2], {"timeout": 30})
+
+    def test_registry_names(self):
+        """registry.names() returns all registered names."""
+
+        @register("a")
+        class A(DataCollector):
+            def collect(self):
+                return {}
+
+        @register("b")
+        class B(DataCollector):
+            def collect(self):
+                return {}
+
+        reg = CollectorRegistry()
+        self.assertEqual(sorted(reg.names()), ["a", "b"])
+
+    def test_registry_get(self):
+        """registry.get() returns a collector instance."""
+
+        @register("test")
+        class TestCollector(DataCollector):
+            def collect(self):
+                return {"ok": True}
+
+        reg = CollectorRegistry()
+        c = reg.get("test")
+        self.assertIsInstance(c, TestCollector)
+        self.assertEqual(c.name, "test")
+
+    def test_registry_get_missing(self):
+        """registry.get() returns None for unknown name."""
+        reg = CollectorRegistry()
+        self.assertIsNone(reg.get("nonexistent"))
+
+    def test_registry_all(self):
+        """registry.all() returns all collector instances."""
+
+        @register("x")
+        class X(DataCollector):
+            def collect(self):
+                return {}
+
+        @register("y")
+        class Y(DataCollector):
+            def collect(self):
+                return {}
+
+        reg = CollectorRegistry()
+        instances = reg.all()
+        self.assertEqual(len(instances), 2)
+        names = sorted([i.name for i in instances])
+        self.assertEqual(names, ["x", "y"])
+
+    def test_registry_run_all(self):
+        """registry.run_all() runs all collectors in parallel."""
+
+        @register("fast")
+        class Fast(DataCollector):
+            def collect(self):
+                return {"fast": True}
+
+        @register("slow")
+        class Slow(DataCollector):
+            def collect(self):
+                return {"slow": True}
+
+        reg = CollectorRegistry()
+        results = reg.run_all(max_workers=2)
+        self.assertEqual(len(results), 2)
+        for name, data, error in results:
+            self.assertIsNone(error)
+            self.assertIsInstance(data, dict)
+
+
+class TestSchema(unittest.TestCase):
+    """Test the schema validation."""
+
+    def test_validate_empty_data(self):
+        """Empty data produces no errors (all fields optional)."""
+        from models.schema import validate_data
+        errors = validate_data({})
+        self.assertEqual(errors, [])
+
+    def test_validate_valid_data(self):
+        """Valid data produces no errors."""
+        from models.schema import validate_data
+        data = {
+            "portfolio": {"actual": 10, "counts": {"done": 5, "blocked": 1}},
+            "next_actions": [{"id": "a", "title": "do something"}],
+            "generated_at": "2026-09-21T00:00:00Z",
+        }
+        errors = validate_data(data)
+        self.assertEqual(errors, [])
+
+    def test_validate_wrong_type(self):
+        """Wrong type produces error."""
+        from models.schema import validate_data
+        data = {"generated_at": 123}  # should be str
+        errors = validate_data(data)
+        self.assertTrue(any("expected str" in e for e in errors))
+
+    def test_validate_list_type(self):
+        """List type is checked."""
+        from models.schema import validate_data
+        data = {"next_actions": "not a list"}
+        errors = validate_data(data)
+        self.assertTrue(any("expected list" in e for e in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()

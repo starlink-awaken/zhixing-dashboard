@@ -1457,6 +1457,28 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
     else section.insertBefore(card, section.firstChild);
   }
 
+  // BET-Y2Q2-T8-04: 跨板块合成镜头卡 — 与 lens-card 不同，合成卡会聚合跨板块数据
+  function buildSynthesisCard(title, desc, targets) {
+    const card = document.createElement('div');
+    card.className = 'card gap ecosystem-lens-card synthesis-card';
+    card.setAttribute('data-synthesis-card', title);
+    card.style.cssText = 'border-left:3px solid var(--green);background:linear-gradient(135deg, var(--paper) 0%, var(--greenwash) 100%)';
+    card.innerHTML = '<h3 style="margin:0 0 4px">🔗 ' + esc(title) + '</h3>' +
+      '<p class="small muted" style="margin:0 0 10px">' + esc(desc) + ' — 跨板块合成，不复制原始数据。</p>' +
+      '<div class="small gap" style="display:flex;flex-wrap:wrap;gap:6px">' +
+      targets.map(t => '<a href="#' + esc(t.href) + '" class="chip" style="text-decoration:none;background:var(--greenwash);border-color:var(--green);color:var(--green)">' + esc(t.label) + ' <span class="muted">· ' + esc(t.desc) + '</span></a>').join('') +
+      '</div>';
+    return card;
+  }
+  function mountSynthesisCard(title, desc, targets) {
+    const section = byId('orient');
+    if (!section || section.querySelector('[data-synthesis-card="' + title + '"]')) return;
+    const head = section.querySelector('.section-head') || section.querySelector('.orient-l0');
+    const card = buildSynthesisCard(title, desc, targets);
+    if (head && head.nextSibling) head.parentNode.insertBefore(card, head.nextSibling);
+    else section.insertBefore(card, section.firstChild);
+  }
+
   // === 全域能力地图: 织星 24 板块 + cockpit-ui 56 路由，一张页面看全部 ===
   // 数据来源: 织星分组照抄 workbench_ui.js 里实际生效(最后渲染)的 groups 数组;
   // cockpit-ui 路由照抄 projects/cockpit-ui/src/routes.tsx 的 id/path/label/group,
@@ -1513,6 +1535,10 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
     try { mountStrategyLensCard(); } catch (e) { console.warn('mountStrategyLensCard', e); }
     try { mountLensCard('我现在卡在哪', '当前系统卡点全景', [{href:'gov',label:'恢复准入',desc:'哪个门没过'},{href:'health',label:'健康诊断',desc:'聚合分数'},{href:'swarm',label:'Agent 协同',desc:'谁卡住了'},{href:'ledger',label:'路线与 BET',desc:'战役进度'},{href:'loops',label:'回路观测',desc:'熔断状态'}]); } catch (e) { console.warn('mountLensCard', e); }
     try { mountLensCard('价值产出如何', '价值证据与度量趋势', [{href:'value',label:'价值验收',desc:'NOT_PROVEN / PROVEN'},{href:'metrics',label:'指标度量',desc:'趋势'},{href:'personal',label:'主权中心',desc:'事件流'}]); } catch (e) { console.warn('mountLensCard', e); }
+    // BET-Y2Q2-T8-04: 跨板块合成镜头卡 — 价值-治理合成条
+    try { mountSynthesisCard('价值-治理合成条', '写操作诚信与价值证据跨板块合成', [{href:'value',label:'价值验收',desc:'PROVEN 证据'},{href:'gov',label:'治理准入',desc:'写操作合规'},{href:'ledger',label:'BET 台账',desc:'战役诚信'}]); } catch (e) { console.warn('mountSynthesisCard (value-gov)', e); }
+    // BET-Y2Q2-T8-04: 跨板块合成镜头卡 — 健康-执行合成条
+    try { mountSynthesisCard('健康-执行合成条', '系统健康状态与执行回路跨板块合成', [{href:'health',label:'健康诊断',desc:'聚合分数'},{href:'loops',label:'回路观测',desc:'熔断状态'},{href:'swarm',label:'Agent 协同',desc:'执行链路'}]); } catch (e) { console.warn('mountSynthesisCard (health-exec)', e); }
     try { mountEcosystemMap(); } catch (e) { console.warn('mountEcosystemMap', e); }
   }
   // 脚本本身在拼接顺序中排最后、且以内联方式在 body 结束标签前执行，此时全部 section 已挂载完毕，

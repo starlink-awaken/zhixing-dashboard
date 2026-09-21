@@ -1640,10 +1640,23 @@
   window.ZhixingSelectWorkbenchTab = selectTab;
   section.querySelectorAll('[data-workbench-tab]').forEach(button => button.onclick = () => selectTab(button.dataset.workbenchTab));
 
-  // BET-Y2Q1-SURFACE-03: ZhixingAdjudicateProposal + renderProposalsTab 已删除。
+  // BET-Y2Q1-SURFACE-03: proposals Tab 写操作函数已删除。
   // 全局 persona-guidance-bar (ecosystem_ui.js:344) 保留为唯一写入口。
+  // BET-Y2Q2-T8-04: 页脚文案诚实披露唯一写例外
   // ==========================================
   // V6.0 Deep Evolution: BOS Service Explorer Tab
+  // ==========================================
+  // 页脚诚信披露：工作台仅保留 quickAdjudicate 一个写入口（ecosystem_ui.js），
+  // 所有其他面板均为只读索引跳转，不复制、不合成、不触发任何写操作。
+  section.querySelector('.workbench-footer-disclosure') || (function() {
+    const footer = document.createElement('div');
+    footer.className = 'workbench-footer-disclosure';
+    footer.style.cssText = 'margin:24px 0 0;padding:12px 16px;background:var(--paper);border:1px solid var(--border);border-radius:8px;font-size:11px;color:var(--muted);text-align:center';
+    footer.innerHTML = '<span style="font-weight:600;color:var(--ink)">🔒 写操作诚信披露</span>：本工作台已删除全部重复写操作实现，' +
+      '唯一写入口为 <code style="background:var(--bluewash);color:var(--blue);padding:1px 4px;border-radius:3px">quickAdjudicate</code>（ecosystem_ui.js:344），' +
+      '其余 16 个面板均为只读索引跳转，不复制、不合成、不触发任何写操作。';
+    section.appendChild(footer);
+  })();
   // ==========================================
   async function renderBOSTab() {
     const container = byId('workbench-tab-bos');
