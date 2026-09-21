@@ -236,5 +236,53 @@ class TestSchema(unittest.TestCase):
         self.assertTrue(any("expected list" in e for e in errors))
 
 
+class TestLegacyCollector(unittest.TestCase):
+    """Test the legacy probe wrapper."""
+
+    def test_legacy_collector_name(self):
+        """Legacy collector uses probe_name as name."""
+        from collectors.legacy import LegacyProbeCollector
+        c = LegacyProbeCollector("portfolio")
+        self.assertEqual(c.name, "portfolio")
+
+    def test_legacy_collector_import(self):
+        """Legacy collector can be imported."""
+        from collectors.legacy import LegacyProbeCollector, register_legacy_collectors
+        self.assertTrue(callable(register_legacy_collectors))
+
+
+class TestOrchestrator(unittest.TestCase):
+    """Test the orchestrator."""
+
+    def test_orchestrator_init(self):
+        """Orchestrator initializes with registry."""
+        from orchestrator import RefreshOrchestrator
+        orch = RefreshOrchestrator(max_workers=2)
+        self.assertIsNotNone(orch.registry)
+
+    def test_orchestrator_load_previous_missing(self):
+        """Orchestrator handles missing current.json gracefully."""
+        from orchestrator import RefreshOrchestrator
+        orch = RefreshOrchestrator()
+        # Should return empty dict if no previous data
+        data = orch.load_previous()
+        self.assertIsInstance(data, dict)
+
+    def test_orchestrator_merge_results(self):
+        """Orchestrator merges results correctly."""
+        from orchestrator import RefreshOrchestrator
+        orch = RefreshOrchestrator()
+        previous = {"old_key": "old_value"}
+        results = [
+            ("source_a", {"key": "value_a"}, None),
+            ("source_b", None, "timeout"),
+        ]
+        data = orch.merge_results(previous, results)
+        self.assertEqual(data["old_key"], "old_value")
+        self.assertEqual(data["source_a"], {"key": "value_a"})
+        self.assertEqual(data["source_states"]["source_a"]["status"], "OK")
+        self.assertEqual(data["source_states"]["source_b"]["status"], "UNAVAILABLE")
+
+
 if __name__ == "__main__":
     unittest.main()
