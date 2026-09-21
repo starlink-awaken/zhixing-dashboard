@@ -43,6 +43,12 @@ class DataCollector:
     name: str = ""
     timeout: int = 48
 
+    def __init__(self, **kwargs):
+        """Accept and ignore extra kwargs for registry compatibility."""
+        for key, value in kwargs.items():
+            if hasattr(self, key):
+                setattr(self, key, value)
+
     def collect(self) -> dict:
         """Gather data from the source. Return a dict or raise CollectionError."""
         raise NotImplementedError(f"{self.__class__.__name__} must implement collect()")
