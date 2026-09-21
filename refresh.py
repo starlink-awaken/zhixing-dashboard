@@ -1737,12 +1737,9 @@ def refresh():
                 data["agents"] = _p.get("agents")
             if _p.get("gates"):
                 data["gates"] = _p.get("gates")
-            # BET-Y2Q1-SURFACE-02: 提取 agent-brief 核心字段
-            # next_actions / safety_boundaries / authority 已在 collect_agent_visibility()
-            # 完整计算，这里仅做提取胶水（不碰 panorama-collect-main.py）
             data["agent_visibility"] = _p.get("agent_visibility", {})
-            data["safety_boundaries"] = data["agent_visibility"].get("safety_boundaries", [])
-            data["next_actions"] = _p.get("next_actions") or data.get("next_actions", [])
+            data["safety_boundaries"] = _p.get("agent_visibility", {}).get("safety_boundaries", [])
+            data["next_actions"] = _p.get("next_actions", data.get("next_actions", []))
         except Exception as _e:
             import logging; logging.warning("Panorama data collection failed: %s", _e)
         data["refresh"]["failed_sources"] = [k for k,v in data["source_states"].items() if v["status"] != "OK"]
