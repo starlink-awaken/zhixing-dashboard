@@ -534,6 +534,84 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
 [data-theme="dark"] .auth-meta-grid{background:#0f172a;border-color:#334155}
 .auth-action-box{margin-top:12px;display:flex;gap:8px;align-items:center}
 .auth-quote-input{flex:1;font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-family:var(--mono)}
+
+/* --- Pulse Glow Animation for Cross-Panel Navigation --- */
+@keyframes pulseGlowRing{
+  0%{box-shadow:0 0 0 0 rgba(59,130,246,0.7);border-color:#3b82f6}
+  50%{box-shadow:0 0 0 10px rgba(59,130,246,0);border-color:#f59e0b}
+  100%{box-shadow:0 0 0 0 rgba(59,130,246,0)}
+}
+.target-pulse-highlight{
+  animation:pulseGlowRing 2.2s ease-in-out!important;
+  border-color:#f59e0b!important;
+}
+
+/* --- Universal Entity Interactive Chips --- */
+.entity-mesh-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:2px 7px;
+  border-radius:5px;
+  font-size:11px;
+  font-family:var(--mono);
+  background:var(--bluewash);
+  color:var(--blue);
+  border:1px solid rgba(58,100,179,.2);
+  cursor:pointer;
+  text-decoration:none;
+  transition:all .15s ease;
+}
+.entity-mesh-chip:hover{
+  background:var(--blue);
+  color:#fff;
+  transform:translateY(-1px);
+}
+.entity-mesh-chip.chip-gold,.entity-mesh-chip.chip-bet{background:#fef3c7;color:#b45309;border-color:#fde68a}
+.entity-mesh-chip.chip-gold:hover,.entity-mesh-chip.chip-bet:hover{background:#f59e0b;color:#fff}
+.entity-mesh-chip.chip-scene{background:#f3e8ff;color:#7e22ce;border-color:#e9d5ff}
+.entity-mesh-chip.chip-scene:hover{background:#9333ea;color:#fff}
+.entity-mesh-chip.chip-agent{background:#e0f2fe;color:#0369a1;border-color:#bae6fd}
+.entity-mesh-chip.chip-agent:hover{background:#0284c7;color:#fff}
+.entity-mesh-chip.chip-gate{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.entity-mesh-chip.chip-gate:hover{background:#ef4444;color:#fff}
+.entity-mesh-chip.chip-decision{background:#fef9c3;color:#854d0e;border-color:#fef08a}
+.entity-mesh-chip.chip-decision:hover{background:#eab308;color:#fff}
+
+/* --- 5-Stage Value Closed-Loop Breadcrumb Bar --- */
+.value-loop-pipeline-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:10px 16px;
+  margin-bottom:18px;
+  box-shadow:var(--shadow);
+  overflow-x:auto;
+  gap:8px;
+}
+.pipeline-step{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  font-weight:500;
+  color:var(--muted);
+  cursor:pointer;
+  padding:4px 8px;
+  border-radius:6px;
+  transition:all .15s ease;
+}
+.pipeline-step:hover{background:var(--bluewash);color:var(--blue)}
+.pipeline-step.active{color:var(--ink);font-weight:600;background:#f1f5f9}
+[data-theme="dark"] .pipeline-step.active{background:#334155;color:white}
+.pipeline-step-num{
+  width:18px;height:18px;border-radius:50%;background:var(--bluewash);
+  color:var(--blue);font:bold 10px var(--mono);display:flex;align-items:center;justify-content:center;
+}
+.pipeline-arrow{color:var(--line);font-size:11px}
 </style>
 </head>
 <body>
@@ -691,6 +769,35 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
   </div>
 </div>
 <section id="orient" data-system="S1" class="section active" aria-labelledby="title-orient">
+<div class="value-loop-pipeline-bar" id="orient-pipeline-bar">
+  <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;display:flex;align-items:center;gap:6px">
+    <span>🔄 端到端价值流:</span>
+  </div>
+  <div class="pipeline-step active" onclick="crossLinkEntity('panel', 'scene-system')" title="点击查看外部感知与业务场景">
+    <span class="pipeline-step-num">1</span>
+    <span>📡 外部感知 (Signal)</span>
+  </div>
+  <span class="pipeline-arrow">➔</span>
+  <div class="pipeline-step" onclick="crossLinkEntity('panel', 'next')" title="点击查看决策与法定行动">
+    <span class="pipeline-step-num">2</span>
+    <span>🧠 意图决策 (Decision)</span>
+  </div>
+  <span class="pipeline-arrow">➔</span>
+  <div class="pipeline-step" onclick="crossLinkEntity('panel', 'swarm')" title="点击查看智能体执行态势">
+    <span class="pipeline-step-num">3</span>
+    <span>🤖 蜂群执行 (Swarm)</span>
+  </div>
+  <span class="pipeline-arrow">➔</span>
+  <div class="pipeline-step" onclick="openSovereignAuthDesk()" title="点击打开主权授权台进行签署">
+    <span class="pipeline-step-num">4</span>
+    <span>👑 主权裁决 (Verdict)</span>
+  </div>
+  <span class="pipeline-arrow">➔</span>
+  <div class="pipeline-step" onclick="crossLinkEntity('panel', 'personal')" title="点击查看北极星价值结算与时间账本">
+    <span class="pipeline-step-num">5</span>
+    <span>💎 价值结算 (Value)</span>
+  </div>
+</div>
 <div class="orient-l0">
   <div class="orient-l0-header">
     <span class="orient-l0-health">系统健康: <b id="orient-l0-health-val">—</b></span>
