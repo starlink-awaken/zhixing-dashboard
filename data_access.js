@@ -1,22 +1,20 @@
 /**
  * Zhixing Dashboard — Unified Data Access Layer
  *
- * Provides a single, consistent interface for all panels to read from D.
- * Eliminates scattered getDashData/pickDashData patterns and field name ambiguity.
+ * Single interface for all panels to read from D.
+ * Eliminates scattered getDashData/pickDashData patterns.
  *
  * Usage:
  *   ZhixingData.get('portfolio.counts.done', 0)
- *   ZhixingData.getPortfolio()
- *   ZhixingData.getNextActions()
- *   ZhixingData.getKnowledgeHealth()
+ *   ZhixingData.getArray('next_actions')
+ *   ZhixingData.getDict('knowledge_health')
  */
 (function () {
   'use strict';
-  var D = window.D || {};
 
   function getPath(path, fallback) {
     var parts = path.split('.');
-    var current = D;
+    var current = window.D || window.__zxLiveData || {};
     for (var i = 0; i < parts.length; i++) {
       if (current == null || typeof current !== 'object') return fallback;
       current = current[parts[i]];
@@ -25,79 +23,26 @@
     return current;
   }
 
-  function getArray(path) {
-    var val = getPath(path, []);
-    return Array.isArray(val) ? val : [];
-  }
-
-  function getDict(path) {
-    var val = getPath(path, {});
-    return val && typeof val === 'object' && !Array.isArray(val) ? val : {};
-  }
-
   window.ZhixingData = {
     get: getPath,
-    getArray: getArray,
-    getDict: getDict,
+    getArray: function (path) { var v = getPath(path, []); return Array.isArray(v) ? v : []; },
+    getDict: function (path) { var v = getPath(path, {}); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; },
 
-    // Portfolio
-    getPortfolio: function () { return getDict('portfolio'); },
-    getPortfolioActual: function () { return getPath('portfolio.actual', 0); },
-    getPortfolioCounts: function () { return getDict('portfolio.counts'); },
-    getBets: function () { return getArray('portfolio.bet_records'); },
-    getNonterminalBets: function () { return getArray('portfolio.nonterminal'); },
-
-    // Actions
-    getNextActions: function () { return getArray('next_actions'); },
-    getSafetyBoundings: function () { return getArray('safety_boundaries'); },
-
-    // Agents
-    getLiveAgents: function () { return getArray('live_agents'); },
-    getAgents: function () { return getArray('agents'); },
-    getCurrentTeam: function () { return getArray('current_team'); },
-
-    // Gates
-    getGates: function () { return getArray('gates'); },
-    getRoadmap: function () { return getDict('roadmap'); },
-
-    // Knowledge
-    getKnowledgeHealth: function () { return getDict('knowledge_health'); },
-    getKnowledgeGrowth: function () { return getArray('knowledge_growth'); },
-    getExperienceNetwork: function () { return getDict('experience_network'); },
-    getSkillInventory: function () { return getDict('skill_inventory'); },
-    getDocuments: function () { return getArray('documents'); },
-
-    // System
-    getMetricsKpi: function () { return getDict('metrics_kpi'); },
-    getSourceStates: function () { return getDict('source_states'); },
-    getLiveSources: function () { return getDict('live_sources'); },
-    getGeneratedAt: function () { return getPath('generated_at', ''); },
-    getObservedAt: function () { return getPath('observed_at', ''); },
-
-    // Scene
-    getSceneCards: function () { return getDict('scene_cards'); },
-    getJourneyExecutions: function () { return getArray('journey_executions'); },
-    getConnectors: function () { return getDict('connectors'); },
-
-    // Compute
-    getCompute: function () { return getDict('compute'); },
-    getReferenceCell: function () { return getDict('reference_cell'); },
-
-    // Strategic
-    getStrategic: function () { return getDict('strategic'); },
-    getCrossPlaneMesh: function () { return getDict('strategic.cross_plane_mesh'); },
-
-    // Refresh
-    getRefresh: function () { return getDict('refresh'); },
-    getLocalServer: function () { return getDict('local_server'); },
-    getGenerationId: function () { return getPath('generation_id', ''); },
-
-    // Utility
+    // Common accessors
+    getPortfolio: function () { return D.portfolio || {}; },
+    getNextActions: function () { return Array.isArray(D.next_actions) ? D.next_actions : []; },
+    getSafetyBoundaries: function () { return Array.isArray(D.safety_boundaries) ? D.safety_boundaries : []; },
+    getLiveAgents: function () { return Array.isArray(D.live_agents) ? D.live_agents : []; },
+    getGates: function () { return Array.isArray(D.gates) ? D.gates : []; },
+    getKnowledgeHealth: function () { return D.knowledge_health || {}; },
+    getSceneCards: function () { return D.scene_cards || {}; },
+    getSourceStates: function () { return D.source_states || {}; },
+    getGeneratedAt: function () { return D.generated_at || ''; },
     getFreshnessAge: function () {
-      var ts = getPath('generated_at') || getPath('observed_at');
+      var ts = D.generated_at || D.observed_at;
       if (!ts) return null;
       var age = (Date.now() - new Date(ts).getTime()) / 1000;
       return isFinite(age) ? Math.max(0, Math.round(age)) : null;
-    }
+    },
   };
 })();
