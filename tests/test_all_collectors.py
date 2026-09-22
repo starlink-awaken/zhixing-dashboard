@@ -142,8 +142,20 @@ class TestStrategyCollector(unittest.TestCase):
         self.assertFalse(c.validate({"source_states": "not list"}))
 
 
+class TestAgentBriefCollector(unittest.TestCase):
+    def test_name(self):
+        from collectors.agent_brief import AgentBriefCollector
+        self.assertEqual(AgentBriefCollector().name, "agent_brief")
+
+    def test_validate(self):
+        from collectors.agent_brief import AgentBriefCollector
+        c = AgentBriefCollector()
+        self.assertTrue(c.validate({"agent_visibility": {}, "next_actions": [], "safety_boundaries": []}))
+        self.assertFalse(c.validate({"next_actions": []}))
+
+
 class TestRegistryAllRegistered(unittest.TestCase):
-    """Verify all 14 collectors are registered."""
+    """Verify all 15 collectors are registered."""
 
     def test_all_registered(self):
         from collectors.registry import COLLECTORS
@@ -152,6 +164,7 @@ class TestRegistryAllRegistered(unittest.TestCase):
             "portfolio", "workflow", "resident", "scheduler", "references",
             "orca", "multica", "ruflo", "reference_cell",
             "environment_evidence", "documents", "catalog", "strategy", "compute",
+            "agent_brief",
         ]
         for name in expected:
             self.assertIn(name, names, f"Collector '{name}' not registered")

@@ -43,6 +43,8 @@ import collectors.environment  # noqa: F401
 import collectors.documents  # noqa: F401
 import collectors.catalog  # noqa: F401
 import collectors.strategy  # noqa: F401
+import collectors.agent_brief  # noqa: F401
+
 
 # Paths
 APP = Path(__file__).resolve().parent
