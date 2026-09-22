@@ -79,6 +79,15 @@ D_SCHEMA: dict[str, Any] = {
             "authority": dict,
         },
     },
+    # Agent brief (BET-Y2Q2-T8-03)
+    "agent_brief": {
+        "type": "dict",
+        "fields": {
+            "available": bool,
+            "next_actions": list,
+            "safety_boundaries": list,
+        },
+    },
     # Refresh
     "refresh": {"type": "dict", "fields": {"failed_sources": list, "local_server": dict}},
     # Catalog

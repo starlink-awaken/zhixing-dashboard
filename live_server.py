@@ -993,9 +993,30 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_header('Cache-Control', 'no-cache, no-transform')
             self.send_header('Connection', 'keep-alive')
             self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('X-Accel-Buffering', 'no')
             self.end_headers()
             import time
             try:
+                snapshot_candidates = [
+                    Path(__file__).resolve().parent / "dist/current.json",
+                    getattr(self.server, "snapshot_path", None),
+                    SNAPSHOT_PATH,
+                ]
+                active_snap_file = None
+                for c in snapshot_candidates:
+                    if c and Path(c).is_file():
+                        active_snap_file = Path(c)
+                        break
+
+                last_mtime = active_snap_file.stat().st_mtime_ns if active_snap_file else 0
+                last_gen_id = None
+                if active_snap_file:
+                    try:
+                        snap = json.loads(active_snap_file.read_text(encoding="utf-8"))
+                        last_gen_id = snap.get("generation_id")
+                    except Exception:
+                        pass
+
                 now_str = utc_now()
                 init_evt = {
                     'type': 'connected',
@@ -1004,7 +1025,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     'guardian_cadence_seconds': 74,
                     'active_loops': 4,
                     'vram_usage': '43.2GB / 152GB',
-                    'status': 'STREAM_ONLINE'
+                    'status': 'STREAM_ONLINE',
+                    'generation_id': last_gen_id,
                 }
                 self.wfile.write(f"event: connected\ndata: {json.dumps(init_evt)}\n\n".encode('utf-8'))
                 self.wfile.flush()
@@ -1012,22 +1034,45 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 cycle = 0
                 while True:
                     cycle += 1
-                    time.sleep(4)
-                    pulse = {
-                        'type': 'telemetry_pulse',
-                        'cycle': cycle,
-                        'timestamp': utc_now(),
-                        'sentinel': 'ResidentGuardian-74s',
-                        'status': 'ARMED_HEALTHY',
-                        'circuit_pulses': [
-                            {'loop': 'value_reinforcement', 'status': 'ACTIVE', 'adherence': '89.8%'},
-                            {'loop': 'execution_control', 'status': 'ARMED', 'compliance': '100%'},
-                            {'loop': 'meta_governance', 'status': 'ARMED', 'rules': '7720+'},
-                            {'loop': 'physical_isolation', 'status': 'ENFORCED', 'mode': 'PASW'}
-                        ]
-                    }
-                    self.wfile.write(f"event: pulse\ndata: {json.dumps(pulse)}\n\n".encode('utf-8'))
-                    self.wfile.flush()
+                    time.sleep(1)
+
+                    if active_snap_file and active_snap_file.is_file():
+                        try:
+                            cur_mtime = active_snap_file.stat().st_mtime_ns
+                            if cur_mtime != last_mtime:
+                                last_mtime = cur_mtime
+                                snap = json.loads(active_snap_file.read_text(encoding="utf-8"))
+                                cur_gen_id = snap.get("generation_id")
+                                if cur_gen_id != last_gen_id or not last_gen_id:
+                                    last_gen_id = cur_gen_id
+                                    update_evt = {
+                                        'type': 'snapshot_updated',
+                                        'timestamp': utc_now(),
+                                        'generation_id': cur_gen_id,
+                                        'observed_at': snap.get("observed_at") or snap.get("generated_at"),
+                                        'status': snap.get("status") or "OK",
+                                    }
+                                    self.wfile.write(f"event: snapshot_updated\ndata: {json.dumps(update_evt)}\n\n".encode('utf-8'))
+                                    self.wfile.flush()
+                        except Exception:
+                            pass
+
+                    if cycle % 4 == 0:
+                        pulse = {
+                            'type': 'telemetry_pulse',
+                            'cycle': cycle // 4,
+                            'timestamp': utc_now(),
+                            'sentinel': 'ResidentGuardian-74s',
+                            'status': 'ARMED_HEALTHY',
+                            'circuit_pulses': [
+                                {'loop': 'value_reinforcement', 'status': 'ACTIVE', 'adherence': '89.8%'},
+                                {'loop': 'execution_control', 'status': 'ARMED', 'compliance': '100%'},
+                                {'loop': 'meta_governance', 'status': 'ARMED', 'rules': '7720+'},
+                                {'loop': 'physical_isolation', 'status': 'ENFORCED', 'mode': 'PASW'}
+                            ]
+                        }
+                        self.wfile.write(f"event: pulse\ndata: {json.dumps(pulse)}\n\n".encode('utf-8'))
+                        self.wfile.flush()
             except (BrokenPipeError, ConnectionResetError, OSError):
                 pass
             return
@@ -1529,14 +1574,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     except ValueError:
                         return None
 
-                snap_path = _Path(__file__).resolve().parent / "current.json"
+                snap_candidates = [
+                    _Path(__file__).resolve().parent / "dist/current.json",
+                    _Path(__file__).resolve().parent / "current.json",
+                ]
+                snap_path = next((p for p in snap_candidates if p.exists()), None)
                 cache_path = _Path(__file__).resolve().parent / "panorama_cache.json"
-                if snap_path.exists():
+                if snap_path and snap_path.exists():
                     full = _json.loads(snap_path.read_text())
                     embed = {
                         "generated_at": full.get("generated_at") or full.get("observed_at") or "",
                         "generation_id": full.get("generation_id"),
-                        "source": "current.json",
+                        "source": snap_path.name,
                         "knowledge_health": full.get("knowledge_health", {}),
                         "knowledge_growth": full.get("knowledge_growth", {}),
                         "experience_network": full.get("experience_network", {}),
@@ -1567,8 +1616,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif route.path == "/api/snapshot":
             # Lightweight endpoint for incremental refresh - returns only essential data
             try:
-                snap_path = Path(__file__).resolve().parent / "current.json"
-                if snap_path.exists():
+                candidates = [
+                    Path(__file__).resolve().parent / "dist/current.json",
+                    Path(__file__).resolve().parent / "current.json",
+                ]
+                snap_path = next((p for p in candidates if p.exists()), None)
+                if snap_path and snap_path.exists():
                     import json as _json
                     full = _json.loads(snap_path.read_text())
                     # Return lightweight version for polling
