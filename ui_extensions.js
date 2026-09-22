@@ -1652,11 +1652,24 @@
         window.openSovereignAuthDesk();
       }
     }
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
+      e.preventDefault();
+      var drawerModal = document.getElementById('sovereign-cockpit-drawer-modal');
+      if (drawerModal && drawerModal.style.display !== 'none') {
+        if (typeof window.closeSovereignCockpitDrawer === 'function') window.closeSovereignCockpitDrawer();
+      } else {
+        if (typeof window.openSovereignCockpitDrawer === 'function') window.openSovereignCockpitDrawer();
+      }
+    }
     if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'r') {
       e.preventDefault();
       window.openSovereignBriefing();
     }
     if (e.key === 'Escape') {
+      var drawerModal = document.getElementById('sovereign-cockpit-drawer-modal');
+      if (drawerModal && drawerModal.style.display !== 'none') {
+        if (typeof window.closeSovereignCockpitDrawer === 'function') window.closeSovereignCockpitDrawer();
+      }
       var authModal = document.getElementById('sovereign-auth-desk-modal');
       if (authModal && authModal.style.display !== 'none') window.closeSovereignAuthDesk();
       var inspModal = document.getElementById('contextual-inspector-modal');

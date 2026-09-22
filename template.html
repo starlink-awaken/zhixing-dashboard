@@ -619,6 +619,33 @@ h1,h2,h3,p{margin-top:0}h1{font-family:var(--display);font-size:24px;line-height
 .auth-action-box{margin-top:12px;display:flex;gap:8px;align-items:center}
 .auth-quote-input{flex:1;font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-family:var(--mono)}
 
+/* --- Sovereign Cockpit Drawer & HUD Capsule --- */
+.sovereign-cockpit-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:99998;display:flex;justify-content:flex-end;animation:fadeIn .2s ease}
+.sovereign-cockpit-drawer{width:760px;max-width:94vw;height:100%;background:var(--surface);border-left:1px solid var(--border-subtle);box-shadow:-12px 0 40px rgba(0,0,0,.25);display:flex;flex-direction:column;animation:slideInRight .28s cubic-bezier(.16,1,.3,1);overflow:hidden}
+.cockpit-drawer-header{padding:18px 24px;background:linear-gradient(180deg,rgba(245,158,11,.1) 0%,transparent 100%);border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cockpit-drawer-title-group h2{font-family:var(--display);font-size:17.5px;font-weight:700;margin:0 0 3px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.cockpit-drawer-subtitle{font-size:11.5px;color:var(--muted);line-height:1.4}
+.cockpit-drawer-body{flex:1;overflow-y:auto;padding:22px 24px;display:flex;flex-direction:column;gap:16px}
+.sovereign-hud-capsule{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:linear-gradient(90deg,rgba(254,243,199,0.4) 0%,rgba(255,255,255,0.85) 100%);border:1px solid rgba(245,158,11,0.25);border-radius:24px;box-shadow:0 1px 3px rgba(15,23,42,0.03);backdrop-filter:blur(8px);transition:all .2s ease}
+.sovereign-hud-capsule:hover{border-color:rgba(245,158,11,0.45);box-shadow:0 3px 12px rgba(245,158,11,0.08)}
+[data-theme="dark"] .sovereign-hud-capsule{background:linear-gradient(90deg,rgba(245,158,11,0.12) 0%,rgba(17,24,39,0.85) 100%);border-color:rgba(245,158,11,0.25)}
+.sovereign-hud-title-zone{display:flex;align-items:center;gap:8px;cursor:pointer}
+.sovereign-hud-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sovereign-hud-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:500;background:var(--surface);border:1px solid var(--border-subtle);color:var(--ink-secondary)}
+.sovereign-hud-chip b{color:var(--ink)}
+.sovereign-hud-actions{display:flex;align-items:center;gap:6px}
+.sovereign-btn-drawer-trigger{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%);color:white!important;border:none;padding:5px 12px;border-radius:16px;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;cursor:pointer;box-shadow:0 2px 6px rgba(217,119,6,0.25);transition:all .15s ease}
+.sovereign-btn-drawer-trigger:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.sovereign-toast-alert{position:fixed;bottom:24px;left:24px;z-index:99999;background:var(--surface);border:1.5px solid #f59e0b;border-radius:12px;box-shadow:0 12px 32px rgba(217,119,6,0.25);padding:14px 18px;display:flex;align-items:center;gap:14px;max-width:440px;animation:slideUpToast .3s cubic-bezier(.16,1,.3,1)}
+@keyframes slideUpToast{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sovereign-toast-alert .toast-icon{font-size:24px;flex-shrink:0}
+.sovereign-toast-alert .toast-body{flex:1;min-width:0}
+.sovereign-toast-alert .toast-title{font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.sovereign-toast-alert .toast-desc{font-size:11.5px;color:var(--muted);line-height:1.4}
+.btn-pin-toggle{background:var(--surface);border:1px solid var(--border-subtle);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--muted);cursor:pointer;transition:all .15s}
+.btn-pin-toggle:hover{color:var(--blue);border-color:var(--blue);background:var(--bluewash)}
+.btn-pin-toggle.pinned{background:var(--bluewash);color:var(--blue);border-color:var(--blue);font-weight:600}
+
 /* --- Pulse Glow Animation for Cross-Panel Navigation --- */
 @keyframes pulseGlowRing{
   0%{box-shadow:0 0 0 0 rgba(59,130,246,0.7);border-color:#3b82f6}
@@ -1518,81 +1545,134 @@ h1,h2,h3,p{margin-top:0}h1{font-family:var(--display);font-size:24px;line-height
     <div id="health-diagnostic-content"></div>
   </div>
 </div>
+<section id="personal" data-system="S1" class="section personal-section" aria-labelledby="title-personal"></section>
+<section id="workbench" data-system="S1,S5" class="section workbench-section" aria-labelledby="title-workbench"></section>
 <section id="orient" data-system="S1" class="section active" aria-labelledby="title-orient">
-<div class="value-loop-pipeline-bar" id="orient-pipeline-bar">
-  <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;display:flex;align-items:center;gap:6px">
-    <span>🔄 端到端价值流:</span>
-  </div>
-  <div class="pipeline-step active" onclick="crossLinkEntity('panel', 'scene-system')" title="点击查看外部感知与业务场景">
-    <span class="pipeline-step-num">1</span>
-    <span>📡 外部感知 (Signal)</span>
-  </div>
-  <span class="pipeline-arrow">➔</span>
-  <div class="pipeline-step" onclick="crossLinkEntity('panel', 'next')" title="点击查看决策与法定行动">
-    <span class="pipeline-step-num">2</span>
-    <span>🧠 意图决策 (Decision)</span>
-  </div>
-  <span class="pipeline-arrow">➔</span>
-  <div class="pipeline-step" onclick="crossLinkEntity('panel', 'swarm')" title="点击查看智能体执行态势">
-    <span class="pipeline-step-num">3</span>
-    <span>🤖 蜂群执行 (Swarm)</span>
-  </div>
-  <span class="pipeline-arrow">➔</span>
-  <div class="pipeline-step" onclick="openSovereignAuthDesk()" title="点击打开主权授权台进行签署">
-    <span class="pipeline-step-num">4</span>
-    <span>👑 主权裁决 (Verdict)</span>
-  </div>
-  <span class="pipeline-arrow">➔</span>
-  <div class="pipeline-step" onclick="crossLinkEntity('panel', 'personal')" title="点击查看北极星价值结算与时间账本">
-    <span class="pipeline-step-num">5</span>
-    <span>💎 价值结算 (Value)</span>
-  </div>
-</div>
-<div class="orient-l0">
-  <div class="orient-l0-header">
-    <span class="orient-l0-health">系统健康: <b id="orient-l0-health-val">—</b></span>
-    <span class="orient-l0-actions">
-      <a id="orient-l0-primary" href="#next" class="btn small">● <span id="orient-l0-primary-label">主行动</span></a>
-      <a id="orient-l0-alt" href="#next" class="btn btn-ghost small">○ <span id="orient-l0-alt-label">次行动</span></a>
-    </span>
-  </div>
-  <div class="orient-l0-highlights" id="orient-l0-highlights"></div>
-  <div class="orient-l0-quad">
-    <a href="#swarm" class="orient-quad-card"><span class="quad-label">🤝 Agent 蜂群</span><span class="quad-val" id="quad-swarm">—</span></a>
-    <a href="#ledger" class="orient-quad-card"><span class="quad-label">📊 BET 进度</span><span class="quad-val" id="quad-ledger">—</span></a>
-    <a href="#topology" class="orient-quad-card"><span class="quad-label">🛡️ 子模块</span><span class="quad-val" id="quad-topo">—</span></a>
-    <a href="#logs" class="orient-quad-card"><span class="quad-label">📋 事件流</span><span class="quad-val" id="quad-logs">—</span></a>
-  </div>
-  <div class="orient-focus" id="orient-focus">
-    <div class="orient-focus-title">🎯 今日焦点</div>
-    <div class="orient-focus-body" id="orient-focus-body">正在读取 agent-brief…</div>
-  </div>
-</div>
-<div class="hero">
-<div class="hero-copy"><div class="eyebrow">VISION → EXECUTION → EVIDENCE</div><h1 id="title-orient">让 Agent 可以更替，<br>让目标与责任持续。</h1><p class="lead">把外部信号变成你愿意署名的成果，并记住每次修改。以 OMO 承接权威、任务和证据，用可替换的 Agent 完成有边界的交付。</p><span class="chip warn">总体：尚未具备完整运行与价值证据</span></div>
-<div class="card"><div class="spine">
-<div class="spine-node"><strong>愿景与结果</strong><small>Objective · KR · Milestone</small></div><div class="spine-arrow">→</div><div class="spine-node"><strong>有界交付</strong><small>BET · Spec · WorkPacket</small></div>
-<div class="spine-node main"><strong>OMO</strong><small>唯一调度、权限与验收控制面</small></div><div class="spine-arrow">↔</div><div class="spine-node"><strong>动态 Agent Cell</strong><small>执行 · 验证 · 观察 · 接续</small></div>
-<div class="spine-node"><strong>真实结果</strong><small>Receipt · Outcome · HumanVerdict</small></div><div class="spine-arrow">↗</div><div class="spine-node"><strong>知识与进化</strong><small>复盘 · 修订 · 验证 · 退休</small></div>
-<div class="spine-caption">目标架构摘要 · 各组件的实际实现与准入状态见下方分量</div>
-</div></div></div>
-<div id="vectors" class="vector"></div>
-<div id="orient-loops-pulse" class="viz-card gap"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载回路脉搏...</span></div></div>
-<div id="orient-domains-radar" class="viz-card gap"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载业务领域雷达...</span></div></div>
-<div id="orient-scenes-funnel" class="viz-card gap"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载场景卡漏斗...</span></div></div>
-<div id="orient-assets-map" class="viz-card gap"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载资产星图...</span></div></div>
-<div id="orient-value-pipeline" class="viz-card gap"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载价值闭环...</span></div></div>
-<div class="card gap" style="background:linear-gradient(135deg,#f0f7fc 0%,#e8f2f9 100%);border-left:4px solid var(--blue)">
-  <div class="row" style="align-items:center;justify-content:space-between">
-    <div>
-      <h2 style="margin:0 0 4px;font-size:17px">⛯ 系统全景架构大图与跨面因果网络</h2>
-      <p class="small muted" style="margin:0">物理主权拓扑架构 · 全生命周期因果流动管道 · 全要素模型图例与语义罗盘 · 100% 真实数据动态驱动</p>
+  <!-- 第一层：态势指挥舱与端到端闭环 -->
+  <div class="orient-command-deck" style="margin-bottom:14px">
+    <!-- 顶部端到端价值流轻量微标条 -->
+    <div class="value-loop-pipeline-bar" id="orient-pipeline-bar" style="margin-bottom:10px">
+      <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;display:flex;align-items:center;gap:6px">
+        <span>🔄 价值闭环:</span>
+      </div>
+      <div class="pipeline-step active" onclick="crossLinkEntity('panel', 'scene-system')" title="点击查看外部感知与业务场景">
+        <span class="pipeline-step-num">1</span>
+        <span>📡 外部感知 (Signal)</span>
+      </div>
+      <span class="pipeline-arrow">➔</span>
+      <div class="pipeline-step" onclick="crossLinkEntity('panel', 'next')" title="点击查看决策与法定行动">
+        <span class="pipeline-step-num">2</span>
+        <span>🧠 意图决策 (Decision)</span>
+      </div>
+      <span class="pipeline-arrow">➔</span>
+      <div class="pipeline-step" onclick="crossLinkEntity('panel', 'swarm')" title="点击查看智能体执行态势">
+        <span class="pipeline-step-num">3</span>
+        <span>🤖 蜂群执行 (Swarm)</span>
+      </div>
+      <span class="pipeline-arrow">➔</span>
+      <div class="pipeline-step" onclick="openSovereignCockpitDrawer()" title="点击打开主权自进化舱进行签署">
+        <span class="pipeline-step-num">4</span>
+        <span>👑 主权裁决 (Verdict)</span>
+      </div>
+      <span class="pipeline-arrow">➔</span>
+      <div class="pipeline-step" onclick="crossLinkEntity('panel', 'personal')" title="点击查看北极星价值结算与时间账本">
+        <span class="pipeline-step-num">5</span>
+        <span>💎 价值结算 (Value)</span>
+      </div>
     </div>
-    <a class="btn" href="#arch" style="white-space:nowrap;font-weight:600">查阅全景架构大图 →</a>
+
+    <!-- 态势核心 L0 概览 -->
+    <div class="orient-l0" style="margin-bottom:0">
+      <div class="orient-l0-header">
+        <span class="orient-l0-health">系统综合健康: <b id="orient-l0-health-val">—</b></span>
+        <span class="orient-l0-actions">
+          <a id="orient-l0-primary" href="#next" class="btn small">● <span id="orient-l0-primary-label">主行动</span></a>
+          <a id="orient-l0-alt" href="#next" class="btn btn-ghost small">○ <span id="orient-l0-alt-label">次行动</span></a>
+        </span>
+      </div>
+      <div class="orient-l0-highlights" id="orient-l0-highlights"></div>
+      <div class="orient-l0-quad">
+        <a href="#swarm" class="orient-quad-card"><span class="quad-label">🤝 Agent 蜂群</span><span class="quad-val" id="quad-swarm">—</span></a>
+        <a href="#ledger" class="orient-quad-card"><span class="quad-label">📊 BET 进度</span><span class="quad-val" id="quad-ledger">—</span></a>
+        <a href="#topology" class="orient-quad-card"><span class="quad-label">🛡️ 子模块</span><span class="quad-val" id="quad-topo">—</span></a>
+        <a href="#logs" class="orient-quad-card"><span class="quad-label">📋 事件流</span><span class="quad-val" id="quad-logs">—</span></a>
+      </div>
+      <div class="orient-focus" id="orient-focus">
+        <div class="orient-focus-title">🎯 今日焦点</div>
+        <div class="orient-focus-body" id="orient-focus-body">正在读取 agent-brief…</div>
+      </div>
+    </div>
   </div>
-</div>
-<div class="grid two"><article class="card"><h2>当前阻塞与进展</h2><ul id="current-findings" class="list"></ul><div id="summary-source" class="source"></div></article><article class="card"><h2>从文档走向执行</h2><div class="tree">Vision <small>最终结果</small><div class="branch">Objective → Required KR<div class="branch">Campaign → Milestone<div class="branch">Parent BET <small>可选</small><div class="branch"><span class="selected">Leaf BET · 0.5–5 天</span><div class="branch">WorkPacket → Run → Evidence</div></div></div></div></div></div><p class="small muted gap">当前和下一里程碑逐批细化。mandatory BET 交付还要与 KR、持续价值、P0 和人工验收一起判断。</p><a class="btn" href="#ledger">查看里程碑与依赖 →</a></article></div>
-<div class="callout gap">采集计划每 5 分钟运行，页面每 60 秒检查新版本，深度阅读或固定阅读时保留现场；休眠、离线或调度延迟会使结果过期。每源独立保留成功时间，失败时显示降级。正式 ASD / Cockpit 与统一 Agent 身份关联继续按路线交付。</div>
+
+  <!-- 第二层：业务版图与动态回路双翼网格 (Bento Row 1) -->
+  <div class="orient-bento-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(450px,1fr));gap:14px;margin-bottom:14px">
+    <div id="orient-loops-pulse" class="viz-card" style="margin:0"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载回路脉搏...</span></div></div>
+    <div id="orient-domains-radar" class="viz-card" style="margin:0"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载业务领域雷达...</span></div></div>
+  </div>
+
+  <!-- 第三层：场景成熟度阶梯与全球主权数字资产 (Bento Row 2) -->
+  <div class="orient-bento-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(450px,1fr));gap:14px;margin-bottom:14px">
+    <div id="orient-scenes-funnel" class="viz-card" style="margin:0"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载场景卡漏斗...</span></div></div>
+    <div id="orient-assets-map" class="viz-card" style="margin:0"><div class="loading-center" style="padding:20px"><span class="loading-spinner"></span><span class="loading-text">加载资产星图...</span></div></div>
+  </div>
+
+  <div id="orient-value-pipeline" style="display:none"></div>
+  <div id="vectors" class="vector" style="display:none"></div>
+
+  <!-- 第四层：执行推进与交付契约 (Bento Row 3) -->
+  <div class="grid two gap" style="margin-bottom:14px">
+    <article class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 style="font-size:15px;margin:0">🚨 当前阻塞与推进进展</h2>
+        <a class="small" href="#gov">门禁准入 ➔</a>
+      </div>
+      <ul id="current-findings" class="list"></ul>
+      <div id="summary-source" class="source"></div>
+    </article>
+
+    <article class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 style="font-size:15px;margin:0">🌲 从战略文档走向有界交付</h2>
+        <a class="small" href="#ledger">路线台账 ➔</a>
+      </div>
+      <div class="tree">Vision <small>最终结果</small><div class="branch">Objective → Required KR<div class="branch">Campaign → Milestone<div class="branch">Parent BET <small>可选</small><div class="branch"><span class="selected">Leaf BET · 0.5–5 天</span><div class="branch">WorkPacket → Run → Evidence</div></div></div></div></div></div>
+      <p class="small muted gap" style="margin:8px 0 0">全要素台账滚动细化。mandatory BET 交付与 KR、持续价值、P0 约束与夏明星物理署名裁决对齐。</p>
+    </article>
+  </div>
+
+  <!-- 第五层：全景架构大图与跨面穿透导航 -->
+  <div class="card gap" style="background:linear-gradient(135deg,#f0f7fc 0%,#e8f2f9 100%);border-left:4px solid var(--blue);margin-bottom:14px">
+    <div class="row" style="align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <h2 style="margin:0 0 4px;font-size:16px;color:var(--ink)">⛯ 系统全景架构大图与跨面因果网络</h2>
+        <p class="small muted" style="margin:0">物理主权拓扑架构 · 全生命周期因果流动管道 · 全要素模型图例与语义罗盘 · 100% 真实数据动态驱动</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <a class="btn" href="#arch" style="white-space:nowrap;font-weight:600">🏛️ 体系流程 ➔</a>
+        <a class="btn btn-ghost" href="#topology" style="white-space:nowrap">🌐 架构拓扑 ➔</a>
+        <a class="btn btn-ghost" href="#mof-grid" style="white-space:nowrap">⚖️ MOF 规约 ➔</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 精致收敛的主权控制契约摘要 -->
+  <details class="card gap" style="background:#fffdfa;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;margin-bottom:14px">
+    <summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:#92400e;display:flex;align-items:center;gap:6px">
+      <span>👑</span>
+      <span>主权操作系统愿景与控制面原则 (Sovereign Vision & Control Principle)</span>
+      <span class="small muted" style="margin-left:auto;font-weight:normal">点击展开架构目标摘要</span>
+    </summary>
+    <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #fde68a;font-size:12px;color:#78350f;line-height:1.6">
+      <p style="margin:0 0 8px"><b>让 Agent 可以更替，让目标与责任持续。</b> 把外部信号变成你愿意署名的成果，并记住每次修改。以 OMO 承接权威、任务和证据，用可替换的 Agent 完成有边界的交付。</p>
+      <div class="spine" style="margin-top:8px">
+        <div class="spine-node"><strong>愿景与结果</strong><small>Objective · KR · Milestone</small></div><div class="spine-arrow">→</div><div class="spine-node"><strong>有界交付</strong><small>BET · Spec · WorkPacket</small></div>
+        <div class="spine-node main"><strong>OMO</strong><small>唯一调度、权限与验收控制面</small></div><div class="spine-arrow">↔</div><div class="spine-node"><strong>动态 Agent Cell</strong><small>执行 · 验证 · 观察 · 接续</small></div>
+        <div class="spine-node"><strong>真实结果</strong><small>Receipt · Outcome · HumanVerdict</small></div><div class="spine-arrow">↗</div><div class="spine-node"><strong>知识与进化</strong><small>复盘 · 修订 · 验证 · 退休</small></div>
+      </div>
+    </div>
+  </details>
+
+  <div class="callout gap">采集计划每 5 分钟运行，页面每 60 秒检查新版本，深度阅读或固定阅读时保留现场；休眠、离线或调度延迟会使结果过期。每源独立保留成功时间，失败时显示降级。正式 ASD / Cockpit 与统一 Agent 身份关联继续按路线交付。</div>
 </section>
 <section id="arch" data-system="META" class="section" aria-labelledby="title-arch">
 <div class="section-breadcrumb">
@@ -1791,7 +1871,7 @@ h1,h2,h3,p{margin-top:0}h1{font-family:var(--display);font-size:24px;line-height
 .zx-nodata{padding:20px 10px;text-align:center;color:var(--muted);font-size:11.5px}
 .zx-nodata .zx-state{display:inline-block;margin-bottom:5px;font-size:10px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:99px;background:#f1f5f9;color:#8296a8}
 </style>
-<section id="value" data-system="S8" class="section zx-panel" aria-labelledby="title-value">
+<section id="value" class="section zx-panel" aria-labelledby="title-value">
 <div class="section-breadcrumb">
   <span>📍 价值中枢</span>
   <span class="sep">|</span>
@@ -1816,10 +1896,6 @@ h1,h2,h3,p{margin-top:0}h1{font-family:var(--display);font-size:24px;line-height
 </div>
 
 <div class="zx-v-grid2" style="margin-top:14px">
-  <div class="zx-v-card">
-    <h3>📌 冻结修订基线</h3>
-    <div id="zx-v-baseline" class="small">加载中…</div>
-  </div>
   <div class="zx-v-card">
     <h3>💎 五阶段价值回路 <span class="zx-chip dim" id="zx-v-loop-chip">—</span></h3>
     <div class="zx-v-loop" id="zx-v-stages"></div>
@@ -1850,31 +1926,10 @@ h1,h2,h3,p{margin-top:0}h1{font-family:var(--display);font-size:24px;line-height
     <div><h3>失败保持可见</h3><p>缺失与过期标记为未知；替代必须证明覆盖等价，保留原失败历史。比率型指标在样本不足时判为不可判定，不显示达标。</p></div>
   </div>
 </div>
-
-<div class="zx-v-card" style="margin-top:14px">
-  <h3>🧪 真实使用样本记录协议</h3>
-  <p class="small">只有<strong>真实使用后由 principal 裁决</strong>的记录才能计入 30 个样本目标。Agent 不得代填、合成、批量生成或回填。</p>
-  <div class="zx-v-guard">
-    <div>
-      <h3>必须绑定</h3>
-      <p>真实 run_id、scene_id、decision_id、principal_id、fresh authority receipt digest，以及当前冻结 baseline。</p>
-    </div>
-    <div>
-      <h3>当前冻结 baseline</h3>
-      <p class="mono" style="word-break:break-all">value-recorder-baseline-20260919-unique-exec</p>
-      <p style="font-size:10.5px;color:var(--muted)">sha256:845fe0492c4b491559eccaa117ee1ad8cc93f2e6a7db181a39ef1ebf07ba644e</p>
-    </div>
-    <div>
-      <h3> Qualifying 条件</h3>
-      <p>post-baseline、real_human、HumanVerdict 有效，且净节省时间不少于 60 秒。</p>
-    </div>
-  </div>
-  <p class="small muted gap">记录入口使用 canonical recorder 的本地 CLI；HTTP 面板不提供写入接口，防止面板伪造价值证据。</p>
-</div>
 </section>
 <!-- ZHIXING-PANEL:value:END -->
 
-<section id="logs" data-system="S7" data-plane="CP-REL" class="section zx-panel" aria-labelledby="title-logs">
+<section id="logs" class="section zx-panel" aria-labelledby="title-logs">
 <div class="section-breadcrumb">
   <span>📍 事件与运行态</span>
   <span class="sep">|</span>
@@ -1927,7 +1982,7 @@ h1,h2,h3,p{margin-top:0}h1{font-family:var(--display);font-size:24px;line-height
 </section>
 <!-- ZHIXING-PANEL:logs:END -->
 
-<section id="metrics" data-system="S8" data-plane="CP-ECON" class="section zx-panel" aria-labelledby="title-metrics">
+<section id="metrics" class="section zx-panel" aria-labelledby="title-metrics">
 <div class="section-breadcrumb">
   <span>📍 指标度量</span>
   <span class="sep">|</span>
@@ -3217,33 +3272,43 @@ function setNavMode(mode, opts){
   opts = opts || {};
   if(mode !== 'executive' && mode !== 'engineering') mode = 'engineering';
   currentNavMode = mode;
+  window.currentNavMode = mode;
   const btnExec = $('btn-nav-exec');
   const btnFull = $('btn-nav-full');
   const badge = $('nav-mode-badge');
-  const engGroups = document.querySelectorAll('[data-nav-group="engineering"], [data-nav-group="knowledge"]');
-
   const hint = $('nav-mode-hint');
+  const asideNav = document.querySelector('aside nav');
+
+  if(asideNav){
+    asideNav.classList.toggle('nav-mode-executive', mode === 'executive');
+    asideNav.classList.toggle('nav-mode-engineering', mode === 'engineering');
+  }
+
+  const engItems = document.querySelectorAll('aside nav a.nav-item-engineering, aside nav a[data-nav-tier="engineering"]');
+  const groups = document.querySelectorAll('aside nav .workbench-nav-group, aside nav .nav-group');
+  const seps = document.querySelectorAll('aside nav .workbench-nav-sep');
+
   if(mode === 'executive'){
     if(btnExec) btnExec.classList.add('active');
     if(btnFull) btnFull.classList.remove('active');
     if(badge) { badge.textContent = '👑 执掌核心'; badge.className = 'chip neutral'; }
-    if(hint) hint.textContent = '核心模式：仅显示决策入口。数据与工程板块仍在，切换「全景」即可展开。';
-    // Hide deep groups cleanly (no max-height ghosts). Core decision group stays.
-    engGroups.forEach(group => {
-      group.setAttribute('data-nav-hidden', '1');
-      const title = group.querySelector('.nav-section-title');
-      if(title) title.classList.add('collapsed');
+    if(hint) hint.textContent = '核心模式：仅保留高层决策与主权入口。点「全景」可展开全部工程板块。';
+    engItems.forEach(item => { item.style.display = 'none'; });
+    groups.forEach(group => {
+      const visible = [...group.querySelectorAll('a')].filter(a => a.style.display !== 'none');
+      group.style.display = visible.length ? '' : 'none';
     });
+    seps.forEach(sep => { sep.style.display = ''; });
   } else {
     if(btnExec) btnExec.classList.remove('active');
     if(btnFull) btnFull.classList.add('active');
     if(badge) { badge.textContent = '🔬 工程全景'; badge.className = 'chip good'; }
-    if(hint) hint.textContent = '全景模式：左侧显示全部板块（拓扑/门禁/知识/场景等）。';
-    engGroups.forEach(group => {
-      group.removeAttribute('data-nav-hidden');
-      const title = group.querySelector('.nav-section-title');
-      if(title) title.classList.remove('collapsed');
+    if(hint) hint.textContent = '全景模式：显示全部 25 个板块（架构/门禁/蜂群/知识/场景等）。';
+    engItems.forEach(item => { item.style.display = ''; });
+    groups.forEach(group => {
+      group.style.display = '';
     });
+    seps.forEach(sep => { sep.style.display = ''; });
   }
   if(!opts.skipSave){
     try{ localStorage.setItem('zhixing-nav-mode', mode); }catch(e){}
@@ -5764,17 +5829,6 @@ function zxRenderValue(){
     }
     renderThr(v.thresholds,'zx-v-thr');
     renderThr(v.vision_thresholds,'zx-v-vision');
-    var baselineHost=document.getElementById('zx-v-baseline');
-    if(baselineHost){
-      var b=v.revision_baseline;
-      baselineHost.innerHTML=b ? [
-        '<div><b>'+zxVEsc(b.baseline_id||'—')+'</b></div>',
-        '<div style="color:#7a8fa3;font-size:10.5px;margin:4px 0">frozen '+zxVEsc(b.frozen_at||'—')+'</div>',
-        '<div class="mono" style="font-size:10.5px;word-break:break-all">'+zxVEsc(b.digest||'—')+'</div>',
-        '<div style="margin-top:6px">基线修订负担: <b>'+zxVEsc(b.baseline_revision_burden_percent!=null ? b.baseline_revision_burden_percent+'%' : 'UNKNOWN')+'</b></div>',
-        '<div style="color:#7a8fa3;font-size:10.5px;margin-top:4px">基线后裁决 '+zxVEsc((b.post_window||{}).adjudicated||0)+' 条；修订 '+zxVEsc((b.post_window||{}).revised||0)+' 条</div>'
-      ].join('') : '<p class="small muted">修订负担基线尚未冻结。</p>';
-    }
 
     /* ── 价值证据时间线（真实记录） ── */
     var evc=document.getElementById('zx-v-ev-chip');
@@ -6202,6 +6256,30 @@ setTimeout(checkForUpdates, 30000);
         <button class="btn btn-gold" onclick="copyBriefingMarkdown()">📋 复制 Markdown 战报</button>
         <button class="btn" onclick="closeSovereignBriefing()">完成</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sovereign Cockpit Drawer (主权执掌者态势导读与署名自进化舱沉浸抽屉) -->
+<div class="sovereign-cockpit-backdrop" id="sovereign-cockpit-drawer-modal" style="display:none" onclick="if(event.target===this)closeSovereignCockpitDrawer()">
+  <div class="sovereign-cockpit-drawer">
+    <div class="cockpit-drawer-header">
+      <div class="cockpit-drawer-title-group">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:20px">👑</span>
+          <h2 style="font-size:17.5px;margin:0">主权执掌者视界 · 夏明星态势导读与署名自进化舱</h2>
+        </div>
+        <div class="cockpit-drawer-subtitle">
+          人类意志最高控制权 (Human In Command) · 物理单向签署 · 知识沉淀与 SEMA 进化
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn btn-pin-toggle" id="btn-pin-sovereign-card" onclick="togglePinSovereignInPage()" title="在页面内平铺展开">📌 固定在页面</button>
+        <button class="auth-close-btn" onclick="closeSovereignCockpitDrawer()" aria-label="关闭导读舱">✕</button>
+      </div>
+    </div>
+    <div class="cockpit-drawer-body" id="sovereign-cockpit-drawer-content">
+      <!-- 动态填充 -->
     </div>
   </div>
 </div>
