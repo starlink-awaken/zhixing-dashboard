@@ -862,6 +862,108 @@
       renderBets(); renderGantt(); renderDiagram(); renderModels(); renderCaps(); renderBos(); renderLogs();
     }
   };
+  // ── 五大战略视界层级重组 (5 Strategic Horizons) ──────────────────────
+  window.ZHIXING_STRATEGIC_HORIZONS = [
+    {
+      horizonId: 'h-sovereign',
+      title: '👑 主权中心与总览',
+      desc: '最高执掌视野 · 北极星价值 · 中枢决策',
+      primaryPanel: 'personal',
+      subPanels: ['personal', 'orient', 'workbench']
+    },
+    {
+      horizonId: 'h-strategy',
+      title: '🧭 战略路线与任务推进',
+      desc: '三年台账 · 法定行动 · 体系拓扑',
+      primaryPanel: 'ledger',
+      subPanels: ['ledger', 'next', 'arch', 'topology', 'atlas']
+    },
+    {
+      horizonId: 'h-scenes',
+      title: '🃏 业务场景与价值沙盘',
+      desc: '场景生命周期 · 伴随验证 · 闭环回路',
+      primaryPanel: 'scene-system',
+      subPanels: ['scene-system', 'loops', 'value', 'metrics']
+    },
+    {
+      horizonId: 'h-swarm',
+      title: '🤖 蜂群协同与算力织网',
+      desc: 'Agent 状态 · 算力服务 · 因果拓扑',
+      primaryPanel: 'swarm',
+      subPanels: ['swarm', 'trace', 'logs']
+    },
+    {
+      horizonId: 'h-governance',
+      title: '🛡️ 治理防御与知识全景',
+      desc: 'L4 门禁 · MOF 约束 · 知识资产',
+      primaryPanel: 'gov',
+      subPanels: ['gov', 'health', 'mof-grid', 'capabilities', 'know', 'knowledge-memory', 'learning', 'skills-inventory', 'ecosystem-map', 'panorama']
+    }
+  ];
+
+  // ── 全域实体穿透与脉冲光晕中枢 (Universal Entity Mesh & Pulse Glow) ────
+  window.crossLinkEntity = function(kind, id, options) {
+    var targetPanel = null;
+    var targetElementId = null;
+
+    switch(kind) {
+      case 'bet':
+        targetPanel = 'ledger';
+        targetElementId = 'bet-' + id;
+        break;
+      case 'scene':
+        targetPanel = 'scene-system';
+        targetElementId = 'scene-' + id;
+        break;
+      case 'agent':
+        targetPanel = 'swarm';
+        targetElementId = 'agent-' + id;
+        break;
+      case 'gate':
+      case 'rule':
+        targetPanel = 'gov';
+        targetElementId = 'gate-' + id;
+        break;
+      case 'panel':
+        targetPanel = id;
+        break;
+      case 'decision':
+        window.openSovereignAuthDesk();
+        setTimeout(function() {
+          var card = document.getElementById('auth-card-' + id);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('target-pulse-highlight');
+            setTimeout(function() { card.classList.remove('target-pulse-highlight'); }, 2200);
+          }
+        }, 200);
+        return;
+      default:
+        targetPanel = 'orient';
+    }
+
+    var go = document.getElementById('go') || window.go;
+    if (typeof go === 'function' && targetPanel) {
+      go(targetPanel);
+    } else if (targetPanel) {
+      window.location.hash = '#' + targetPanel;
+    }
+
+    if (targetElementId) {
+      setTimeout(function() {
+        var el = document.getElementById(targetElementId) ||
+                 document.querySelector('[data-entity-id="' + id + '"]') ||
+                 document.querySelector('[data-bet-id="' + id + '"]') ||
+                 document.querySelector('[data-scene-id="' + id + '"]');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('target-pulse-highlight');
+          setTimeout(function() { el.classList.remove('target-pulse-highlight'); }, 2200);
+        }
+      }, 200);
+    }
+  };
+
   // ── Phase 1: 主权四时态流 (Temporal Focus Workflow) ────────────────────
   window.switchTemporalFocus = function(phase) {
     var btns = document.querySelectorAll('.temporal-btn');
