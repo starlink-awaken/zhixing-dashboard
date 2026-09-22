@@ -2679,22 +2679,22 @@
 
     const copilotStyle = document.createElement('style');
     copilotStyle.textContent = `
-      .copilot-badge{position:fixed;bottom:24px;right:24px;background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);color:white;padding:10px 18px;border-radius:30px;box-shadow:0 8px 24px rgba(37,99,235,0.4);cursor:pointer;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;z-index:9990;transition:all .2s;user-select:none}
-      .copilot-badge:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(37,99,235,0.5)}
-      .copilot-pulse{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,0.7);animation:copilot-pulse-anim 2s infinite}
+      .copilot-badge{position:fixed;bottom:84px;right:24px;background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);color:white;padding:9px 16px;border-radius:30px;box-shadow:0 8px 24px rgba(37,99,235,0.35);cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;z-index:9990;transition:all .2s;user-select:none}
+      .copilot-badge:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(37,99,235,0.45)}
+      .copilot-pulse{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,0.7);animation:copilot-pulse-anim 2s infinite}
       @keyframes copilot-pulse-anim{0%{box-shadow:0 0 0 0 rgba(74,222,128,0.7)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
-      .copilot-drawer{position:fixed;top:0;right:0;width:min(480px,94vw);height:100vh;background:rgba(255,255,255,0.96);backdrop-filter:blur(16px);border-left:1px solid #cbd5e1;box-shadow:-8px 0 32px rgba(0,0,0,0.12);z-index:9999;display:flex;flex-direction:column;transition:transform .3s ease;transform:translateX(100%)}
+      .copilot-drawer{position:fixed;top:0;right:0;width:min(500px,94vw);height:100vh;background:var(--surface);backdrop-filter:blur(16px);border-left:1px solid var(--line);box-shadow:-8px 0 36px rgba(0,0,0,0.2);z-index:9999;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(0.16,1,0.3,1);transform:translateX(100%)}
       .copilot-drawer.open{transform:translateX(0)}
-      .copilot-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#f8fafc}
-      .copilot-presets{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);background:#f1f5f9}
-      .copilot-preset-btn{background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:4px 10px;font-size:12px;white-space:nowrap;cursor:pointer;transition:all .15s}
-      .copilot-preset-btn:hover{border-color:var(--blue);background:var(--bluewash)}
-      .copilot-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-      .copilot-msg{padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.6;max-width:92%;overflow-wrap:anywhere}
-      .copilot-msg.user{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:2px}
-      .copilot-msg.assistant{align-self:flex-start;background:#f8fafc;border:1px solid #e2e8f0;color:var(--ink);border-bottom-left-radius:2px}
-      .copilot-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;background:#fff}
-      .copilot-input{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px;resize:none;height:44px;outline:none}
+      .copilot-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:var(--surface-subtle)}
+      .copilot-presets{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+      .copilot-preset-btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 11px;font-size:11.5px;color:var(--ink);white-space:nowrap;cursor:pointer;transition:all .15s}
+      .copilot-preset-btn:hover{border-color:var(--blue);background:var(--bluewash);color:var(--blue)}
+      .copilot-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--paper)}
+      .copilot-msg{padding:12px 14px;border-radius:10px;font-size:12.5px;line-height:1.6;max-width:92%;overflow-wrap:anywhere}
+      .copilot-msg.user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:2px}
+      .copilot-msg.assistant{align-self:flex-start;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:2px;box-shadow:var(--shadow)}
+      .copilot-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;background:var(--surface)}
+      .copilot-input{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--ink);background:var(--surface);resize:none;height:44px;outline:none}
       .copilot-input:focus{border-color:var(--blue)}
     `;
     document.head.appendChild(copilotStyle);
@@ -2702,6 +2702,7 @@
     const badge = document.createElement('div');
     badge.id = 'copilot-floating-badge';
     badge.className = 'copilot-badge';
+    badge.title = '知行主权副驾 (快捷键: ⌘J)';
     badge.innerHTML = '<span>🤖</span><span>知行副驾</span><span class="copilot-pulse"></span>';
     document.body.appendChild(badge);
 
@@ -2712,7 +2713,7 @@
       <div class="copilot-head">
         <div>
           <b style="font-size:16px">🤖 知行主权副驾</b>
-          <span class="chip good" style="font-size:10px;margin-left:6px">qwen-3.8-27b · Port 8000</span>
+          <span class="chip good" style="font-size:10px;margin-left:6px">AetherForge + Hybrid RAG · 双擎智算</span>
         </div>
         <button class="btn btn-tiny" id="copilot-close-btn" style="padding:2px 8px">✕</button>
       </div>
@@ -2728,14 +2729,30 @@
         </div>
       </div>
       <div class="copilot-foot">
-        <textarea id="copilot-input" class="copilot-input" placeholder="输入治理或因果追溯问题，回车发送…"></textarea>
+        <textarea id="copilot-input" class="copilot-input" placeholder="输入治理或因果追溯问题，回车发送 (⌘J 随时唤起)…"></textarea>
         <button id="copilot-send-btn" class="btn" style="background:var(--blue);color:white;min-height:44px;padding:0 16px">发送</button>
       </div>
     `;
     document.body.appendChild(drawer);
 
-    badge.onclick = () => drawer.classList.add('open');
+    window.openSovereignCopilot = function() {
+      drawer.classList.toggle('open');
+      if (drawer.classList.contains('open')) {
+        const input = byId('copilot-input');
+        if (input) setTimeout(() => input.focus(), 100);
+      }
+    };
+
+    badge.onclick = window.openSovereignCopilot;
     byId('copilot-close-btn').onclick = () => drawer.classList.remove('open');
+
+    // 全局快捷键 ⌘J / Ctrl+J
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        window.openSovereignCopilot();
+      }
+    });
 
     async function sendQuery(text) {
       if (!text || !text.trim()) return;
