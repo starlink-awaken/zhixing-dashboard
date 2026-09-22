@@ -6,6 +6,13 @@
   let currentAgentRole = 'engineering'; // 'engineering' | 'review' | 'knowledge' | 'governance'
   let liveProposals = [];
   let swarmTopology = null;
+  let isSovereignPinned = (function() {
+    try {
+      return localStorage.getItem('zhixing_sovereign_pinned') === '1';
+    } catch(e) {
+      return false;
+    }
+  })();
 
   // === 1. 双重视界引导舱初始化 ===
   window.initPersonaSystem = function() {
@@ -82,97 +89,19 @@
 
     if (currentPersona === 'sovereign') {
       const pendingCount = liveProposals.filter(p => p.status === 'pending').length;
-      bar.innerHTML = `
-        <div class="persona-guidance-card sovereign-mode">
-          <div class="row" style="align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
-            <div style="flex:1;min-width:320px">
-              <div style="display:flex;align-items:center;gap:8px">
-                <span style="font-size:16px">👑</span>
-                <strong style="font-size:15px;color:#92400e">主权执掌者视界 · Principal态势导读与署名自进化舱</strong>
-                <span class="chip warn" style="font-weight:600;font-size:10px">人类意志最高控制权 (Human In Command)</span>
-                <span class="chip ${pendingCount > 0 ? 'bad' : 'good'}" id="sovereign-pending-badge" style="font-weight:600;font-size:10px">${pendingCount} 项待决</span>
-              </div>
-              <p class="small" style="color:#78350f;margin:6px 0 10px;line-height:1.5">
-                智能体提炼的草案与治理自愈提案在此呈递。每一次批准或修改都会作为强化学习样本，固化进个人主权时间账本与知识库。
-              </p>
-              
-              <!-- 执掌者 30 秒态势三问 (Executive HUD) -->
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0 12px;background:#fffdf7;border:1px solid #fde68a;border-radius:8px;padding:12px 14px">
-                <div style="display:flex;flex-direction:column;gap:3px">
-                  <div style="font-size:11px;font-weight:700;color:#92400e;display:flex;align-items:center;gap:4px">
-                    <span>🎯</span><span>系统当下在忙什么？</span>
-                  </div>
-                  <div style="font-size:12px;color:#78350f;line-height:1.45">
-                    推进 <b>5 大业务域</b>与 <b>12 个主权旅程</b>，端侧加载 <b>16 模型星系</b> (43.2G/152G)，<b>4 大动态回路</b>全速巡检。
-                  </div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:3px">
-                  <div style="font-size:11px;font-weight:700;color:#92400e;display:flex;align-items:center;gap:4px">
-                    <span>⚡</span><span>今天为我交付/节省了什么？</span>
-                  </div>
-                  <div style="font-size:12px;color:#78350f;line-height:1.45">
-                    已交付 <b>377 个实质 BET</b> (达成率 <b>91.7%</b>)，产出 <b>152 个 PR</b>，拦截 <b>336 次漂移</b>，净省 <b>15.8 工时</b>。
-                  </div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:3px;background:#fef3c7;padding:6px 10px;border-radius:6px;border:1px solid #f59e0b">
-                  <div style="font-size:11px;font-weight:700;color:#b45309;display:flex;align-items:center;gap:4px">
-                    <span>👑</span><span>当下唯一需要我拍板的事？</span>
-                  </div>
-                  <div id="hud-decision-item" style="font-size:12px;color:#92400e;line-height:1.45">
-                    ${pendingCount > 0 ? `队列中有 <b>${pendingCount}</b> 项治理与交付提案等待您物理签署裁决，已置顶就绪。` : `当前全域绿灯运行中，无阻断性待办，可安全巡检。`}
-                  </div>
-                </div>
-              </div>
-
-              <!-- 署名自进化 4 步流向链 -->
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;margin-bottom:12px">
-                <span style="background:white;border:1px solid #fde68a;padding:3px 8px;border-radius:5px;color:#92400e">1. 外部信号捕获</span>
-                <span style="color:#b45309">➔</span>
-                <span style="background:white;border:1px solid #fde68a;padding:3px 8px;border-radius:5px;color:#92400e">2. 本地端侧推理草案</span>
-                <span style="color:#b45309">➔</span>
-                <span style="background:#fef3c7;border:1px solid #d97706;padding:3px 8px;border-radius:5px;color:#b45309;font-weight:600">3. 👑 Principal物理署名裁决</span>
-                <span style="color:#b45309">➔</span>
-                <span style="background:white;border:1px solid #fde68a;padding:3px 8px;border-radius:5px;color:#92400e">4. 知识沉淀与 SEMA 进化</span>
-              </div>
-            </div>
-
-            <!-- 右侧统计与直达指令 -->
-            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
-              <div style="display:flex;gap:6px">
-                <button class="btn" style="font-size:11.5px;color:#b45309;border-color:#fde68a;background:#fffbeb" onclick="location.hash='#ledger'">
-                  📜 待验收 BET 交付台账
-                </button>
-                <button class="btn" style="font-size:11.5px;color:#1e40af;border-color:#bfdbfe;background:#eff6ff" onclick="location.hash='#topology'">
-                  🌐 巡检架构拓扑与接口
-                </button>
-                <button class="btn" style="font-size:11.5px;color:#047857;border-color:#a7f3d0;background:#ecfdf5" onclick="location.hash='#mof-grid'">
-                  🛡️ MOF 元规约验真
-                </button>
-              </div>
-              <div class="small muted" style="font-size:10.5px">
-                系统安全级别: <b>主权闭环 (PASW 隔离生效中)</b> · 活跃 Agent: <b>4</b> · 显存负载: <b>43.2GB / 152GB</b>
-              </div>
-            </div>
-          </div>
-
-          <!-- 真实待办决策池列表 (Live Adjudication Queue) -->
-          <div style="margin-top:14px;border-top:1px dashed #fde68a;padding-top:12px">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong style="font-size:13px;color:#92400e;display:flex;align-items:center;gap:6px">
-                <span>📋</span>
-                <span>当前待Principal物理署名裁决的提案队列 (Pending Proposals Queue)</span>
-              </strong>
-              <span class="small muted" style="font-size:11px">可在此处直接核验影响并一键签署，回写审计摘要</span>
-            </div>
-
-            <div class="prop-queue-grid" id="sovereign-prop-grid">
-              ${renderProposalCards(liveProposals.slice(0, 4))}
-            </div>
-          </div>
-        </div>
-      `;
+      if (isSovereignPinned) {
+        bar.innerHTML = getSovereignFullCardHtml(false);
+      } else {
+        bar.innerHTML = renderSovereignCapsuleHtml(pendingCount);
+        if (pendingCount > 0) {
+          showSovereignAdjudicationToast(pendingCount);
+        } else {
+          window.dismissSovereignToast();
+        }
+      }
     } else {
       // 智能体作业指引舱
+      window.dismissSovereignToast();
       const summary = swarmTopology?.summary || {};
       bar.innerHTML = `
         <div class="persona-guidance-card agent-mode">
@@ -271,6 +200,206 @@
     }
   }
 
+  function renderSovereignCapsuleHtml(pendingCount) {
+    return `
+      <div class="sovereign-hud-capsule" role="region" aria-label="主权执掌者态势导读条">
+        <div class="sovereign-hud-title-zone" onclick="openSovereignCockpitDrawer()" title="点击展开Principal态势导读与署名自进化舱">
+          <span style="font-size:15px">👑</span>
+          <strong style="font-size:12.5px;color:#92400e">Principal态势导读</strong>
+          <span class="chip warn" style="font-size:9.5px;padding:1px 6px">主权控制</span>
+        </div>
+
+        <div class="sovereign-hud-badges" onclick="openSovereignCockpitDrawer()" style="cursor:pointer">
+          <span class="sovereign-hud-chip" title="业务域与模型巡检">🎯 <b>5域·12旅程</b> <span class="muted">(16模型)</span></span>
+          <span class="sovereign-hud-chip" title="今日交付成果与工时节省">⚡ <b>377 BET (91.7%)</b> · 净省 <b>15.8h</b></span>
+          <span class="sovereign-hud-chip ${pendingCount > 0 ? 'warn' : 'good'}" id="sovereign-hud-pending-chip">
+            ${pendingCount > 0 ? `👑 <b>${pendingCount}</b> 项待决` : `✅ <b>全域绿灯</b>`}
+          </span>
+        </div>
+
+        <div class="sovereign-hud-actions">
+          <button class="sovereign-btn-drawer-trigger" onclick="openSovereignCockpitDrawer()">
+            <span>👑 展开自进化舱</span>
+            <span style="font-size:10px">➔</span>
+          </button>
+          <button class="btn btn-pin-toggle" onclick="togglePinSovereignInPage()" title="在页面内平铺展开大卡片">
+            📌 平铺
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function getSovereignFullCardHtml(isDrawerMode) {
+    const pendingCount = liveProposals.filter(p => p.status === 'pending').length;
+    return `
+      <div class="persona-guidance-card sovereign-mode" style="${isDrawerMode ? 'box-shadow:none;border:none;background:transparent;padding:0' : ''}">
+        <div class="row" style="align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+          <div style="flex:1;min-width:320px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:16px">👑</span>
+              <strong style="font-size:15px;color:#92400e">主权执掌者视界 · Principal态势导读与署名自进化舱</strong>
+              <span class="chip warn" style="font-weight:600;font-size:10px">人类意志最高控制权 (Human In Command)</span>
+              <span class="chip ${pendingCount > 0 ? 'bad' : 'good'} sovereign-pending-badge-item" id="sovereign-pending-badge" style="font-weight:600;font-size:10px">${pendingCount} 项待决</span>
+              ${!isDrawerMode ? `
+                <button class="btn btn-pin-toggle pinned" onclick="togglePinSovereignInPage()" style="margin-left:auto;font-size:10.5px;padding:2px 8px" title="收为轻量微标与抽屉模式">
+                  📥 收为抽屉模式
+                </button>
+              ` : ''}
+            </div>
+            <p class="small" style="color:#78350f;margin:6px 0 10px;line-height:1.5">
+              智能体提炼的草案与治理自愈提案在此呈递。每一次批准或修改都会作为强化学习样本，固化进个人主权时间账本与知识库。
+            </p>
+            
+            <!-- 执掌者 30 秒态势三问 (Executive HUD) -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0 12px;background:#fffdf7;border:1px solid #fde68a;border-radius:8px;padding:12px 14px">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <div style="font-size:11px;font-weight:700;color:#92400e;display:flex;align-items:center;gap:4px">
+                  <span>🎯</span><span>系统当下在忙什么？</span>
+                </div>
+                <div style="font-size:12px;color:#78350f;line-height:1.45">
+                  推进 <b>5 大业务域</b>与 <b>12 个主权旅程</b>，端侧加载 <b>16 模型星系</b> (43.2G/152G)，<b>4 大动态回路</b>全速巡检。
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <div style="font-size:11px;font-weight:700;color:#92400e;display:flex;align-items:center;gap:4px">
+                  <span>⚡</span><span>今天为我交付/节省了什么？</span>
+                </div>
+                <div style="font-size:12px;color:#78350f;line-height:1.45">
+                  已交付 <b>377 个实质 BET</b> (达成率 <b>91.7%</b>)，产出 <b>152 个 PR</b>，拦截 <b>336 次漂移</b>，净省 <b>15.8 工时</b>。
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:3px;background:#fef3c7;padding:6px 10px;border-radius:6px;border:1px solid #f59e0b">
+                <div style="font-size:11px;font-weight:700;color:#b45309;display:flex;align-items:center;gap:4px">
+                  <span>👑</span><span>当下唯一需要我拍板的事？</span>
+                </div>
+                <div id="hud-decision-item" class="hud-decision-item" style="font-size:12px;color:#92400e;line-height:1.45">
+                  ${pendingCount > 0 ? `队列中有 <b>${pendingCount}</b> 项治理与交付提案等待您物理签署裁决，已置顶就绪。` : `当前全域绿灯运行中，无阻断性待办，可安全巡检。`}
+                </div>
+              </div>
+            </div>
+
+            <!-- 署名自进化 4 步流向链 -->
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;margin-bottom:12px">
+              <span style="background:white;border:1px solid #fde68a;padding:3px 8px;border-radius:5px;color:#92400e">1. 外部信号捕获</span>
+              <span style="color:#b45309">➔</span>
+              <span style="background:white;border:1px solid #fde68a;padding:3px 8px;border-radius:5px;color:#92400e">2. 本地端侧推理草案</span>
+              <span style="color:#b45309">➔</span>
+              <span style="background:#fef3c7;border:1px solid #d97706;padding:3px 8px;border-radius:5px;color:#b45309;font-weight:600">3. 👑 Principal物理署名裁决</span>
+              <span style="color:#b45309">➔</span>
+              <span style="background:white;border:1px solid #fde68a;padding:3px 8px;border-radius:5px;color:#92400e">4. 知识沉淀与 SEMA 进化</span>
+            </div>
+          </div>
+
+          <!-- 右侧统计与直达指令 -->
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn" style="font-size:11.5px;color:#b45309;border-color:#fde68a;background:#fffbeb" onclick="${isDrawerMode ? 'closeSovereignCockpitDrawer();' : ''}location.hash='#ledger'">
+                📜 待验收 BET 交付台账
+              </button>
+              <button class="btn" style="font-size:11.5px;color:#1e40af;border-color:#bfdbfe;background:#eff6ff" onclick="${isDrawerMode ? 'closeSovereignCockpitDrawer();' : ''}location.hash='#topology'">
+                🌐 巡检架构拓扑与接口
+              </button>
+              <button class="btn" style="font-size:11.5px;color:#047857;border-color:#a7f3d0;background:#ecfdf5" onclick="${isDrawerMode ? 'closeSovereignCockpitDrawer();' : ''}location.hash='#mof-grid'">
+                🛡️ MOF 元规约验真
+              </button>
+            </div>
+            <div class="small muted" style="font-size:10.5px">
+              系统安全级别: <b>主权闭环 (PASW 隔离生效中)</b> · 活跃 Agent: <b>4</b> · 显存负载: <b>43.2GB / 152GB</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- 真实待办决策池列表 (Live Adjudication Queue) -->
+        <div style="margin-top:14px;border-top:1px dashed #fde68a;padding-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:13px;color:#92400e;display:flex;align-items:center;gap:6px">
+              <span>📋</span>
+              <span>当前待Principal物理署名裁决的提案队列 (Pending Proposals Queue)</span>
+            </strong>
+            <span class="small muted" style="font-size:11px">可在此处直接核验影响并一键签署，回写审计摘要</span>
+          </div>
+
+          <div class="prop-queue-grid" id="sovereign-prop-grid">
+            ${renderProposalCards(liveProposals.slice(0, 4))}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window.openSovereignCockpitDrawer = function() {
+    const modal = document.getElementById('sovereign-cockpit-drawer-modal');
+    if (!modal) return;
+    const content = document.getElementById('sovereign-cockpit-drawer-content');
+    if (content) {
+      content.innerHTML = getSovereignFullCardHtml(true);
+    }
+    const pinBtn = document.getElementById('btn-pin-sovereign-card');
+    if (pinBtn) {
+      pinBtn.classList.toggle('pinned', isSovereignPinned);
+      pinBtn.textContent = isSovereignPinned ? '📌 已固定在页面' : '📌 固定在页面';
+    }
+    modal.style.display = 'flex';
+    window.dismissSovereignToast();
+  };
+
+  window.closeSovereignCockpitDrawer = function() {
+    const modal = document.getElementById('sovereign-cockpit-drawer-modal');
+    if (modal) modal.style.display = 'none';
+    const pendingCount = liveProposals.filter(p => p.status === 'pending').length;
+    if (!isSovereignPinned && pendingCount > 0 && currentPersona === 'sovereign') {
+      showSovereignAdjudicationToast(pendingCount);
+    }
+  };
+
+  window.togglePinSovereignInPage = function() {
+    isSovereignPinned = !isSovereignPinned;
+    try {
+      localStorage.setItem('zhixing_sovereign_pinned', isSovereignPinned ? '1' : '0');
+    } catch(e) {}
+
+    if (isSovereignPinned) {
+      const modal = document.getElementById('sovereign-cockpit-drawer-modal');
+      if (modal) modal.style.display = 'none';
+      window.dismissSovereignToast();
+    }
+    renderPersonaGuidanceBar();
+  };
+
+  window.dismissSovereignToast = function() {
+    const toast = document.getElementById('sovereign-toast-alert');
+    if (toast) toast.remove();
+  };
+
+  function showSovereignAdjudicationToast(count) {
+    if (count <= 0 || isSovereignPinned) {
+      window.dismissSovereignToast();
+      return;
+    }
+    const modal = document.getElementById('sovereign-cockpit-drawer-modal');
+    if (modal && modal.style.display === 'flex') return;
+
+    let toast = document.getElementById('sovereign-toast-alert');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'sovereign-toast-alert';
+      toast.className = 'sovereign-toast-alert';
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML = `
+      <div class="toast-icon">👑</div>
+      <div class="toast-body" onclick="openSovereignCockpitDrawer()" style="cursor:pointer">
+        <div class="toast-title">主权待办提请 · 等待物理署名</div>
+        <div class="toast-desc">队列中有 <b>${count}</b> 项智能体提炼的草案与自愈提案，点击即刻进入自进化舱批复。</div>
+      </div>
+      <button class="btn" style="padding:4px 10px;font-size:11px;background:#fef3c7;border-color:#f59e0b;color:#92400e;font-weight:600" onclick="openSovereignCockpitDrawer()">
+        处理 ➔
+      </button>
+      <button class="auth-close-btn" style="margin-left:4px" onclick="event.stopPropagation();dismissSovereignToast()" title="暂缓提醒">✕</button>
+    `;
+  }
+
   function renderProposalCards(props) {
     if (!props || !props.length) {
       return `<div style="grid-column:1/-1;padding:16px;text-align:center;color:var(--muted);background:white;border-radius:6px">暂无待决提案，系统处于 100% 合规与自愈就绪态。</div>`;
@@ -332,9 +461,9 @@
   }
 
   window.quickAdjudicate = function(propId, verdict) {
-    const card = document.getElementById('card-prop-' + propId);
-    const stamp = document.getElementById('stamp-' + propId);
-    const actionBar = document.getElementById('action-bar-' + propId);
+    const cards = document.querySelectorAll('#card-prop-' + propId);
+    const stamps = document.querySelectorAll('#stamp-' + propId);
+    const actionBars = document.querySelectorAll('#action-bar-' + propId);
 
     const note = verdict === 'approved' 
       ? 'Approved by Sovereign Owner Principal (符合治理准入规范，准予固化)'
@@ -353,33 +482,47 @@
     })
       .then(res => res.json())
       .then(result => {
-        if (stamp) {
+        stamps.forEach(stamp => {
           stamp.textContent = verdict === 'approved' ? '👑 APPROVED' : '✕ REJECTED';
           stamp.className = 'signed-stamp stamped' + (verdict === 'rejected' ? ' stamp-rejected' : '');
-        }
-        if (card) {
+        });
+        cards.forEach(card => {
           card.classList.add('adjudicated');
-        }
-        if (actionBar) {
+        });
+        actionBars.forEach(actionBar => {
           actionBar.innerHTML = `
             <span class="small mono muted" style="font-size:10px">${propId}</span>
             <span class="small" style="color:#15803d;font-weight:600">已由Principal签署生效</span>
           `;
-        }
+        });
+
         // 更新本地状态列表
         const target = liveProposals.find(p => p.id === propId);
         if (target) target.status = verdict;
         const remaining = liveProposals.filter(p => p.status === 'pending').length;
-        const countBadge = document.getElementById('sovereign-pending-badge');
-        if (countBadge) {
+
+        // 全局同步更新所有 badge 与 HUD 提示
+        document.querySelectorAll('#sovereign-pending-badge, .sovereign-pending-badge-item').forEach(countBadge => {
           countBadge.textContent = `${remaining} 项待决`;
           countBadge.className = remaining > 0 ? 'chip bad' : 'chip good';
-        }
-        const hudDecision = document.getElementById('hud-decision-item');
-        if (hudDecision) {
+        });
+
+        document.querySelectorAll('#hud-decision-item, .hud-decision-item').forEach(hudDecision => {
           hudDecision.innerHTML = remaining > 0 
             ? `队列中尚余 <b>${remaining}</b> 项治理与交付提案等待您物理签署裁决，已置顶就绪。`
             : `<b>✅ 待决提案已全部签署裁决完毕！</b> 当前全域绿灯运行中，无阻断性待办，可安全巡检。`;
+        });
+
+        const hudChip = document.getElementById('sovereign-hud-pending-chip');
+        if (hudChip) {
+          hudChip.innerHTML = remaining > 0 ? `👑 <b>${remaining}</b> 项待决` : `✅ <b>全域绿灯</b>`;
+          hudChip.className = 'sovereign-hud-chip ' + (remaining > 0 ? 'warn' : 'good');
+        }
+
+        if (remaining <= 0) {
+          window.dismissSovereignToast();
+        } else {
+          showSovereignAdjudicationToast(remaining);
         }
 
         // 浮窗终端日志推流
