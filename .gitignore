@@ -2,6 +2,7 @@
 current.json
 panorama_cache.json
 manifest.json
+index.html
 
 # QA/test scratch directories (timestamped, high volume, not source)
 playwright-qa-*/
@@ -48,7 +49,22 @@ strategy_cache.json
 ws-fix-dependabot-submodule-config-20260919/
 reconciliation-strategic-gaps-20260919/
 
-# Live server process state (pid/hash of whichever process happens to be
-# running right now) - not meaningful version history, changes on every
-# restart.
 server-process.json
+
+# Build & distribution output
+dist/
+
+# Temporary backups, patches and scratch files
+*.bak-*
+*.before-*
+*.patch
+*-backups/
+launchd-backups/
+t8-backups/
+
+# Claims observation runtime data and patches
+claims-observation/*.patch
+claims-observation/*.before-*
+claims-observation/samples.jsonl
+claims-observation/*.json
+
