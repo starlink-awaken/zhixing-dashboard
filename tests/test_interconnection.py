@@ -77,6 +77,47 @@ class TestInterconnectionContracts(unittest.TestCase):
         for entity_type in ["bet", "scene", "agent", "gate", "rule", "decision", "panel"]:
             self.assertIn(f"case '{entity_type}':", self.ui_ext_content, f"Missing case for entity type: {entity_type}")
 
+    def test_horizon_dock_and_collapsible_sidebar(self):
+        """Verify Pillar 1: Horizon Dock and Collapsible Semantic Sidebar structure and controllers."""
+        # Topline dock bar
+        self.assertIn('id="horizon-dock-bar"', self.template_content)
+        self.assertIn('btn-dock-all', self.template_content)
+        self.assertIn('btn-dock-h-sovereign', self.template_content)
+        self.assertIn('btn-dock-h-strategy', self.template_content)
+        self.assertIn('btn-dock-h-scenes', self.template_content)
+        self.assertIn('btn-dock-h-swarm', self.template_content)
+        self.assertIn('btn-dock-h-governance', self.template_content)
+        # Sidebar groups
+        self.assertIn('nav-horizon-group', self.template_content)
+        self.assertIn('data-horizon="h-sovereign"', self.template_content)
+        self.assertIn('data-horizon="h-strategy"', self.template_content)
+        self.assertIn('data-horizon="h-scenes"', self.template_content)
+        self.assertIn('data-horizon="h-swarm"', self.template_content)
+        self.assertIn('data-horizon="h-governance"', self.template_content)
+        # JS controller
+        self.assertIn("window.switchHorizonFilter = function(horizonId)", self.ui_ext_content)
+
+    def test_contextual_flyout_inspector_contracts(self):
+        """Verify Pillar 2: Universal Contextual Flyout Inspector DOM and controller."""
+        self.assertIn('id="contextual-inspector-modal"', self.template_content)
+        self.assertIn('class="contextual-inspector-drawer"', self.template_content)
+        self.assertIn('id="inspector-entity-title"', self.template_content)
+        self.assertIn('id="inspector-drawer-body"', self.template_content)
+        # JS functions
+        self.assertIn("window.openEntityInspector = function(kind, id)", self.ui_ext_content)
+        self.assertIn("window.closeEntityInspector = function()", self.ui_ext_content)
+        self.assertIn("window.jumpToFullEntity = function()", self.ui_ext_content)
+
+    def test_sovereign_briefing_and_proof_anchoring_contracts(self):
+        """Verify Pillar 3 & 4: Sovereign Briefing Modal and Proof Anchoring."""
+        self.assertIn('id="sovereign-briefing-modal"', self.template_content)
+        self.assertIn('id="briefing-modal-body"', self.template_content)
+        # JS functions
+        self.assertIn("window.openSovereignBriefing = function()", self.ui_ext_content)
+        self.assertIn("window.closeSovereignBriefing = function()", self.ui_ext_content)
+        self.assertIn("window.copyBriefingMarkdown = function()", self.ui_ext_content)
+        self.assertIn("window.copyStandardReceiptYaml = function(decisionId)", self.ui_ext_content)
+
 
 if __name__ == "__main__":
     unittest.main()
