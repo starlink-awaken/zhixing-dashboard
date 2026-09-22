@@ -1651,7 +1651,7 @@
   section.querySelector('.workbench-footer-disclosure') || (function() {
     const footer = document.createElement('div');
     footer.className = 'workbench-footer-disclosure';
-    footer.style.cssText = 'margin:24px 0 0;padding:12px 16px;background:var(--paper);border:1px solid var(--border);border-radius:8px;font-size:11px;color:var(--muted);text-align:center';
+    footer.style.cssText = 'margin:24px 0 0;padding:12px 16px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:11px;color:var(--muted);text-align:center';
     footer.innerHTML = '<span style="font-weight:600;color:var(--ink)">🔒 写操作诚信披露</span>：本工作台已删除全部重复写操作实现，' +
       '唯一写入口为 <code style="background:var(--bluewash);color:var(--blue);padding:1px 4px;border-radius:3px">quickAdjudicate</code>（ecosystem_ui.js:344），' +
       '其余 16 个面板均为只读索引跳转，不复制、不合成、不触发任何写操作。';
