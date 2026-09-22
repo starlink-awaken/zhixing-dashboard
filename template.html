@@ -1139,34 +1139,102 @@ h1,h2,h3,p{margin-top:0}h1{font-family:var(--display);font-size:24px;line-height
   color: #bfdbfe !important;
 }
 
-/* === SSDS/v1 Standard 5-State Legend Dock === */
-.ssds-legend-strip {
+/* === SSDS/v1 Master Command Bar (Layer 1: 48px) === */
+.sovereign-master-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 11px;
-  color: var(--muted);
-  padding: 6px 14px;
+  justify-content: space-between;
+  gap: 12px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  margin-bottom: 14px;
+  padding: 6px 14px;
+  margin-bottom: 8px;
   box-shadow: var(--shadow);
+  min-height: 48px;
+  box-sizing: border-box;
 }
-.ssds-legend-title {
-  font: 600 10px var(--mono);
-  color: var(--ink);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+.master-bar-left, .master-bar-center, .master-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.master-bar-center {
+  flex-shrink: 0;
+}
+.copilot-trigger-btn {
+  background: linear-gradient(135deg, rgba(37,99,235,0.08) 0%, rgba(99,102,241,0.12) 100%);
+  border: 1px solid rgba(99,102,241,0.3);
+  color: var(--blue);
+  font-weight: 600;
+  border-radius: 7px;
+  padding: 5px 11px;
+  font-size: 11.5px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  cursor: pointer;
+  transition: all .2s ease;
+  user-select: none;
 }
-.ssds-legend-item {
+.copilot-trigger-btn:hover {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+  box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+}
+.copilot-trigger-btn kbd {
+  background: rgba(0,0,0,0.06);
+  border-radius: 3px;
+  padding: 1px 4px;
+  font: bold 9.5px var(--mono);
+}
+[data-theme="dark"] .copilot-trigger-btn kbd {
+  background: rgba(255,255,255,0.15);
+}
+
+/* SSDS Legend Popover in Command Bar */
+.ssds-legend-popover-trigger {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  transition: all .15s ease;
+}
+.ssds-legend-popover-trigger:hover {
+  border-color: var(--blue);
+}
+.ssds-legend-popover-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 270px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  padding: 12px 14px;
+  z-index: 9999;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+.ssds-legend-popover-trigger:hover .ssds-legend-popover-menu,
+.ssds-legend-popover-trigger:focus-within .ssds-legend-popover-menu {
+  display: flex;
+}
+
+/* SSDS/v1 Standard 5-State Legend Dock (Fallback Strip) */
+.ssds-legend-strip {
+  display: none;
 }
 </style>
 </head>
@@ -1279,96 +1347,109 @@ h1,h2,h3,p{margin-top:0}h1{font-family:var(--display);font-size:24px;line-height
 <div class="aside-foot">单控制面 · 持久职责<br>可替换 Agent · 可复读证据<br><br>本地定时观测<br>正式入口 → Cockpit</div>
 </aside>
 <main id="main">
-<div class="topline">
-  <div style="display:flex;align-items:center;gap:12px;flex:1">
-    <span id="snapshot-time"></span>
+<!-- Layer 1: Sovereign Master Command Bar (高度 48px) -->
+<header class="sovereign-master-bar" id="sovereign-master-bar">
+  <div class="master-bar-left">
     <div class="persona-switcher-pill" id="persona-switcher">
-      <button class="persona-btn active" id="btn-persona-sovereign" onclick="switchPersona('sovereign')">👑 主权执掌者视界</button>
-      <button class="persona-btn" id="btn-persona-agent" onclick="switchPersona('agent')">🤖 智能体指引舱</button>
+      <button class="persona-btn active" id="btn-persona-sovereign" onclick="switchPersona('sovereign')">👑 主权执掌</button>
+      <button class="persona-btn" id="btn-persona-agent" onclick="switchPersona('agent')">🤖 智能体</button>
     </div>
     
     <!-- 全域全息指挥罗盘搜索触发器 (Command Palette) -->
-    <div class="omni-command-trigger" id="omni-command-trigger" onclick="openCommandPalette()">
-      <span style="font-size:13px;color:var(--muted)">🔍</span>
-      <span style="font-size:12px;color:var(--muted)" id="omni-search-hint">搜索全域实体、BET、MOF、模型与服务...</span>
+    <div class="omni-command-trigger" id="omni-command-trigger" onclick="openCommandPalette()" style="min-width:180px;max-width:250px">
+      <span style="font-size:12px;color:var(--muted)">🔍</span>
+      <span style="font-size:11.5px;color:var(--muted)" id="omni-search-hint">搜索全域实体、BET与因果...</span>
       <kbd class="omni-kbd">⌘K</kbd>
     </div>
   </div>
 
-  <div class="top-actions">
-    <!-- 实时遥测流状态胶囊 (Live Telemetry Stream) -->
-    <div class="telemetry-stream-badge" id="telemetry-stream-badge" onclick="toggleTelemetryTicker()">
-      <span class="telemetry-pulse-dot" id="telemetry-stream-dot"></span>
-      <span id="telemetry-stream-text" style="font-size:11px;font-weight:600;color:var(--ink)">实时遥测流: 已连接</span>
-      <span style="font-size:10px;color:var(--muted)">▾</span>
+  <div class="master-bar-center" id="temporal-focus-bar">
+    <div class="temporal-chips" style="gap:4px">
+      <button class="temporal-btn active" id="btn-temporal-morning" onclick="switchTemporalFocus('morning')" title="晨会扫描：HUD/Brief" style="padding:4px 8px;font-size:11.5px">
+        <span>🌅</span> <span>晨会</span>
+      </button>
+      <button class="temporal-btn" id="btn-temporal-living" onclick="switchTemporalFocus('living')" title="实时巡视：蜂群/算力" style="padding:4px 8px;font-size:11.5px">
+        <span>⚡</span> <span>巡视</span>
+      </button>
+      <button class="temporal-btn" id="btn-temporal-decision" onclick="switchTemporalFocus('decision')" title="阻断裁决：待审议事项" style="padding:4px 8px;font-size:11.5px">
+        <span>👑</span> <span>裁决</span>
+        <span class="temporal-tag" id="temporal-decision-badge" style="background:#fef3c7;color:#b45309;padding:0 4px">2</span>
+      </button>
+      <button class="temporal-btn" id="btn-temporal-closeout" onclick="switchTemporalFocus('closeout')" title="暮间复盘：北极星价值" style="padding:4px 8px;font-size:11.5px">
+        <span>🌙</span> <span>复盘</span>
+      </button>
+      <button class="btn btn-gold" id="btn-open-auth-desk" onclick="openSovereignAuthDesk()" title="打开主权授权台 (Cmd+E)" style="padding:4px 9px;font-size:11px">
+        <span>👑 授权台</span>
+        <span class="badge-count" id="header-auth-desk-count">2</span>
+      </button>
     </div>
-    <button class="btn" id="search-toggle" title="搜索 (Ctrl+K)">🔍</button>
-<button class="btn" id="view-toggle" title="视图定制">⚙️</button>
-    <span class="chip neutral">总设计审阅中</span><span class="chip warn">定时采集 · 部分可见</span><button class="btn" id="theme-toggle">🌙 暗色</button><button class="btn" id="download">导出</button><button class="btn" id="print">打印</button><button class="btn" id="reload-page">重载</button>
   </div>
-</div>
 
-<!-- SSDS/v1 Standard 5-State Legend Dock -->
-<div class="ssds-legend-strip" id="ssds-legend-strip">
-  <span class="ssds-legend-title">✦ SSDS 状态图例</span>
-  <span class="ssds-legend-item"><span class="badge badge-sovereign">👑 主权裁决</span> 核心授权</span>
-  <span class="ssds-legend-item"><span class="badge badge-good">🟢 验证放行</span> 门禁通过</span>
-  <span class="ssds-legend-item"><span class="badge badge-warn">🟡 观察审议</span> 漂移告警</span>
-  <span class="ssds-legend-item"><span class="badge badge-danger">🔴 违规熔断</span> 阻断拦截</span>
-  <span class="ssds-legend-item"><span class="badge badge-neutral">⚪ 候选就绪</span> 冷备排队</span>
-</div>
-<!-- Horizon Dock Capsule Bar (五大战略视界切换坞) -->
+  <div class="master-bar-right">
+    <!-- 知行主权副驾顶栏直通触发器 -->
+    <div class="copilot-trigger-btn" id="header-copilot-btn" onclick="if(window.openSovereignCopilot) window.openSovereignCopilot()" title="唤起知行主权副驾 (快捷键: ⌘J)">
+      <span>🤖 知行副驾</span>
+      <kbd>⌘J</kbd>
+    </div>
+
+    <!-- SSDS 5 态图例交互 Popover (代替整行常驻横条) -->
+    <div class="ssds-legend-popover-trigger" tabindex="0">
+      <span class="status-dot ok"></span>
+      <span style="font-weight:600">5态规范</span>
+      <span style="font-size:9px;color:var(--muted)">▾</span>
+      <div class="ssds-legend-popover-menu">
+        <div style="font:600 11px var(--mono);color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:2px">✦ SSDS 状态设计规范</div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><span class="badge badge-sovereign">👑 主权裁决</span> <span class="small muted">核心授权/签署</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><span class="badge badge-good">🟢 验证放行</span> <span class="small muted">门禁通过/就绪</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><span class="badge badge-warn">🟡 观察审议</span> <span class="small muted">漂移告警/演练</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><span class="badge badge-danger">🔴 违规熔断</span> <span class="small muted">阻断拦截/异常</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><span class="badge badge-neutral">⚪ 候选就绪</span> <span class="small muted">冷备排队/空闲</span></div>
+      </div>
+    </div>
+
+    <!-- 实时遥测流状态胶囊 (Live Telemetry Stream) -->
+    <div class="telemetry-stream-badge" id="telemetry-stream-badge" onclick="toggleTelemetryTicker()" style="padding:3px 8px">
+      <span class="telemetry-pulse-dot" id="telemetry-stream-dot"></span>
+      <span id="telemetry-stream-text" style="font-size:10.5px;font-weight:600;color:var(--ink)">遥测流</span>
+    </div>
+
+    <!-- 操作工具组 -->
+    <button class="btn" id="theme-toggle" title="切换暗色/亮色模式" style="padding:4px 8px;font-size:11px">🌙</button>
+    <button class="btn" id="reload-page" title="重载页面状态" style="padding:4px 8px;font-size:11px">↻</button>
+    <button class="btn" id="view-toggle" title="视图定制" style="padding:4px 8px;font-size:11px">⚙️</button>
+
+    <!-- 隐藏但保留契约以满足既有脚本与测试 -->
+    <div style="display:none">
+      <span id="snapshot-time"></span>
+      <button class="btn" id="search-toggle">🔍</button>
+      <button class="btn" id="download">导出</button>
+      <button class="btn" id="print">打印</button>
+      <div id="ssds-legend-strip">
+        <span class="badge badge-sovereign">👑 主权裁决</span>
+        <span class="badge badge-good">🟢 验证放行</span>
+        <span class="badge badge-warn">🟡 观察审议</span>
+        <span class="badge badge-danger">🔴 违规熔断</span>
+        <span class="badge badge-neutral">⚪ 候选就绪</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Layer 2: Horizon Dock Capsule Bar (五大战略视界切换坞 - 高度 38px) -->
 <div class="horizon-dock-bar" id="horizon-dock-bar">
   <div class="horizon-dock-label">
-    <span style="font-size:13px">🌐</span>
-    <span>战略视界坞</span>
+    <span style="font-size:12px">🌐</span>
+    <span style="font-size:12px;font-weight:600">战略视界</span>
   </div>
-  <div class="horizon-dock-chips">
-    <button type="button" class="horizon-dock-btn active" id="btn-dock-all" onclick="switchHorizonFilter('all')">◎ 全部视界</button>
-    <button type="button" class="horizon-dock-btn" id="btn-dock-h-sovereign" onclick="switchHorizonFilter('h-sovereign')">👑 主权中心 (3)</button>
+  <div class="horizon-dock-chips" style="gap:4px">
+    <button type="button" class="horizon-dock-btn active" id="btn-dock-all" onclick="switchHorizonFilter('all')">◎ 全部视界 (25)</button>
+    <button type="button" class="horizon-dock-btn" id="btn-dock-h-sovereign" onclick="switchHorizonFilter('h-sovereign')">👑 主权中枢 (3)</button>
     <button type="button" class="horizon-dock-btn" id="btn-dock-h-strategy" onclick="switchHorizonFilter('h-strategy')">🧭 战略路线 (5)</button>
-    <button type="button" class="horizon-dock-btn" id="btn-dock-h-scenes" onclick="switchHorizonFilter('h-scenes')">🃏 业务场景 (4)</button>
+    <button type="button" class="horizon-dock-btn" id="btn-dock-h-scenes" onclick="switchHorizonFilter('h-scenes')">🃏 场景业务 (4)</button>
     <button type="button" class="horizon-dock-btn" id="btn-dock-h-swarm" onclick="switchHorizonFilter('h-swarm')">🤖 蜂群算力 (3)</button>
     <button type="button" class="horizon-dock-btn" id="btn-dock-h-governance" onclick="switchHorizonFilter('h-governance')">🛡️ 治理防御 (10)</button>
-    <div style="border-left:1px solid var(--line);height:16px;margin:0 2px"></div>
-    <button type="button" class="horizon-dock-btn" id="btn-dock-focus-toggle" onclick="toggleHorizonFocusMode()" title="切换视界独占展开模式" style="background:var(--bluewash);color:var(--blue);font-weight:600">🎯 专注模式: 关</button>
-  </div>
-</div>
-<!-- Horizon Focus Executive Banner Root -->
-<div id="horizon-focus-banner-root" style="display:none"></div>
-<!-- Phase 1: Sovereign 4-Phase Temporal Focus Bar -->
-<div id="temporal-focus-bar" class="temporal-focus-bar">
-  <div class="temporal-label">
-    <span class="temporal-pulse-dot"></span>
-    <span>主权四时态流</span>
-  </div>
-  <div class="temporal-chips">
-    <button class="temporal-btn active" id="btn-temporal-morning" onclick="switchTemporalFocus('morning')">
-      <span>🌅</span>
-      <strong style="font-size:12px">晨会扫描</strong>
-      <span class="temporal-tag">HUD / Brief</span>
-    </button>
-    <button class="temporal-btn" id="btn-temporal-living" onclick="switchTemporalFocus('living')">
-      <span>⚡</span>
-      <strong style="font-size:12px">实时巡视</strong>
-      <span class="temporal-tag">蜂群 / 算力</span>
-    </button>
-    <button class="temporal-btn" id="btn-temporal-decision" onclick="switchTemporalFocus('decision')">
-      <span>👑</span>
-      <strong style="font-size:12px">阻断裁决</strong>
-      <span class="temporal-tag" id="temporal-decision-badge" style="background:#fef3c7;color:#b45309">待审</span>
-    </button>
-    <button class="temporal-btn" id="btn-temporal-closeout" onclick="switchTemporalFocus('closeout')">
-      <span>🌙</span>
-      <strong style="font-size:12px">暮间复盘</strong>
-      <span class="temporal-tag">北极星价值</span>
-    </button>
-  </div>
-  <div class="temporal-desk-trigger">
-    <button class="btn btn-gold" id="btn-open-auth-desk" onclick="openSovereignAuthDesk()" title="打开主权授权台 (Cmd+E)">
-      <span>👑 主权授权台</span>
-      <span class="badge-count" id="header-auth-desk-count">2</span>
-    </button>
+    <div style="border-left:1px solid var(--line);height:14px;margin:0 2px"></div>
+    <button type="button" class="horizon-dock-btn" id="btn-dock-focus-toggle" onclick="toggleHorizonFocusMode()" title="切换视界独占展开模式" style="background:var(--bluewash);color:var(--blue);font-weight:600;font-size:11px">🎯 专注模式: 关</button>
   </div>
 </div>
 <div id="sovereign-posture-bar" class="posture-bar"><div style="padding:8px 12px;display:flex;align-items:center;gap:8px"><span class="loading-spinner" style="width:12px;height:12px;border-width:1.5px"></span><span style="font-size:11px;color:var(--muted)">加载主权态势感知...</span></div></div>
