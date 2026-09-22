@@ -1191,8 +1191,222 @@
     alert('已驳回决议: ' + decisionId);
   };
 
-  // ── 支柱一：顶栏战略视界坞切换器 (Horizon Dock Controller) ──────────────
+  // ── 支柱一：顶栏战略视界坞切换器 (Horizon Dock & Journey Controller) ──────────────
+  var horizonFocusMode = false;
+  var currentActiveHorizon = 'all';
+
+  window.toggleHorizonFocusMode = function() {
+    horizonFocusMode = !horizonFocusMode;
+    var btn = document.getElementById('btn-dock-focus-toggle');
+    if (btn) {
+      btn.textContent = horizonFocusMode ? '🎯 专注模式: 开' : '🎯 专注模式: 关';
+      btn.style.background = horizonFocusMode ? 'var(--blue)' : 'var(--bluewash)';
+      btn.style.color = horizonFocusMode ? '#fff' : 'var(--blue)';
+    }
+    applyHorizonPresentation(currentActiveHorizon);
+  };
+
+  function renderHorizonFocusBanner(horizonDef) {
+    var root = document.getElementById('horizon-focus-banner-root');
+    if (!root) return;
+    if (!horizonDef || horizonDef.horizonId === 'all') {
+      root.style.display = 'none';
+      root.innerHTML = '';
+      return;
+    }
+
+    var flowSteps = {
+      'h-sovereign': [
+        { label: '起步', title: '主权意志与态势感知', icon: '👑', desc: '北极星目标/阻断态势' },
+        { label: '审议', title: 'BDSK 董事会与决议', icon: '⚖️', desc: '决策门控' },
+        { label: '派发', title: '任务分派至战略路线', icon: '🧭', desc: 'BET 台账拆解' }
+      ],
+      'h-strategy': [
+        { label: '输入', title: '主权决策与愿景目标', icon: '👑', desc: '战略意志' },
+        { label: '规划', title: '3年台账与演进路线', icon: '🧭', desc: '403 项 BET 分解' },
+        { label: '拓扑', title: '8层微内核架构拓扑', icon: '☵', desc: '项目与服务接口' },
+        { label: '下发', title: '场景卡与执行回路', icon: '🃏', desc: '业务流转' }
+      ],
+      'h-scenes': [
+        { label: '输入', title: '战略 BET 任务分解', icon: '🧭', desc: '需求与目标对齐' },
+        { label: '场景', title: '69 场景卡生命周期', icon: '🃏', desc: 'Shadow→Supervised' },
+        { label: '回路', title: '4 大实时回路观测', icon: '⟳', desc: '战略/OODA/知识/熔断' },
+        { label: '承接', title: '蜂群协同与算力调度', icon: '🤖', desc: '本地异构执行' },
+        { label: '闭环', title: '价值验收与度量', icon: '↗', desc: '净节省分钟验收' }
+      ],
+      'h-swarm': [
+        { label: '输入', title: '场景卡与任务分派', icon: '🃏', desc: '执行意图' },
+        { label: '智能体', title: 'Resident Agent 驻留群', icon: '🤖', desc: '多代理并发' },
+        { label: '算力', title: 'AetherForge 算力织网', icon: '⚡', desc: '本地扩散投机解码' },
+        { label: '证据', title: '因果拓扑与事件日志', icon: '🔗', desc: 'Merkle 链记录' }
+      ],
+      'h-governance': [
+        { label: '全域', title: '全域行为与代码变更', icon: '🤖', desc: '工作树隔离' },
+        { label: '防御', title: 'GaC 规则与准入门禁', icon: '🛡️', desc: '336+ 阻断拦截' },
+        { label: '约束', title: 'MOF 元模型与规约', icon: '📜', desc: '不可违背 L0 契约' },
+        { label: '沉淀', title: '知识经验与自进化结晶', icon: '🧬', desc: 'KEMS 状态自愈' }
+      ]
+    };
+
+    var steps = flowSteps[horizonDef.horizonId] || [];
+    var flowHtml = steps.map(function(s, idx) {
+      return '<div class="banner-flow-item">' +
+        '<span style="font-size:12px">' + s.icon + '</span>' +
+        '<strong style="color:var(--ink)">' + s.title + '</strong>' +
+        '<span style="font-size:10.5px;color:var(--muted)">(' + s.desc + ')</span>' +
+        '</div>' + (idx < steps.length - 1 ? '<span class="banner-flow-arrow">➔</span>' : '');
+    }).join('');
+
+    var pillsHtml = (horizonDef.subPanels || []).map(function(pid) {
+      var label = (window.ZHIXING_NAV_LABELS && window.ZHIXING_NAV_LABELS[pid]) || pid;
+      return '<button class="btn" style="font-size:11px;padding:3px 8px;border-radius:12px" onclick="location.hash=\'#' + pid + '\'">' + label + '</button>';
+    }).join(' ');
+
+    root.style.display = 'flex';
+    root.className = 'horizon-focus-banner';
+    root.innerHTML = '<div class="horizon-banner-top">' +
+      '<div class="horizon-banner-title">' +
+        '<span style="font-size:18px">' + horizonDef.title.split(' ')[0] + '</span>' +
+        '<div>' +
+          '<div style="font-weight:700">' + horizonDef.title + ' · 视界导览</div>' +
+          '<div style="font-size:11.5px;color:var(--muted);font-weight:normal">' + horizonDef.desc + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="horizon-banner-pills">' + pillsHtml + '</div>' +
+    '</div>' +
+    (flowHtml ? '<div class="horizon-banner-flow">' +
+      '<div style="font-size:11px;font-weight:700;color:var(--blue);margin-right:4px;white-space:nowrap">链路流向:</div>' +
+      flowHtml +
+    '</div>' : '');
+  }
+
+  function applyHorizonPresentation(horizonId) {
+    currentActiveHorizon = horizonId;
+    var horizonDef = (window.ZHIXING_STRATEGIC_HORIZONS || []).find(function(h) {
+      return h.horizonId === horizonId;
+    });
+
+    renderHorizonFocusBanner(horizonDef);
+
+    var subPanelsSet = new Set(horizonDef ? horizonDef.subPanels : []);
+    var allSections = document.querySelectorAll('main > section, main > .card, main > div[id]');
+    allSections.forEach(function(sec) {
+      var secId = sec.id;
+      if (!secId || secId.startsWith('temporal-') || secId.startsWith('horizon-') || secId.startsWith('sovereign-') || secId.startsWith('refresh-') || secId === 'main') return;
+
+      var isBelong = horizonId === 'all' || subPanelsSet.has(secId);
+      if (horizonId === 'all') {
+        sec.style.display = '';
+        sec.classList.remove('horizon-active-focus');
+        sec.classList.remove('horizon-dimmed-card');
+      } else if (isBelong) {
+        sec.style.display = '';
+        sec.classList.add('horizon-active-focus');
+        sec.classList.remove('horizon-dimmed-card');
+      } else {
+        if (horizonFocusMode) {
+          sec.style.display = 'none';
+        } else {
+          sec.style.display = '';
+          sec.classList.remove('horizon-active-focus');
+          sec.classList.add('horizon-dimmed-card');
+        }
+      }
+    });
+  }
+
+  function injectPanelFlowConnectors() {
+    var connectors = [
+      {
+        panelId: 'loops',
+        steps: [
+          { type: 'up', tag: '上游来源', title: '🧭 战略路线 & BET任务拆解', sub: '需求与目标输入', to: 'ledger' },
+          { type: 'cur', tag: '当前环节', title: '🃏 4 大业务回路实时观测', sub: '战略/OODA/知识/熔断', to: null },
+          { type: 'down', tag: '下游承接', title: '🤖 蜂群协同与本地算力', sub: 'Resident / AetherForge', to: 'swarm' },
+          { type: 'close', tag: '闭环验证', title: '🛡️ GaC 治理与合规门禁', sub: '不可违背规则拦截', to: 'gov' }
+        ]
+      },
+      {
+        panelId: 'scene-system',
+        steps: [
+          { type: 'up', tag: '上游来源', title: '🧭 路线规划与 BET 认领', sub: '业务场景目标', to: 'ledger' },
+          { type: 'cur', tag: '当前环节', title: '🃏 69 场景卡全生命周期', sub: 'Shadow ➔ Supervised', to: null },
+          { type: 'down', tag: '实时观测', title: '⟳ 业务回路运行态势', sub: '在线闭环度量', to: 'loops' },
+          { type: 'close', tag: '自进化', title: '🧬 经验与知识结晶', sub: 'SEMA / KEMS 知识沉淀', to: 'learning' }
+        ]
+      },
+      {
+        panelId: 'ledger',
+        steps: [
+          { type: 'up', tag: '最高意志', title: '👑 主权中心与战略目标', sub: '北极星方向', to: 'personal' },
+          { type: 'cur', tag: '当前环节', title: '🧭 3 年台账与 403 项 BET', sub: '法定推进中枢', to: null },
+          { type: 'down', tag: '场景分解', title: '🃏 场景卡与业务执行', sub: '69 场景承接', to: 'scene-system' },
+          { type: 'close', tag: '价值交付', title: '↗ 价值验收与日结战报', sub: '净节省分钟收敛', to: 'value' }
+        ]
+      },
+      {
+        panelId: 'swarm',
+        steps: [
+          { type: 'up', tag: '任务输入', title: '🃏 场景回路与任务队列', sub: '执行意图分发', to: 'loops' },
+          { type: 'cur', tag: '当前环节', title: '🤖 蜂群协同与本地异构算力', sub: 'Resident / AetherForge', to: null },
+          { type: 'down', tag: '因果追溯', title: '🔗 全域因果拓扑图谱', sub: '跨面依存追踪', to: 'trace' },
+          { type: 'close', tag: '安全拦截', title: '🛡️ GaC 规则安全守门', sub: 'PASW 工作树隔离', to: 'gov' }
+        ]
+      },
+      {
+        panelId: 'gov',
+        steps: [
+          { type: 'up', tag: '全域监控', title: '🤖 蜂群提交与工作树操作', sub: '变更行为感知', to: 'swarm' },
+          { type: 'cur', tag: '当前环节', title: '🛡️ GaC 门禁与恢复准入', sub: '336+ 阻断拦截', to: null },
+          { type: 'down', tag: '约束保障', title: '📜 MOF 元模型与规约', sub: '不可违背 L0 契约', to: 'mof-grid' },
+          { type: 'close', tag: '主权终裁', title: '👑 主权授权台签署', sub: 'Principal签名存证', to: 'personal' }
+        ]
+      }
+    ];
+
+    connectors.forEach(function(c) {
+      var panel = document.getElementById(c.panelId);
+      if (!panel || panel.querySelector('.panel-flow-connector')) return;
+
+      var box = document.createElement('div');
+      box.className = 'panel-flow-connector';
+
+      var html = c.steps.map(function(s, idx) {
+        var isCur = s.type === 'cur';
+        var clickAttr = s.to ? 'onclick="location.hash=\'#' + s.to + '\'"' : '';
+        return '<div class="flow-step ' + (isCur ? 'current' : '') + '" ' + clickAttr + '>' +
+          '<span class="flow-tag ' + s.type + '">' + s.tag + '</span>' +
+          '<strong>' + s.title + '</strong>' +
+          '<span style="font-size:10px;color:var(--muted)">' + s.sub + '</span>' +
+          '</div>' + (idx < c.steps.length - 1 ? '<div class="flow-divider">➔</div>' : '');
+      }).join('');
+
+      box.innerHTML = html;
+      var head = panel.querySelector('.card-head') || panel.firstChild;
+      if (head && head.nextSibling) {
+        panel.insertBefore(box, head.nextSibling);
+      } else {
+        panel.prepend(box);
+      }
+    });
+  }
+
+  function syncHorizonWithCurrentHash() {
+    var cur = (window.location.hash || '').replace(/^#/, '').split('?')[0];
+    if (!cur) return;
+
+    var matchedHorizon = null;
+    (window.ZHIXING_STRATEGIC_HORIZONS || []).forEach(function(h) {
+      if (h.subPanels.includes(cur)) matchedHorizon = h.horizonId;
+    });
+
+    if (matchedHorizon) {
+      window.switchHorizonFilter(matchedHorizon, { preserveScroll: true });
+    }
+  }
+
   window.switchHorizonFilter = function(horizonId) {
+    var opts = arguments[1] || {};
     var btns = document.querySelectorAll('.horizon-dock-btn');
     btns.forEach(function(b) { b.classList.remove('active'); });
     var activeBtn = document.getElementById('btn-dock-' + horizonId);
@@ -1209,7 +1423,9 @@
       }
     });
 
-    if (horizonId !== 'all') {
+    applyHorizonPresentation(horizonId);
+
+    if (horizonId !== 'all' && !opts.preserveScroll) {
       var horizonDef = (window.ZHIXING_STRATEGIC_HORIZONS || []).find(function(h) {
         return h.horizonId === horizonId;
       });
@@ -1223,6 +1439,20 @@
       }
     }
   };
+
+  window.addEventListener('hashchange', function() {
+    syncHorizonWithCurrentHash();
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      injectPanelFlowConnectors();
+      syncHorizonWithCurrentHash();
+    });
+  } else {
+    injectPanelFlowConnectors();
+    syncHorizonWithCurrentHash();
+  }
 
   // ── 支柱二：全息侧拉抽屉控制器 (Universal Contextual Flyout Inspector) ──
   var currentInspectedEntity = null;

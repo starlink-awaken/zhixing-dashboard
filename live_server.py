@@ -6,6 +6,7 @@ Source injection is a Python testing seam; the executable has no path/source opt
 """
 import argparse
 import errno
+import gzip
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -63,7 +64,18 @@ MAX_DOCUMENT_BYTES = 1024 * 1024
 POLL_INTERVAL_SECONDS = 5
 SERVER_CODE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 QUERY_CODE_SHA256 = hashlib.sha256(Path(__file__).with_name('observatory_query.py').read_bytes()).hexdigest()
-PAGE_PATH = Path(" /Users/<user>/Documents/<library>/40-验收与运营/Agent体系全景总览-2026-09-08.html")
+REPO_DIST_PAGE = Path(__file__).resolve().parent / "dist" / "index.html"
+REPO_ROOT_PAGE = Path(__file__).resolve().parent / "index.html"
+LEGACY_DOC_PAGE = Path(" /Users/<user>/Documents/<library>/40-验收与运营/Agent体系全景总览-2026-09-08.html")
+
+def resolve_default_page_path() -> Path:
+    if REPO_DIST_PAGE.is_file():
+        return REPO_DIST_PAGE
+    if REPO_ROOT_PAGE.is_file():
+        return REPO_ROOT_PAGE
+    return LEGACY_DOC_PAGE
+
+PAGE_PATH = resolve_default_page_path()
 SNAPSHOT_PATH = Path(" /Users/<user>/.local/share/zhixing-dashboard/current.json")
 RUNTIME_AGENT_BRIEF = Path(" /Users/<user>/Workspace/runtime/dashboard/agent-brief.json")
 RUNTIME_DATA_JSON = Path(" /Users/<user>/Workspace/runtime/dashboard/data.json")
@@ -831,7 +843,7 @@ class DashboardServer(ThreadingHTTPServer):
 
     def get_request(self):
         request, address = super().get_request()
-        request.settimeout(5)
+        request.settimeout(30)
         return request, address
 
 
@@ -844,6 +856,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         pass
 
     def _send(self, status, body, content_type="application/json; charset=utf-8", extra_headers=None):
+        if not isinstance(body, bytes):
+            body = body.encode("utf-8")
+        headers = dict(extra_headers or {})
+        accept_encoding = self.headers.get("Accept-Encoding", "") if hasattr(self, "headers") and self.headers else ""
+        if "gzip" in accept_encoding and len(body) > 1024:
+            body = gzip.compress(body)
+            headers["Content-Encoding"] = "gzip"
+
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -853,7 +873,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; manifest-src 'self'")
-        for name, value in (extra_headers or {}).items():
+        for name, value in headers.items():
             self.send_header(name, value)
         self.end_headers()
         try:
@@ -903,7 +923,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self._json(400, {"error": "unexpected_query"})
                     return
             try:
-                descriptor = os.open(self.server.page_path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0))
+                target_page_path = REPO_DIST_PAGE if REPO_DIST_PAGE.is_file() else getattr(self.server, "page_path", resolve_default_page_path())
+                descriptor = os.open(target_page_path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0))
                 with os.fdopen(descriptor, "rb") as stream:
                     if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                         raise OSError("not a regular page")

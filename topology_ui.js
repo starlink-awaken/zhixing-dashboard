@@ -30,9 +30,16 @@
     X:  '#64748b',
   };
 
-  async function fetchJson(path) {
+  async function fetchJson(path, retryCount = 1) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
     try {
-      const resp = await fetch(path, { cache: 'no-store', credentials: 'omit' });
+      const resp = await fetch(path, {
+        cache: 'no-store',
+        credentials: 'omit',
+        signal: controller ? controller.signal : undefined
+      });
+      if (timeoutId) clearTimeout(timeoutId);
       let body = null;
       try { body = await resp.json(); } catch (e) { body = null; }
       if (!resp.ok) {
@@ -43,7 +50,11 @@
       }
       return body;
     } catch (e) {
-      console.warn('[Topology] fetch failed', path, e);
+      if (timeoutId) clearTimeout(timeoutId);
+      if (retryCount > 0 && e && (e.name === 'AbortError' || e.name === 'TypeError')) {
+        await new Promise(r => setTimeout(r, 200));
+        return fetchJson(path, retryCount - 1);
+      }
       return { __http_error: true, status: 0, error: String(e && e.message || e), path };
     }
   }
