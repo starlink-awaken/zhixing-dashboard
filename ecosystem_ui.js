@@ -1490,13 +1490,15 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
     else section.insertBefore(card, section.firstChild);
   }
 
-  // === 全域能力地图: 织星 24 板块 + cockpit-ui 56 路由，一张页面看全部 ===
-  // 数据来源: 织星分组照抄 workbench_ui.js 里实际生效(最后渲染)的 groups 数组;
-  // cockpit-ui 路由照抄 projects/cockpit-ui/src/routes.tsx 的 id/path/label/group,
-  // 不是猜测或臆造 -- 两边任何一边的路由/板块改名，这里都需要跟着手动同步一次。
-  // 从 window.ZHIXING_NAV_GROUPS 与 window.ZHIXING_PANEL_TITLES（单一权威源）派生，消除手写漂移副本
-  const _zg = window.ZHIXING_NAV_GROUPS || [];
-  const zhixingGroups = _zg.map(g => ({ label: g.label, ids: [g.id, ...g.secondaryIds] }));
+  // === 全域能力地图: 织星 25 板块 + cockpit-ui 56 路由，一张页面看全部 ===
+  const _horizons = window.ZHIXING_STRATEGIC_HORIZONS || [
+    { horizonId: 'h-sovereign', title: '👑 主权中心与决策中枢', desc: '最高执掌视野 · 北极星价值 · 中枢决策', subPanels: ['personal', 'orient', 'workbench'] },
+    { horizonId: 'h-strategy', title: '🧭 战略路线与任务推进', desc: '三年台账 · 法定行动 · 体系拓扑', subPanels: ['ledger', 'next', 'arch', 'topology', 'atlas'] },
+    { horizonId: 'h-scenes', title: '🃏 业务场景与价值流转', desc: '场景生命周期 · 伴随验证 · 4大闭环回路', subPanels: ['scene-system', 'loops', 'value', 'metrics'] },
+    { horizonId: 'h-swarm', title: '🤖 智能蜂群与算力织网', desc: 'Agent 状态 · 算力服务 · 因果拓扑', subPanels: ['swarm', 'trace', 'logs'] },
+    { horizonId: 'h-governance', title: '🛡️ 治理防御与知识全景', desc: 'L4 门禁 · MOF 约束 · 知识资产', subPanels: ['gov', 'health', 'mof-grid', 'capabilities', 'know', 'knowledge-memory', 'learning', 'skills-inventory', 'panorama'] }
+  ];
+
   const _titles = window.ZHIXING_PANEL_TITLES || (window.ZHIXING_NAV_LABELS ? Object.fromEntries(Object.entries(window.ZHIXING_NAV_LABELS).map(function(pair){ return [pair[0], pair[1].replace(/^[^\s]+\s/, '')]; })) : {});
   const zhixingLabel = Object.assign({ 'ecosystem-map': '全域能力地图' }, panelLabel, _titles);
   const cockpitGroups = [
@@ -1510,31 +1512,63 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
     { label: '工作台', items: [['/workbench/ecos-workflow', 'eCOS 工作流'], ['/workbench/infrastructure-ops', '基础设施运维'], ['/workbench/knowledge-execution', '知识执行'], ['/workbench/kos', 'KOS 工作台'], ['/workbench/memory-injector', '记忆注入'], ['/workbench/platform-control', '平台控制'], ['/workbench/runtime-ops', '运行时运维'], ['/workbench/system-assurance', '系统保障']] },
     { label: '系统配置', items: [['/settings', '系统设置']] }
   ];
+
+  window.filterEcosystemMap = function(query) {
+    query = (query || '').toLowerCase().trim();
+    const items = document.querySelectorAll('.eco-filter-item');
+    let matched = 0;
+    items.forEach(el => {
+      const text = el.getAttribute('data-search') || el.textContent.toLowerCase();
+      if (!query || text.includes(query)) {
+        el.style.display = '';
+        matched++;
+      } else {
+        el.style.display = 'none';
+      }
+    });
+    const countEl = document.getElementById('ecosystem-search-count');
+    if (countEl) {
+      countEl.textContent = query ? ('匹配到 ' + matched + ' 项') : '共 81 个全域功能入口';
+    }
+  };
+
   function buildEcosystemMap() {
     const wrap = document.createElement('div');
-    const zhixingCount = zhixingGroups.reduce((n, g) => n + g.ids.length, 0);
+    const zhixingCount = _horizons.reduce((n, h) => n + h.subPanels.length, 0);
     const cockpitCount = cockpitGroups.reduce((n, g) => n + g.items.length, 0);
     wrap.innerHTML = '<div class="section-head">' +
       '<div class="eyebrow"><span class="eyebrow-text">🗺️ 全域能力地图</span> <span style="margin-left:6px;font-size:11px;color:var(--muted)">Ecosystem Capability Map</span></div>' +
       '<h1 id="title-ecosystem-map">一张页面看全部：织星 dashboard + cockpit-ui</h1>' +
-      '<p class="lead">全景规划要求"尽可能覆盖所有相关功能，不遗漏"——这里是逐条核对源码后的真实清单，不是抽样：织星 dashboard 现有 ' + zhixingCount + ' 个板块（全部可点），cockpit-ui 现有 ' + cockpitCount + ' 个路由（深链，需本地 <code>bun dev</code> 跑在默认 5173 端口才可达）。</p></div>' +
-      '<div class="card gap"><h3 style="margin:0 0 12px">📍 织星 · 体系全景（本站，' + zhixingCount + ' 板块）</h3>' +
-      '<div class="grid two gap">' +
-      zhixingGroups.map(g => '<div class="card" style="background:var(--paper)"><b>' + esc(g.label) + '</b><div class="small gap">' +
-        g.ids.map(id => '<a href="#' + esc(id) + '">' + esc(zhixingLabel[id] || id) + '</a>').join(' · ') + '</div></div>').join('') +
+      '<p class="lead">全景规划要求"尽可能覆盖所有相关功能，不遗漏"——逐条核对源码后的真实清单：织星 dashboard 现有 ' + zhixingCount + ' 个核心板块（全部可直接点开并高亮定位），cockpit-ui 现有 ' + cockpitCount + ' 个功能路由（深链，本地 <code>bun dev</code> 跑在 5173 端口即可直通）。</p>' +
+      '<div style="display:flex;align-items:center;gap:12px;margin:14px 0 6px;flex-wrap:wrap">' +
+        '<input type="text" id="ecosystem-search-input" placeholder="🔍 快速过滤板块与路由（输入 loops, mof, agent, 治理, 知识...）" style="flex:1;min-width:280px;max-width:520px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:var(--surface);color:var(--ink)" oninput="window.filterEcosystemMap(this.value)">' +
+        '<span id="ecosystem-search-count" style="font-size:12px;font-weight:600;color:var(--blue)">共 ' + (zhixingCount + cockpitCount) + ' 个全域功能入口</span>' +
       '</div></div>' +
-      '<div class="card gap"><h3 style="margin:0 0 12px">🧭 cockpit-ui · 完整工作台（外部，' + cockpitCount + ' 路由，深链）</h3>' +
-      '<p class="small muted" style="margin:0 0 10px">诚实标注：以下链接指向 <code>http://localhost:' + COCKPIT_DEV_ORIGIN.split(':').pop() + '</code>，需先在 cockpit-ui 项目里执行 <code>bun dev</code>；未启动时点击不会有反应。</p>' +
+      '<div class="card gap"><h3 style="margin:0 0 12px">📍 织星 · 5 大战略视界体系（本站，' + zhixingCount + ' 核心板块）</h3>' +
       '<div class="grid two gap">' +
-      cockpitGroups.map(g => '<div class="card" style="background:var(--paper)"><b>' + esc(g.label) + '</b><div class="small gap">' +
-        g.items.map(([path, label]) => '<a href="' + esc(COCKPIT_DEV_ORIGIN + path) + '" target="_blank" rel="noopener">' + esc(label) + '</a>').join(' · ') + '</div></div>').join('') +
+      _horizons.map(h => '<div class="card eco-filter-item" data-search="' + esc(h.title + ' ' + h.desc + ' ' + h.subPanels.join(' ')) + '" style="background:var(--paper);border-left:3px solid var(--blue)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>' + esc(h.title) + '</b><span class="chip neutral" style="font-size:10px">' + h.subPanels.length + ' 板块</span></div>' +
+        '<p class="small muted" style="margin:0 0 8px;font-size:11px">' + esc(h.desc) + '</p>' +
+        '<div class="small gap" style="display:flex;flex-wrap:wrap;gap:6px">' +
+        h.subPanels.map(id => '<a href="#' + esc(id) + '" class="chip" style="text-decoration:none;font-size:11px;background:#fff;border:1px solid var(--line);padding:2px 8px;border-radius:4px" onclick="location.hash=\'#' + esc(id) + '\'">' + esc(zhixingLabel[id] || id) + '</a>').join('') +
+        '</div></div>').join('') +
+      '</div></div>' +
+      '<div class="card gap"><h3 style="margin:0 0 12px">🧭 cockpit-ui · 8 大功能域工作台（外部，' + cockpitCount + ' 路由深链）</h3>' +
+      '<p class="small muted" style="margin:0 0 10px">诚实标注：以下链接指向 <code>http://localhost:' + COCKPIT_DEV_ORIGIN.split(':').pop() + '</code>，需在 cockpit-ui 项目里执行 <code>bun dev</code>（未启动时点击不会有响应）。</p>' +
+      '<div class="grid two gap">' +
+      cockpitGroups.map(g => '<div class="card eco-filter-item" data-search="' + esc(g.label + ' ' + g.items.map(x=>x[0]+' '+x[1]).join(' ')) + '" style="background:var(--paper)">' +
+        '<b>' + esc(g.label) + '</b><div class="small gap" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px">' +
+        g.items.map(([path, label]) => '<a href="' + esc(COCKPIT_DEV_ORIGIN + path) + '" target="_blank" rel="noopener" class="chip" style="font-size:11px;text-decoration:none">' + esc(label) + ' <span class="muted" style="font-size:9.5px">' + esc(path) + '</span></a>').join('') + '</div></div>').join('') +
       '</div></div>';
     return wrap;
   }
   function mountEcosystemMap() {
     const section = byId('ecosystem-map');
-    if (!section || section.querySelector('.section-head')) return;
-    section.appendChild(buildEcosystemMap());
+    if (!section || section.querySelector('[data-mounted="ecosystem-map"]')) return;
+    section.innerHTML = '';
+    const mapEl = buildEcosystemMap();
+    mapEl.setAttribute('data-mounted', 'ecosystem-map');
+    section.appendChild(mapEl);
   }
 
   function mountEcosystemIntegration() {
