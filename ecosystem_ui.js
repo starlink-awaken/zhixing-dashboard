@@ -1473,11 +1473,11 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
     const card = document.createElement('div');
     card.className = 'card gap ecosystem-lens-card synthesis-card';
     card.setAttribute('data-synthesis-card', title);
-    card.style.cssText = 'border-left:3px solid var(--green);background:linear-gradient(135deg, var(--paper) 0%, var(--greenwash) 100%)';
+    card.style.cssText = 'border-left:3px solid var(--teal);background:linear-gradient(135deg, var(--paper) 0%, var(--greenwash) 100%)';
     card.innerHTML = '<h3 style="margin:0 0 4px">🔗 ' + esc(title) + '</h3>' +
       '<p class="small muted" style="margin:0 0 10px">' + esc(desc) + ' — 跨板块合成，不复制原始数据。</p>' +
       '<div class="small gap" style="display:flex;flex-wrap:wrap;gap:6px">' +
-      targets.map(t => '<a href="#' + esc(t.href) + '" class="chip" style="text-decoration:none;background:var(--greenwash);border-color:var(--green);color:var(--green)">' + esc(t.label) + ' <span class="muted">· ' + esc(t.desc) + '</span></a>').join('') +
+      targets.map(t => '<a href="#' + esc(t.href) + '" class="chip" style="text-decoration:none;background:var(--greenwash);border-color:var(--teal);color:var(--teal)">' + esc(t.label) + ' <span class="muted">· ' + esc(t.desc) + '</span></a>').join('') +
       '</div>';
     return card;
   }
