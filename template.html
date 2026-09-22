@@ -670,6 +670,150 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
 [data-theme="dark"] .horizon-dock-btn{background:#1e293b;border-color:#334155}
 [data-theme="dark"] .horizon-dock-btn.active{background:var(--blue);color:#0f172a}
 
+/* --- Horizon Dedicated Focus Banner & Flow Linkage --- */
+.horizon-focus-banner {
+  background: linear-gradient(135deg, #f8fafc 0%, #edf4fc 100%);
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 10px rgba(58,100,179,.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: all .25s ease;
+}
+[data-theme="dark"] .horizon-focus-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-color: #334155;
+  box-shadow: 0 2px 10px rgba(0,0,0,.4);
+}
+.horizon-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.horizon-banner-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.horizon-banner-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.horizon-banner-flow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(255,255,255,.7);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 11.5px;
+}
+[data-theme="dark"] .horizon-banner-flow {
+  background: rgba(15,23,42,.6);
+}
+.banner-flow-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.banner-flow-arrow {
+  color: var(--muted);
+  font-weight: bold;
+}
+
+/* --- Panel Flow Linkage Connectors --- */
+.panel-flow-connector {
+  display: flex;
+  align-items: stretch;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 12px;
+  gap: 8px;
+  overflow-x: auto;
+  font-size: 11px;
+}
+[data-theme="dark"] .panel-flow-connector {
+  background: #1e293b;
+  border-color: #334155;
+}
+.flow-step {
+  flex: 1;
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: all .15s ease;
+}
+[data-theme="dark"] .flow-step {
+  background: #0f172a;
+}
+.flow-step:hover {
+  border-color: var(--blue);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px rgba(0,0,0,.08);
+}
+.flow-step.current {
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+  border-color: #818cf8;
+  box-shadow: 0 0 8px rgba(129,140,248,.25);
+  cursor: default;
+}
+[data-theme="dark"] .flow-step.current {
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+  border-color: #6366f1;
+}
+.flow-tag {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 4px;
+  width: fit-content;
+}
+.flow-tag.up { background: #dbeafe; color: #1e40af; }
+.flow-tag.cur { background: #ede9fe; color: #5b21b6; }
+.flow-tag.down { background: #fef3c7; color: #92400e; }
+.flow-tag.close { background: #dcfce7; color: #166534; }
+.flow-divider {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-weight: bold;
+}
+
+/* --- Horizon Active Focus Styles --- */
+.horizon-active-focus {
+  border: 1.5px solid var(--blue) !important;
+  box-shadow: 0 0 14px rgba(58,100,179,.18) !important;
+  position: relative;
+}
+.horizon-dimmed-card {
+  opacity: 0.45;
+  transition: opacity .25s ease;
+}
+.horizon-dimmed-card:hover {
+  opacity: 0.95;
+}
+
 /* --- Collapsible Semantic Horizon Sidebar --- */
 .nav-horizon-group{margin-bottom:8px}
 .nav-horizon-header{
@@ -995,8 +1139,12 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <button type="button" class="horizon-dock-btn" id="btn-dock-h-scenes" onclick="switchHorizonFilter('h-scenes')">🃏 业务场景 (4)</button>
     <button type="button" class="horizon-dock-btn" id="btn-dock-h-swarm" onclick="switchHorizonFilter('h-swarm')">🤖 蜂群算力 (3)</button>
     <button type="button" class="horizon-dock-btn" id="btn-dock-h-governance" onclick="switchHorizonFilter('h-governance')">🛡️ 治理防御 (10)</button>
+    <div style="border-left:1px solid var(--line);height:16px;margin:0 2px"></div>
+    <button type="button" class="horizon-dock-btn" id="btn-dock-focus-toggle" onclick="toggleHorizonFocusMode()" title="切换视界独占展开模式" style="background:var(--bluewash);color:var(--blue);font-weight:600">🎯 专注模式: 关</button>
   </div>
 </div>
+<!-- Horizon Focus Executive Banner Root -->
+<div id="horizon-focus-banner-root" style="display:none"></div>
 <!-- Phase 1: Sovereign 4-Phase Temporal Focus Bar -->
 <div id="temporal-focus-bar" class="temporal-focus-bar">
   <div class="temporal-label">
