@@ -1483,15 +1483,11 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
   // 数据来源: 织星分组照抄 workbench_ui.js 里实际生效(最后渲染)的 groups 数组;
   // cockpit-ui 路由照抄 projects/cockpit-ui/src/routes.tsx 的 id/path/label/group,
   // 不是猜测或臆造 -- 两边任何一边的路由/板块改名，这里都需要跟着手动同步一次。
-  // 从 window.ZHIXING_NAV_GROUPS（单一权威源）派生，不再手动同步
+  // 从 window.ZHIXING_NAV_GROUPS 与 window.ZHIXING_PANEL_TITLES（单一权威源）派生，消除手写漂移副本
   const _zg = window.ZHIXING_NAV_GROUPS || [];
   const zhixingGroups = _zg.map(g => ({ label: g.label, ids: [g.id, ...g.secondaryIds] }));
-  const zhixingLabel = Object.assign({ 'ecosystem-map': '全域能力地图' }, panelLabel, {
-    workbench: '中枢工作台', personal: '主权中心', 'mof-grid': 'MOF 元模型与约束',
-    'know': '文档知识', 'knowledge-memory': '知识记忆', 'scene-system': '场景系统', 'skills-inventory': '技能清单',
-    arch: '体系流程', topology: '架构拓扑与接口', atlas: '架构与模型', capabilities: '能力与 BOS', value: '价值验收',
-    learning: '经验与结晶', trace: '因果拓扑图谱', loops: '回路观测'
-  });
+  const _titles = window.ZHIXING_PANEL_TITLES || (window.ZHIXING_NAV_LABELS ? Object.fromEntries(Object.entries(window.ZHIXING_NAV_LABELS).map(function(pair){ return [pair[0], pair[1].replace(/^[^\s]+\s/, '')]; })) : {});
+  const zhixingLabel = Object.assign({ 'ecosystem-map': '全域能力地图' }, panelLabel, _titles);
   const cockpitGroups = [
     { label: '总览与导航', items: [['/', '首页'], ['/guide', '驾驶舱指南'], ['/system-map', '系统地图'], ['/capabilities', '能力全景']] },
     { label: '工作案件', items: [['/cases', '案件']] },
