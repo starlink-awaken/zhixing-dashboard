@@ -125,6 +125,18 @@ status: active
         self.assertEqual(rows["retro:BET-Y1Q1-T1-03"]["relation_basis"], "filename_inferred")
         self.assertEqual(rows["retro:mentions-BET-Y1Q1-T1-04"]["bet_refs"], [])
 
+    def test_retro_full_scan_does_not_report_sample_budget_at_current_limit(self):
+        temporary, workspace, library, app = self.make_roots()
+        self.addCleanup(temporary.cleanup)
+        for index in range(501):
+            self.write(workspace / f".omo/_knowledge/retros/BET-Y1Q1-T1-{index:03d}.md", "# Retro\n")
+        result = s._collect_strategy_sources(workspace, library, app, NOW)
+        self.assertEqual(result["counts"]["retros"], 501)
+        self.assertEqual(result["counts"]["discovered"]["retros"]["discovered"], 501)
+        self.assertEqual(result["counts"]["discovered"]["retros"]["read"], 501)
+        self.assertEqual(result["counts"]["discovered"]["retros"]["truncated"], 0)
+        self.assertNotIn("retros:sample_budget", result["partial_reasons"])
+
     def test_document_paths_cannot_escape_library_and_model_is_optional(self):
         temporary, workspace, library, app = self.make_roots()
         self.addCleanup(temporary.cleanup)
