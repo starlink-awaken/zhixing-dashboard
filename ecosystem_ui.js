@@ -1304,6 +1304,17 @@ ${axioms.map((a, i) => `${i + 1}. ${a}`).join('\n')}
         } catch (err) {}
       });
 
+      liveTelemetryEventSource.addEventListener('snapshot_updated', (e) => {
+        try {
+          const s = JSON.parse(e.data);
+          const time = new Date(s.timestamp || Date.now()).toLocaleTimeString();
+          appendTelemetryLog('SNAPSHOT', `[${time}] ⚡ 控制面快照已更新 (代际: ${s.generation_id || '最新'})，实时状态已对齐`, '#60a5fa');
+          if (typeof window.requestSnapshotRefresh === 'function') {
+            window.requestSnapshotRefresh(s);
+          }
+        } catch (err) {}
+      });
+
       liveTelemetryEventSource.onerror = () => {
         if (text) text.textContent = '实时遥测流: 重连中...';
         if (dot) dot.style.background = '#f59e0b';
