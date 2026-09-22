@@ -380,7 +380,7 @@ def _git_head(reader):
         return {"sha": text, "source": _source_object(state)}
     if text.startswith("ref: ") and re.fullmatch(r"refs/[A-Za-z0-9_./-]+", text[5:]):
         ref = text[5:]
-        ref_raw, ref_state = reader.read("workspace", ".git/" + ref, required=True)
+        ref_raw, ref_state = reader.read("workspace", ".git/" + ref, required=False)
         sha = ref_raw.decode("ascii", "replace").strip() if ref_raw else None
         if not sha:
             # A branch may be stored exclusively in packed-refs after Git's
