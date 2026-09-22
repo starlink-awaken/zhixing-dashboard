@@ -1,6 +1,58 @@
 /* Read-only dashboard extensions. Registry facts are not runtime admission. */
 (function () {
   'use strict';
+  // ── 单一权威导航结构 (BET-Y2Q1-SURFACE-01 & BET-Y2Q2-T8-02) ──────────
+  // 8 个 ASD 对齐主面板 + personal/workbench 两个顶层独立条目。
+  // 所有导航（workbench_ui.js、ecosystem_ui.js、template.html）均以此为唯一真实来源。
+  window.ZHIXING_NAV_GROUPS = [
+    { asdPanel: 'P-ORIENT',    id: 'orient',           label: '◎ 全景总览',     secondaryIds: ['ecosystem-map'] },
+    { asdPanel: 'P-NEXT',      id: 'next',             label: '→ 接下来做什么', secondaryIds: [] },
+    { asdPanel: 'P-ARCH',      id: 'arch',             label: '↕ 体系流程',     secondaryIds: ['topology', 'mof-grid', 'panorama', 'atlas', 'capabilities'] },
+    { asdPanel: 'P-GOV',       id: 'gov',              label: '◇ 恢复准入',     secondaryIds: ['loops', 'health'] },
+    { asdPanel: 'P-LEDGER',    id: 'ledger',           label: '▤ 路线与 BET',   secondaryIds: [] },
+    { asdPanel: 'P-SWARM',     id: 'swarm',            label: '↔ Agent 协同',   secondaryIds: ['trace', 'logs'] },
+    { asdPanel: 'P-VALUE',     id: 'value',            label: '↗ 价值验收',     secondaryIds: ['metrics'] },
+    { asdPanel: 'P-KNOW',      id: 'know',             label: '▧ 文档知识',     secondaryIds: ['knowledge-memory', 'learning', 'scene-system', 'skills-inventory'] },
+    { asdPanel: 'P-PERSONAL',  id: 'personal',         label: '👑 主权中心',     secondaryIds: [], primary: false },
+    { asdPanel: 'P-WORKBENCH', id: 'workbench',        label: '🖥️ 中枢工作台',  secondaryIds: [], primary: false }
+  ];
+
+  // 全域 24 板块标准标签（含符号与目标态诚实标注）
+  window.ZHIXING_NAV_LABELS = {
+    'orient': '◎ 全景总览',
+    'ecosystem-map': '🗺️ 全域能力地图',
+    'next': '→ 接下来做什么',
+    'arch': '↕ 体系流程',
+    'topology': '☵ 架构拓扑',
+    'mof-grid': '🛡️ MOF 元模型与约束',
+    'panorama': '📐 白皮书指导（目标态）',
+    'atlas': '◇ 架构与模型',
+    'capabilities': '▦ 能力与 BOS',
+    'gov': '◇ 恢复准入',
+    'loops': '⟳ 回路观测',
+    'health': '🏥 健康诊断',
+    'ledger': '▤ 路线与 BET',
+    'swarm': '↔ Agent 协同',
+    'trace': '🔗 因果拓扑图谱',
+    'logs': '📋 事件日志',
+    'value': '↗ 价值验收',
+    'metrics': '📊 指标度量',
+    'know': '▧ 文档知识',
+    'knowledge-memory': '◈ 知识记忆',
+    'learning': '🧬 经验与结晶',
+    'scene-system': '🃏 场景系统',
+    'skills-inventory': '⚙ 技能清单',
+    'personal': '👑 主权中心',
+    'workbench': '🖥️ 中枢工作台'
+  };
+
+  // 纯文本标题映射（去除首字符/Emoji 前缀）
+  window.ZHIXING_PANEL_TITLES = Object.fromEntries(
+    Object.entries(window.ZHIXING_NAV_LABELS).map(function(pair) {
+      return [pair[0], pair[1].replace(/^[^\s]+\s/, '')];
+    })
+  );
+
   var navGroups = window.ZHIXING_NAV_GROUPS || [];
 
   // ── 键盘快捷键 ────────────────────────────────────────────────────────
@@ -35,25 +87,6 @@
       }
     });
   })();
-
-  // ── 单一权威导航结构 (BET-Y2Q1-SURFACE-01) ──────────────────────────
-  // 8 个 ASD 对齐主面板 + personal/workbench 两个顶层独立条目。
-  // workbench_ui.js 和 ecosystem_ui.js 从这里派生，不再各自维护副本。
-  window.ZHIXING_NAV_GROUPS = [
-    { asdPanel: 'P-ORIENT',    id: 'orient',           label: '◎ 全景总览',     secondaryIds: ['ecosystem-map'] },
-    { asdPanel: 'P-NEXT',      id: 'next',             label: '→ 接下来做什么', secondaryIds: [] },
-    { asdPanel: 'P-ARCH',      id: 'arch',             label: '↕ 体系流程',     secondaryIds: ['topology', 'mof-grid', 'panorama'] },
-    { asdPanel: 'P-GOV',       id: 'gov',              label: '◇ 恢复准入',     secondaryIds: ['loops', 'health'] },
-    { asdPanel: 'P-LEDGER',    id: 'ledger',           label: '▤ 路线与 BET',   secondaryIds: [] },
-    { asdPanel: 'P-SWARM',     id: 'swarm',            label: '↔ Agent 协同',   secondaryIds: ['logs'] },
-    { asdPanel: 'P-VALUE',     id: 'value',            label: '↗ 价值验收',     secondaryIds: ['metrics'] },
-    { asdPanel: 'P-KNOW',      id: 'know',             label: '▧ 文档知识',     secondaryIds: ['knowledge-memory', 'scene-system', 'skills-inventory'] },
-    { asdPanel: null,           id: 'personal',         label: '👑 主权中心',     secondaryIds: [], primary: false },
-    { asdPanel: null,           id: 'workbench',        label: '🖥️ 中枢工作台',  secondaryIds: [], primary: false }
-  ];
-  window.ZHIXING_NAV_LABELS = Object.fromEntries(
-    window.ZHIXING_NAV_GROUPS.map(g => [g.id, g.label.replace(/^[^\s]+\s/, '')])
-  );
 
   // ── orient L0 首屏样式 + 初始化 ──────────────────────────────────────
   (function(){
@@ -142,12 +175,13 @@
     setQuad('quad-topo', D.submodules_summary ? (D.submodules_summary.aligned != null ? D.submodules_summary.aligned + '/' + (D.submodules_summary.total || '?') : '—') : '—');
     setQuad('quad-logs', D.events ? D.events.length : '—');
     // 今日焦点
+    var safeStr = typeof esc === 'function' ? esc : function(s){ return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
     var focusBody = document.getElementById('orient-focus-body');
     if (focusBody) {
       var topAction = na && na[0];
       if (topAction) {
-        focusBody.innerHTML = '<a class="focus-action" href="#next">● ' + esc(topAction.title || topAction.id || '未命名行动') + '</a>' +
-          (topAction.detail ? '<div class="small muted" style="margin-top:4px">' + esc(topAction.detail) + '</div>' : '');
+        focusBody.innerHTML = '<a class="focus-action" href="#next">● ' + safeStr(topAction.title || topAction.id || '未命名行动') + '</a>' +
+          (topAction.detail ? '<div class="small muted" style="margin-top:4px">' + safeStr(topAction.detail) + '</div>' : '');
       } else {
         focusBody.innerHTML = '<span class="small muted">暂无法定行动</span>';
       }
