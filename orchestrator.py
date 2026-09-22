@@ -45,12 +45,19 @@ import collectors.catalog  # noqa: F401
 import collectors.strategy  # noqa: F401
 
 # Paths
+APP = Path(__file__).resolve().parent
+DIST_DIR = APP / "dist"
 CURRENT = APP / "current.json"
 SEED = APP / "seed.json"
 PAGE = APP / "index.html"
 REFRESH_LOCK = APP / "refresh.lock"
 
 log = logging.getLogger("orchestrator")
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
 
 
 class RefreshOrchestrator:
@@ -75,38 +82,36 @@ class RefreshOrchestrator:
         return {}
 
     def run_collectors(self) -> list[tuple[str, dict | None, str | None]]:
-        """Run all collectors in parallel."""
+        """Run all collectors in parallel with per-collector timeout protection."""
         collectors = self.registry.all()
         results: list[tuple[str, dict | None, str | None]] = []
         with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
-            futures = {pool.submit(c.run): c.name for c in collectors}
+            futures = {pool.submit(c.run): c for c in collectors}
             for future in as_completed(futures):
-                results.append(future.result())
+                c = futures[future]
+                try:
+                    timeout_val = getattr(c, "timeout", 48) + 2
+                    results.append(future.result(timeout=timeout_val))
+                except Exception as exc:
+                    results.append((c.name, None, f"Execution error or timeout: {exc}"))
         return results
 
     def merge_results(self, previous: dict, results: list[tuple[str, dict | None, str | None]]) -> dict:
         """Merge collector results into the data blob."""
-        data = copy.deepcopy(previous)
+        data = dict(previous)
         states = data.setdefault("source_states", {})
         values = data.setdefault("live_sources", {})
+        observed_at = now()
 
         for name, value, error in results:
             if error or value is None:
-                states[name] = {
-                    "status": "UNAVAILABLE",
-                    "error": error,
-                    "observed_at": datetime.now(timezone.utc).isoformat(),
-                }
+                states[name] = {"status": "UNAVAILABLE", "error": error, "observed_at": observed_at}
             else:
-                states[name] = {
-                    "status": "OK",
-                    "observed_at": datetime.now(timezone.utc).isoformat(),
-                }
+                states[name] = {"status": "OK", "observed_at": observed_at}
                 values[name] = value
-                # Also project to top-level for backward compat
                 data[name] = value
 
-        data["generated_at"] = datetime.now(timezone.utc).isoformat()
+        data["generated_at"] = observed_at
         return data
 
     def validate(self, data: dict) -> list[str]:
@@ -152,18 +157,22 @@ class RefreshOrchestrator:
         return result
 
     def publish(self, data: dict, page_path: Path | None = None) -> None:
-        """Publish data to current.json and render HTML."""
-        page_path = page_path or (APP / "index.html")
-
-        # Write current.json
-        CURRENT.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-
-        # Render and write HTML
+        """Publish data to dist/ (and root for compat) and render HTML."""
+        DIST_DIR.mkdir(parents=True, exist_ok=True)
         html = self.render(data)
-        page_path.write_text(html, encoding="utf-8")
+        encoded_data = json.dumps(data, ensure_ascii=False, indent=2)
+
+        # 1. Output to isolated dist/
+        (DIST_DIR / "current.json").write_text(encoded_data, encoding="utf-8")
+        (DIST_DIR / "index.html").write_text(html, encoding="utf-8")
+
+        # 2. Dual-write to root for transition backwards-compatibility
+        CURRENT.write_text(encoded_data, encoding="utf-8")
+        target_page = page_path or PAGE
+        target_page.write_text(html, encoding="utf-8")
 
     def refresh(self) -> dict:
-        """Run a full refresh cycle. Returns the data blob."""
+        """Run a full refresh cycle and publish. Returns the data blob."""
         started = time.monotonic()
         previous = self.load_previous()
         results = self.run_collectors()
@@ -171,6 +180,7 @@ class RefreshOrchestrator:
         errors = self.validate(data)
         if errors:
             log.warning("Schema validation warnings: %s", errors)
+        self.publish(data)
         elapsed = time.monotonic() - started
         log.info("Refresh complete in %.1fs with %d sources", elapsed, len(results))
         return data
@@ -203,13 +213,15 @@ class RefreshOrchestrator:
         return ", ".join(refs)
 
 
-def main():
-    """CLI entry point."""
+def main() -> int:
+    """CLI entry point for launchd / cron."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     orch = RefreshOrchestrator()
     data = orch.refresh()
-    print(json.dumps({"status": "ok", "sources": len(data.get("source_states", {}))}))
+    state = data.get("metadata", {}).get("result_state", "UNKNOWN")
+    print(json.dumps({"status": "ok", "state": state, "sources": len(data.get("source_states", {}))}))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
