@@ -44,10 +44,11 @@ class DataCollector:
     timeout: int = 48
 
     def __init__(self, **kwargs):
-        """Accept and ignore extra kwargs for registry compatibility."""
+        """Accept extra kwargs for registry compatibility. Raises on unknown keys."""
         for key, value in kwargs.items():
-            if hasattr(self, key):
-                setattr(self, key, value)
+            if not hasattr(self, key):
+                raise TypeError(f"{self.__class__.__name__} got unexpected keyword argument '{key}'")
+            setattr(self, key, value)
 
     def collect(self) -> dict:
         """Gather data from the source. Return a dict or raise CollectionError."""
