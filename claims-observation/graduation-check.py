@@ -22,10 +22,24 @@ from omo.workflow.claims_authority import authority_status  # noqa: E402
 EXPECTED_DESCRIPTOR = "sha256:e2be953eb9d04d421f184c60c7d1c4196d6698a874bcf0827795a8b4e8d357cd"
 MIN_SAMPLES, MIN_SPAN_S, MAX_GAP_S = 1440, 86400, 120
 
+summary = json.loads((HERE / "summary.json").read_text())
+summary_started = str(summary.get("started_at_utc"))
+
 def parse(ts):
     return datetime.fromisoformat(ts.replace("Z", "+00:00"))
 
-lines = [json.loads(l) for l in (HERE / "samples.jsonl").read_text().splitlines() if l.strip()]
+
+raw_lines = [json.loads(l) for l in (HERE / "samples.jsonl").read_text().splitlines() if l.strip()]
+
+# The append-only samples file intentionally preserves prior invalid attempts.
+# Grade only the run identified by summary.started_at_utc; never splice windows.
+run_started = parse(summary_started)
+def _in_current_run(record):
+    try:
+        return parse(record["sampled_at_utc"]) >= run_started
+    except (KeyError, TypeError, ValueError):
+        return False
+lines = [record for record in raw_lines if _in_current_run(record)]
 ok_samples = [s for s in lines if "status" in s]
 errors = [s for s in lines if "error" in s]
 findings = []
@@ -63,6 +77,22 @@ if live.get("activation_state") != "shadow-active":
 if ok_samples and live.get("sequence") != seqs[-1]:
     findings.append(f"live_sequence={live.get('sequence')}!=last_sampled={seqs[-1]}")
 
+# The original WP1 contract requires lifecycle evidence, not only observer
+# samples.  Keep an activation-only window from being misreported as WP1
+# graduation when the authority store has no lifecycle receipts.
+lifecycle_path = HERE / "authority-lifecycle-gap-audit.json"
+try:
+    lifecycle = json.loads(lifecycle_path.read_text())
+    if lifecycle.get("decision") != "STORE_AUDIT_PASS" or not lifecycle.get("integrity_ok"):
+        findings.append("authority_lifecycle_evidence_incomplete")
+    else:
+        coverage = lifecycle.get("lifecycle_coverage") or {}
+        missing = sorted(k for k, passed in coverage.items() if not passed)
+        if missing:
+            findings.append("authority_lifecycle_missing=" + ",".join(missing))
+except Exception as exc:
+    findings.append(f"authority_lifecycle_audit_unavailable={type(exc).__name__}")
+
 verdict = "GRADUATION_PASS" if not findings else "GRADUATION_FAIL"
 result = {
     "schema": "claims-observation-graduation/v1",
@@ -73,6 +103,7 @@ result = {
     "max_gap_seconds": round(max_gap, 1),
     "findings": findings,
     "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+    "lifecycle_audit": lifecycle if 'lifecycle' in locals() else None,
     "live_status": {k: live.get(k) for k in ("activation_state", "authority_epoch", "descriptor_digest", "sequence", "fresh")},
 }
 (HERE / "graduation-result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
