@@ -279,7 +279,10 @@ class TestOrchestrator(unittest.TestCase):
         ]
         data = orch.merge_results(previous, results)
         self.assertEqual(data["old_key"], "old_value")
-        self.assertEqual(data["source_a"], {"key": "value_a"})
+        self.assertEqual(data["live_sources"]["source_a"], {"key": "value_a"})
+        self.assertEqual(data["source_states"]["source_a"]["status"], "OK")
+        self.assertEqual(data["source_states"]["source_b"]["status"], "UNAVAILABLE")
+        self.assertEqual(data["source_states"]["source_b"]["error"], "timeout")
         self.assertEqual(data["source_states"]["source_a"]["status"], "OK")
         self.assertEqual(data["source_states"]["source_b"]["status"], "UNAVAILABLE")
 
