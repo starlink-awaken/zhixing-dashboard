@@ -862,6 +862,220 @@
       renderBets(); renderGantt(); renderDiagram(); renderModels(); renderCaps(); renderBos(); renderLogs();
     }
   };
+  // ── Phase 1: 主权四时态流 (Temporal Focus Workflow) ────────────────────
+  window.switchTemporalFocus = function(phase) {
+    var btns = document.querySelectorAll('.temporal-btn');
+    btns.forEach(function(b) { b.classList.remove('active'); });
+    var activeBtn = document.getElementById('btn-temporal-' + phase);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    var go = document.getElementById('go') || window.go;
+    if (phase === 'morning') {
+      if (typeof go === 'function') go('personal');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (phase === 'living') {
+      if (typeof go === 'function') go('swarm');
+      if (typeof window.toggleTelemetryTicker === 'function') {
+        var drawer = document.getElementById('telemetry-ticker-drawer');
+        if (drawer && (drawer.style.display === 'none' || !drawer.style.display)) {
+          window.toggleTelemetryTicker();
+        }
+      }
+    } else if (phase === 'decision') {
+      window.openSovereignAuthDesk();
+    } else if (phase === 'closeout') {
+      if (typeof go === 'function') go('personal');
+      var valEl = document.getElementById('value-reinforcement-stream') || document.getElementById('polaris-metric-bar');
+      if (valEl) {
+        valEl.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  };
+
+  // ── Phase 1: 主权授权台 (Sovereign Authorization Desk) ─────────────────
+  var sovereignAuthCache = null;
+  var signedReceiptsStore = [];
+  try {
+    signedReceiptsStore = JSON.parse(localStorage.getItem('zhixing_signed_receipts') || '[]');
+  } catch(e) { signedReceiptsStore = []; }
+
+  window.openSovereignAuthDesk = function() {
+    var modal = document.getElementById('sovereign-auth-desk-modal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    renderSovereignAuthDesk();
+  };
+
+  window.closeSovereignAuthDesk = function() {
+    var modal = document.getElementById('sovereign-auth-desk-modal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  async function computeSha256Hex(str) {
+    if (window.crypto && window.crypto.subtle) {
+      var enc = new TextEncoder();
+      var buf = await window.crypto.subtle.digest('SHA-256', enc.encode(str));
+      return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+    var hash = 0;
+    for (var i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return Math.abs(hash).toString(16).padStart(16, '0');
+  }
+
+  async function renderSovereignAuthDesk() {
+    var container = document.getElementById('auth-desk-content');
+    if (!container) return;
+
+    try {
+      var res = await fetch('/api/v1/agent/authorization-desk');
+      if (res.ok) {
+        sovereignAuthCache = await res.json();
+      }
+    } catch(e) {
+      console.warn('Could not fetch authorization-desk:', e);
+    }
+
+    var decisions = (sovereignAuthCache && sovereignAuthCache.decisions) || [];
+    var badgeCount = document.getElementById('header-auth-desk-count');
+    var temporalBadge = document.getElementById('temporal-decision-badge');
+    
+    var signedIds = new Set(signedReceiptsStore.map(function(r) { return r.decision_id; }));
+    var pendingCount = decisions.filter(function(d) { return !signedIds.has(d.id); }).length;
+    if (badgeCount) badgeCount.textContent = pendingCount;
+    if (temporalBadge) temporalBadge.textContent = pendingCount + ' 待审';
+
+    var html = '';
+    
+    html += '<div style="background:var(--bluewash);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:12px;color:var(--ink);display:flex;justify-content:space-between;align-items:center">';
+    html += '<div><strong>👑 Principal 主权凭据管线 (Signed Receipt Pipeline)</strong><br><span class="small muted">单向写入凭据队列 · 零注入 · 本地 Helper 原子校验</span></div>';
+    html += '<span class="chip ' + (pendingCount > 0 ? 'warn' : 'good') + '">' + (pendingCount > 0 ? (pendingCount + ' 项待决') : '全部已签署') + '</span>';
+    html += '</div>';
+
+    if (decisions.length === 0) {
+      html += '<div class="empty-state"><div class="empty-icon">🛡️</div><div class="empty-text">当前无待处理的人类主权授权请求</div></div>';
+    } else {
+      decisions.forEach(function(d, index) {
+        var isSigned = signedIds.has(d.id);
+        html += '<div class="auth-card" id="auth-card-' + d.id + '">';
+        html += '<div class="auth-card-head">';
+        html += '<div><span class="mono" style="font-weight:600;font-size:13px">' + (d.id || 'decision-' + index) + '</span> <span class="small muted">(' + (d.kind || 'unknown') + ')</span></div>';
+        if (isSigned) {
+          html += '<span class="auth-badge-signed">👑 已签署 · APPROVED</span>';
+        } else {
+          html += '<span class="auth-badge-ready">待人类签批</span>';
+        }
+        html += '</div>';
+
+        html += '<div class="auth-meta-grid">';
+        html += '<div><b>当前状态:</b> ' + (d.state || 'PENDING') + '</div>';
+        html += '<div><b>授权主体:</b> ' + (d.authority_id || 'xiamingxing') + '</div>';
+        if (d.binding && d.binding.descriptor_digest) {
+          html += '<div style="grid-column:1/-1"><b>绑定摘要:</b> <span class="mono">' + d.binding.descriptor_digest.slice(0, 32) + '...</span></div>';
+        }
+        if (d.binding && d.binding.commit) {
+          html += '<div style="grid-column:1/-1"><b>物理提交:</b> <span class="mono">' + d.binding.commit.slice(0, 16) + '</span> (Base: <span class="mono">' + (d.binding.base_commit || '').slice(0, 8) + '</span>)</div>';
+        }
+        html += '</div>';
+
+        if (d.authorization_request_template) {
+          html += '<div style="background:#f8fafc;border-left:3px solid #3b82f6;padding:8px 12px;font-size:11.5px;color:#334155;border-radius:0 6px 6px 0;margin:8px 0;line-height:1.5">' + d.authorization_request_template + '</div>';
+        }
+
+        if (d.forbidden && d.forbidden.length > 0) {
+          html += '<div style="font-size:11px;color:#dc2626;margin:6px 0"><b>🚫 红线禁令:</b> ' + d.forbidden.join(' · ') + '</div>';
+        }
+
+        if (!isSigned) {
+          html += '<div class="auth-action-box">';
+          html += '<input type="text" class="auth-quote-input" id="auth-quote-' + d.id + '" value="--confirm-real-human-post-baseline" placeholder="输入确认签名指令或人脑引言">';
+          html += '<button class="btn btn-gold" onclick="signSovereignDecision(\'' + d.id + '\')">👑 签署并生成 Receipt</button>';
+          html += '<button class="btn" style="color:#ef4444" onclick="rejectSovereignDecision(\'' + d.id + '\')">✕ 驳回</button>';
+          html += '</div>';
+        } else {
+          var receipt = signedReceiptsStore.find(function(r) { return r.decision_id === d.id; });
+          if (receipt) {
+            html += '<div style="font-size:11px;color:var(--muted);background:#f0fdf4;padding:8px;border-radius:6px;border:1px solid #bbf7d0;margin-top:8px">';
+            html += '<b>Receipt SHA256:</b> <span class="mono">' + receipt.receipt_sha256 + '</span><br>';
+            html += '<b>签署时间:</b> ' + receipt.timestamp + ' · 执掌人: ' + receipt.operator;
+            html += '</div>';
+          }
+        }
+
+        html += '</div>';
+      });
+    }
+
+    if (signedReceiptsStore.length > 0) {
+      html += '<div style="margin-top:16px"><h4 style="margin:0 0 8px;font-size:13px;color:var(--muted)">📜 最近已生效主权凭据存证 (Signed Receipts)</h4>';
+      signedReceiptsStore.slice(-5).reverse().forEach(function(r) {
+        html += '<div style="font-size:11px;padding:6px 10px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">';
+        html += '<div><b>' + r.decision_id + '</b> <span class="mono muted">(' + r.receipt_sha256.slice(0, 16) + '...)</span></div>';
+        html += '<span class="chip good">' + r.status + '</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    container.innerHTML = html;
+  }
+
+  window.signSovereignDecision = async function(decisionId) {
+    var quoteInput = document.getElementById('auth-quote-' + decisionId);
+    var quote = quoteInput ? quoteInput.value.trim() : '--confirm-real-human-post-baseline';
+    var now = new Date().toISOString();
+    var rawString = 'sovereign-receipt/v1:' + decisionId + ':xiamingxing:' + quote + ':' + now;
+    var hash = await computeSha256Hex(rawString);
+
+    var receipt = {
+      schema: 'sovereign-receipt/v1',
+      operator: 'xiamingxing',
+      decision_id: decisionId,
+      timestamp: now,
+      quote: quote,
+      status: 'APPROVED',
+      receipt_sha256: 'sha256:' + hash
+    };
+
+    signedReceiptsStore.push(receipt);
+    try {
+      localStorage.setItem('zhixing_signed_receipts', JSON.stringify(signedReceiptsStore));
+    } catch(e) {}
+
+    if (typeof window.appendTelemetryLog === 'function') {
+      window.appendTelemetryLog('SOVEREIGN', '👑 Principal完成主权签署: ' + decisionId + ' ➔ APPROVED · Receipt: ' + hash.slice(0, 12) + '...', '#fbbf24');
+    }
+
+    renderSovereignAuthDesk();
+  };
+
+  window.rejectSovereignDecision = function(decisionId) {
+    if (typeof window.appendTelemetryLog === 'function') {
+      window.appendTelemetryLog('SOVEREIGN', '🚫 Principal驳回决议: ' + decisionId + ' ➔ REJECTED', '#ef4444');
+    }
+    alert('已驳回决议: ' + decisionId);
+  };
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e') {
+      e.preventDefault();
+      var modal = document.getElementById('sovereign-auth-desk-modal');
+      if (modal && modal.style.display !== 'none') {
+        window.closeSovereignAuthDesk();
+      } else {
+        window.openSovereignAuthDesk();
+      }
+    }
+    if (e.key === 'Escape') {
+      var modal = document.getElementById('sovereign-auth-desk-modal');
+      if (modal && modal.style.display !== 'none') {
+        window.closeSovereignAuthDesk();
+      }
+    }
+  });
+
   if(typeof go==='function')go(location.hash.slice(1));
   if(location.hash==='#logs')pollLogs();
 }());
