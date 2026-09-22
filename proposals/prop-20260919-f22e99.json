@@ -21,9 +21,10 @@
     "drift_id": "drift-scene-shadow-admin-compile",
     "remediation_cmd": "mcp: zhixing_submit_proposal(proposal_type='scene_card_promotion', scene_id='admin-compile')"
   },
-  "status": "pending",
+  "status": "approved",
   "created_at": "2026-09-19T13:43:27.677237+00:00",
-  "adjudicated_at": null,
-  "adjudicator": null,
-  "reviewer_note": null
+  "adjudicated_at": "2026-09-20T08:18:19.065555+00:00",
+  "adjudicator": "夏明星",
+  "reviewer_note": "Approved by Sovereign Owner 夏明星 (符合治理准入规范，准予固化)",
+  "audit_digest": "sha256:be3ca5aaa239e8cc373e2db5307a2ee3b627c099aca9ee5cfc6ed5d7060db1e6"
 }

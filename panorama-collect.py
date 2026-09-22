@@ -40,6 +40,18 @@ INDEX_HTML = OUT_DIR / "index.html"
 CLAIMS_REQUEST_PACKAGE = (
     Path.home() / ".local/share/zhixing-dashboard/claims-activation-request.json"
 )
+CLAIMS_LIFECYCLE_AUTHORIZATION_PACKAGE = (
+    Path.home() / ".local/share/zhixing-dashboard/claims-observation/lifecycle-authorization-request-draft.json"
+)
+CLAIMS_LIFECYCLE_REVIEW = (
+    Path.home() / ".local/share/zhixing-dashboard/claims-observation/lifecycle-authorization-review.md"
+)
+CLAIMS_LIFECYCLE_RUNBOOK = (
+    Path.home() / ".local/share/zhixing-dashboard/claims-observation/lifecycle-execution-runbook.md"
+)
+CLAIMS_LIFECYCLE_GAP_AUDIT = (
+    Path.home() / ".local/share/zhixing-dashboard/claims-observation/authority-lifecycle-gap-audit.json"
+)
 
 GATE_DECLARED = {
 }
@@ -1171,6 +1183,10 @@ def collect_claims_activation_request() -> dict:
         "human_authorization_not_sufficient": human.get("not_sufficient") or [],
         "required_binding": human.get("required_binding") or [],
         "observation_after_activation": human.get("observation_after_activation") or {},
+        "observation": (
+            package.get("observation")
+            if isinstance(package.get("observation"), dict) else {}
+        ),
         "rollback_automatic_execution": rollback.get("automatic_execution") is True,
     }
 
@@ -1182,8 +1198,14 @@ def collect_claims_observation_progress() -> dict:
         request.get("observation_after_activation")
         if isinstance(request.get("observation_after_activation"), dict) else {}
     )
+    if not observation.get("evidence_dir"):
+        observation = (
+            request.get("observation")
+            if isinstance(request.get("observation"), dict) else {}
+        )
     evidence_dir = Path(str(observation.get("evidence_dir") or "")).expanduser()
     summary_path = evidence_dir / "summary.json"
+    samples_path = evidence_dir / "samples.jsonl"
     empty = {
         "schema": "claims-observation-progress/v1",
         "available": False,
@@ -1210,17 +1232,76 @@ def collect_claims_observation_progress() -> dict:
         max_gap = float(summary.get("max_gap_seconds") or 0)
         activation_state = str(summary.get("activation_state") or "unknown")
         elapsed_seconds = max(0.0, (datetime.now(UTC) - started_at).total_seconds())
+        expected_descriptor = str(summary.get("descriptor_digest") or "")
+        request_receipt = (
+            request.get("execution_receipt") if isinstance(request.get("execution_receipt"), dict) else {}
+        ).get("receipt_digest")
+        sampled_receipt = summary.get("expected_last_receipt")
+        receipts_match = bool(request_receipt and sampled_receipt and request_receipt == sampled_receipt)
+        records: list[dict[str, Any]] = []
+        malformed_records = 0
+        if samples_path.is_file():
+            for line in samples_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    item = json.loads(line)
+                    if not isinstance(item, dict):
+                        raise ValueError("record is not an object")
+                    # The append-only samples file preserves prior invalid attempts.
+                    # Project and grade only the current summary-identified run.
+                    item_time = datetime.fromisoformat(
+                        str(item.get("sampled_at_utc")).replace("Z", "+00:00")
+                    )
+                    if item_time < started_at:
+                        continue
+                    records.append(item)
+                except (json.JSONDecodeError, ValueError, TypeError):
+                    malformed_records += 1
+        status_records = [item for item in records if isinstance(item.get("status"), dict)]
+        error_records = [item for item in records if item.get("error") is not None]
+        sampled_count = len(status_records)
+        parse_times = []
+        for item in records:
+            try:
+                parse_times.append(datetime.fromisoformat(str(item["sampled_at_utc"]).replace("Z", "+00:00")))
+            except (KeyError, TypeError, ValueError):
+                malformed_records += 1
+        recomputed_gaps = [
+            (later - earlier).total_seconds()
+            for earlier, later in zip(parse_times, parse_times[1:])
+        ]
+        if recomputed_gaps:
+            max_gap = max(max_gap, max(recomputed_gaps))
+        first_sampled = min(parse_times).isoformat() if parse_times else None
+        last_sampled = max(parse_times).isoformat() if parse_times else None
+        evidence_span_seconds = (
+            (max(parse_times) - min(parse_times)).total_seconds() if parse_times else 0.0
+        )
+        descriptor_variants = sorted({
+            str(item["status"].get("descriptor_digest"))
+            for item in status_records
+            if item["status"].get("descriptor_digest") is not None
+        })
+        activation_variants = sorted({
+            str(item["status"].get("activation_state"))
+            for item in status_records
+            if item["status"].get("activation_state") is not None
+        })
+        receipt_variants = sorted({
+            str(item["status"].get("last_receipt_digest"))
+            for item in status_records
+            if item["status"].get("last_receipt_digest") is not None
+        })
+        sequences = [int(item["status"].get("sequence") or 0) for item in status_records]
+        sequence_regressions = sum(1 for earlier, later in zip(sequences, sequences[1:]) if later < earlier)
+        errors = errors + len(error_records) + malformed_records
         protocol_healthy = (
             summary.get("invalid") is False
             and errors == 0
             and max_gap <= maximum_gap_seconds
             and activation_state == "shadow-active"
         )
-        request_receipt = (
-            request.get("execution_receipt") if isinstance(request.get("execution_receipt"), dict) else {}
-        ).get("receipt_digest")
-        sampled_receipt = summary.get("expected_last_receipt")
-        receipts_match = bool(request_receipt and sampled_receipt and request_receipt == sampled_receipt)
         if not protocol_healthy or not receipts_match:
             state = "INVALID"
         elif elapsed_seconds >= duration_seconds and sample_count >= minimum_samples:
@@ -1241,6 +1322,21 @@ def collect_claims_observation_progress() -> dict:
                 "reached": elapsed_seconds >= seconds and sample_count >= samples,
                 "diagnostic_only": name != "graduation",
             })
+        criteria = {
+            "summary_not_invalid": summary.get("invalid") is False,
+            "graduation_samples": sampled_count >= minimum_samples,
+            "graduation_span": evidence_span_seconds >= duration_seconds,
+            "maximum_gap": max_gap <= maximum_gap_seconds,
+            "descriptor_constant": descriptor_variants == [expected_descriptor],
+            "sequence_monotonic": sequence_regressions == 0,
+            "activation_constant": activation_variants == ["shadow-active"],
+            "receipt_constant": receipt_variants == [request_receipt],
+            "zero_errors": errors == 0,
+            "records_parse": malformed_records == 0,
+            "activation_receipt_matches": receipts_match,
+        }
+        graduation_ready = all(criteria.values())
+        graduation_reasons = sorted(reason for reason, passed in criteria.items() if not passed)
         return {
             "schema": "claims-observation-progress/v1",
             "available": True,
@@ -1249,12 +1345,22 @@ def collect_claims_observation_progress() -> dict:
             "started_at_utc": started_at.isoformat(),
             "elapsed_seconds": round(elapsed_seconds, 3),
             "duration_seconds": duration_seconds,
-            "sample_count": sample_count,
+            "sample_count": sampled_count,
             "minimum_samples": minimum_samples,
             "maximum_gap_seconds": maximum_gap_seconds,
             "observed_max_gap_seconds": max_gap,
             "errors": errors,
             "receipts_match": receipts_match,
+            "first_sample_at_utc": first_sampled,
+            "last_sample_at_utc": last_sampled,
+            "evidence_span_seconds": round(evidence_span_seconds, 3),
+            "descriptor_variants": descriptor_variants,
+            "activation_variants": activation_variants,
+            "receipt_variants": receipt_variants,
+            "sequence_regressions": sequence_regressions,
+            "graduation_ready": graduation_ready,
+            "graduation_reasons": graduation_reasons,
+            "graduation_criteria": criteria,
             "descriptor_digest": summary.get("descriptor_digest"),
             "evidence_dir": str(evidence_dir),
             "checkpoints": checkpoints,
@@ -1264,6 +1370,90 @@ def collect_claims_observation_progress() -> dict:
             **empty,
             "state": "INVALID",
             "error": type(exc).__name__,
+        }
+
+
+def _file_sha256(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return "sha256:" + digest.hexdigest()
+
+
+def collect_claims_lifecycle_authorization() -> dict:
+    """Project the pending lifecycle authorization request without executing it."""
+    artifacts = {
+        "draft": CLAIMS_LIFECYCLE_AUTHORIZATION_PACKAGE,
+        "review": CLAIMS_LIFECYCLE_REVIEW,
+        "runbook": CLAIMS_LIFECYCLE_RUNBOOK,
+        "gap_audit": CLAIMS_LIFECYCLE_GAP_AUDIT,
+    }
+    projected_artifacts = {
+        name: {
+            "available": path.is_file(),
+            "path": str(path),
+            "sha256": _file_sha256(path),
+        }
+        for name, path in artifacts.items()
+    }
+    report = {
+        "schema": "claims-lifecycle-authorization-projection/v1",
+        "available": False,
+        "read_only": True,
+        "status": "REQUEST_UNAVAILABLE",
+        "execution": "NOT_EXECUTED",
+        "activation": "SHADOW_ACTIVE",
+        "authority_id": "omo-claims-authority-r0",
+        "artifacts": projected_artifacts,
+        "required_fields": [
+            "principal_decision_id",
+            "decision_timestamp_utc",
+            "decision_expires_at_utc",
+            "human_verbatim_quote",
+        ],
+        "forbidden": [
+            "force push",
+            "--no-verify",
+            "automatic retry after unknown outcome",
+            "historical receipt mutation",
+            "instruction capability enablement",
+            "v2 promotion above shadow",
+        ],
+        "not_sufficient": [
+            "general agent authorization",
+            "observation samples alone",
+            "dashboard status",
+            "AI statement",
+        ],
+    }
+    draft_path = artifacts["draft"]
+    if not draft_path.is_file():
+        return report
+    try:
+        package = json.loads(draft_path.read_text(encoding="utf-8"))
+        if package.get("schema") != "claims-authority-lifecycle-authorization-request/v1":
+            raise ValueError("package schema mismatch")
+        if package.get("status") != "DRAFT_PENDING_HUMAN_APPROVAL":
+            raise ValueError("package is not pending approval")
+        binding = package.get("activation_binding") if isinstance(package.get("activation_binding"), dict) else {}
+        report.update({
+            "available": True,
+            "status": str(package.get("status")),
+            "authority_id": package.get("authority_id"),
+            "activation_binding": binding,
+            "operations": package.get("operations") if isinstance(package.get("operations"), list) else [],
+            "global_forbidden": package.get("global_forbidden") if isinstance(package.get("global_forbidden"), list) else [],
+            "stop_conditions": package.get("stop_conditions") if isinstance(package.get("stop_conditions"), list) else [],
+        })
+        return report
+    except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+        return {
+            **report,
+            "status": "REQUEST_INVALID",
+            "error": f"{type(exc).__name__}: {exc}",
         }
 
 
@@ -3132,6 +3322,10 @@ def collect_agent_visibility(payload: dict) -> dict:
         payload.get("claims_observation_progress")
         if isinstance(payload.get("claims_observation_progress"), dict) else {}
     )
+    claims_lifecycle_authorization = (
+        payload.get("claims_lifecycle_authorization")
+        if isinstance(payload.get("claims_lifecycle_authorization"), dict) else {}
+    )
     agent_pool = payload.get("agent_cell_pool") if isinstance(payload.get("agent_cell_pool"), dict) else {}
     reference_cell = payload.get("reference_cell") if isinstance(payload.get("reference_cell"), dict) else {}
     agent_cell_semantic = payload.get("agent_cell_semantic") if isinstance(payload.get("agent_cell_semantic"), dict) else {}
@@ -3182,27 +3376,33 @@ def collect_agent_visibility(payload: dict) -> dict:
         if isinstance(item, dict)
     ]
     value_blockers = [str(item) for item in (panel_value.get("state_reason") or []) if item]
-    qualifying = int(value_samples.get("qualifying") or 0)
     value_validation = (
         payload.get("value_evidence_validation")
         if isinstance(payload.get("value_evidence_validation"), dict)
         else {"schema": "value-evidence-validation/v2", "ok": False, "available": False}
     )
+    qualifying = int(value_validation.get("qualifying") or 0)
+    legacy_qualifying = int(value_validation.get("legacy_qualifying") or 0)
+    v2_records = int(value_validation.get("v2_records") or 0)
     if value_validation.get("ok") is not True:
         value_blockers.append("value-evidence validation unavailable or failed")
     value_readiness = {
-        "schema": "panorama-value-proof-readiness/v1",
+        "schema": "panorama-value-proof-readiness/v2",
         "status": "NOT_PROVEN",
         "available": bool(panel_value),
         "source": panel_value.get("schema", "unavailable"),
         "samples_total": int(value_samples.get("records") or 0),
         "qualifying_samples": qualifying,
+        "v2_records": v2_records,
+        "legacy_records": int(value_validation.get("legacy_records") or 0),
+        "legacy_qualifying_samples": legacy_qualifying,
         "accepted_samples": int(value_samples.get("accepted") or 0),
         "adjudicated_samples": int(value_samples.get("adjudicated") or 0),
         "net_saved_seconds": int(value_samples.get("net_saved_seconds") or 0),
         "thresholds": value_thresholds,
         "blockers": value_blockers,
         "validation": value_validation,
+        "remaining_to_target": max(0, 30 - qualifying),
         "evidence_rule": "Only qualifying real-use records count; synthetic runs and unqualified accepted records never prove value.",
         "next_action": (
             f"Collect {max(0, 30 - qualifying)} more qualifying real-use records with a frozen baseline; do not backfill."
@@ -3331,6 +3531,7 @@ def collect_agent_visibility(payload: dict) -> dict:
                 if isinstance(payload.get("claims_observation_progress"), dict)
                 else {"schema": "claims-observation-progress/v1", "available": False}
             ),
+            "claims_lifecycle_authorization": claims_lifecycle_authorization,
             "value_proof": "NOT_PROVEN",
             "value_proof_readiness": value_readiness,
         },
@@ -3511,6 +3712,7 @@ def build_payload() -> dict:
         "claims_task16": collect_claims_task16_preflight(),
         "claims_activation_request": collect_claims_activation_request(),
         "claims_observation_progress": collect_claims_observation_progress(),
+        "claims_lifecycle_authorization": collect_claims_lifecycle_authorization(),
         "reference_cell": collect_reference_cell_gate(),
         "asd": collect_asd(),
         "role_registry": collect_role_registry(),
