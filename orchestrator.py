@@ -131,8 +131,25 @@ class RefreshOrchestrator:
         data.setdefault("metadata", {})["result_state"] = result_state
         data["metadata"]["source_refs_publication"] = source_refs
 
+        # Slim data for HTML embedding without mutating original data
+        render_data = dict(data)
+        if "strategic" in render_data and isinstance(render_data["strategic"], dict):
+            strat = dict(render_data["strategic"])
+            if "trace" in strat and isinstance(strat["trace"], dict):
+                tr = dict(strat["trace"])
+                nodes = tr.get("nodes")
+                if isinstance(nodes, list) and len(nodes) > 100:
+                    tr["nodes"] = nodes[:100]
+                    tr["nodes_trimmed"] = True
+                edges = tr.get("edges")
+                if isinstance(edges, list) and len(edges) > 100:
+                    tr["edges"] = edges[:100]
+                    tr["edges_trimmed"] = True
+                strat["trace"] = tr
+            render_data["strategic"] = strat
+
         # Encode data
-        encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        encoded = json.dumps(render_data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
         # Concatenate UI scripts
         ui_files = [
@@ -172,6 +189,14 @@ class RefreshOrchestrator:
         CURRENT.write_text(encoded_data, encoding="utf-8")
         target_page = page_path or PAGE
         target_page.write_text(html, encoding="utf-8")
+
+        # 3. Dual-write to legacy documentation path if present
+        legacy_doc_page = Path(" /Users/<user>/Documents/<library>/40-验收与运营/Agent体系全景总览-2026-09-08.html")
+        if legacy_doc_page.parent.is_dir():
+            try:
+                legacy_doc_page.write_text(html, encoding="utf-8")
+            except Exception as exc:
+                log.warning("Could not sync to legacy doc page: %s", exc)
 
     def refresh(self) -> dict:
         """Run a full refresh cycle and publish. Returns the data blob."""
