@@ -5,7 +5,7 @@
 Any descriptor change, sequence regression, or >120s gap marks the window
 invalid (full restart required by policy — recorded honestly, never papered over).
 """
-import json, sys, time
+import json, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,6 +22,29 @@ def now(): return datetime.now(timezone.utc)
 
 def write_summary(state):
     SUMMARY.write_text(json.dumps(state, ensure_ascii=False, indent=1))
+
+# KeepAlive completion guard: when the full valid window has been written, a
+# launchd restart must enter an idle supervisor loop instead of resetting the
+# immutable evidence.  The currently running process is never restarted by this
+# guard; it applies only to a future process launched after normal completion.
+if SUMMARY.exists():
+    try:
+        completed = json.loads(SUMMARY.read_text())
+        if (
+            completed.get("invalid") is False
+            and completed.get("window_valid") is True
+            and int(completed.get("samples") or 0) >= TOTAL
+        ):
+            result = HERE / "graduation-result.json"
+            checker = HERE / "graduation-check.py"
+            if not result.exists() and checker.exists():
+                sys.exit(subprocess.run([sys.executable, str(checker)]).returncode)
+            while True:
+                time.sleep(3600)
+    except (OSError, ValueError, TypeError):
+        # Fall through to the normal protocol; malformed prior state is made
+        # visible by a fresh run rather than silently treated as graduation.
+        pass
 
 state = {
     "started_at_utc": now().isoformat(), "samples": 0, "invalid": False,
