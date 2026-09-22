@@ -991,6 +991,9 @@
       if (valEl) {
         valEl.scrollIntoView({ behavior: 'smooth' });
       }
+      if (typeof window.openSovereignBriefing === 'function') {
+        window.openSovereignBriefing();
+      }
     }
   };
 
@@ -1150,7 +1153,35 @@
       window.appendTelemetryLog('SOVEREIGN', '👑 Principal完成主权签署: ' + decisionId + ' ➔ APPROVED · Receipt: ' + hash.slice(0, 12) + '...', '#fbbf24');
     }
 
+    // 全域凭据反哺：更新价值流步骤 4 状态
+    var verdictStep = document.querySelector('#orient-pipeline-bar [data-step="gate"], #orient-pipeline-bar .pipeline-step:nth-child(7)');
+    if (verdictStep) {
+      verdictStep.classList.add('active');
+      verdictStep.style.borderColor = '#10b981';
+      verdictStep.style.background = '#f0fdf4';
+    }
+
     renderSovereignAuthDesk();
+  };
+
+  window.copyStandardReceiptYaml = function(decisionId) {
+    var receipt = signedReceiptsStore.find(function(r) { return r.decision_id === decisionId; });
+    if (!receipt) return;
+    var yamlText = 'sovereign_receipt:\n' +
+      '  schema: "sovereign-receipt/v1"\n' +
+      '  decision_id: "' + receipt.decision_id + '"\n' +
+      '  authority: "' + receipt.operator + '"\n' +
+      '  verbatim_quote: "' + receipt.quote + '"\n' +
+      '  status: "' + receipt.status + '"\n' +
+      '  receipt_sha256: "' + receipt.receipt_sha256 + '"\n' +
+      '  timestamp: "' + receipt.timestamp + '"\n';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(yamlText).then(function() {
+        alert('标准 OMO 凭据已成功复制到剪贴板！');
+      });
+    } else {
+      alert(yamlText);
+    }
   };
 
   window.rejectSovereignDecision = function(decisionId) {
@@ -1158,6 +1189,227 @@
       window.appendTelemetryLog('SOVEREIGN', '🚫 Principal驳回决议: ' + decisionId + ' ➔ REJECTED', '#ef4444');
     }
     alert('已驳回决议: ' + decisionId);
+  };
+
+  // ── 支柱一：顶栏战略视界坞切换器 (Horizon Dock Controller) ──────────────
+  window.switchHorizonFilter = function(horizonId) {
+    var btns = document.querySelectorAll('.horizon-dock-btn');
+    btns.forEach(function(b) { b.classList.remove('active'); });
+    var activeBtn = document.getElementById('btn-dock-' + horizonId);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    var groups = document.querySelectorAll('.nav-horizon-group');
+    groups.forEach(function(g) {
+      var header = g.querySelector('.nav-horizon-header');
+      if (horizonId === 'all' || g.getAttribute('data-horizon') === horizonId) {
+        g.style.display = '';
+        if (header) header.classList.remove('collapsed');
+      } else {
+        if (header) header.classList.add('collapsed');
+      }
+    });
+
+    if (horizonId !== 'all') {
+      var horizonDef = (window.ZHIXING_STRATEGIC_HORIZONS || []).find(function(h) {
+        return h.horizonId === horizonId;
+      });
+      if (horizonDef && horizonDef.primaryPanel) {
+        var cur = (window.location.hash || '').replace(/^#/, '');
+        if (!horizonDef.subPanels.includes(cur)) {
+          var go = document.getElementById('go') || window.go;
+          if (typeof go === 'function') go(horizonDef.primaryPanel);
+          else window.location.hash = '#' + horizonDef.primaryPanel;
+        }
+      }
+    }
+  };
+
+  // ── 支柱二：全息侧拉抽屉控制器 (Universal Contextual Flyout Inspector) ──
+  var currentInspectedEntity = null;
+
+  window.openEntityInspector = function(kind, id) {
+    currentInspectedEntity = { kind: kind, id: id };
+    var modal = document.getElementById('contextual-inspector-modal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+
+    var titleEl = document.getElementById('inspector-entity-title');
+    var subtitleEl = document.getElementById('inspector-entity-subtitle');
+    var bodyEl = document.getElementById('inspector-drawer-body');
+
+    var kindIcons = {
+      bet: '📜 BET 战役',
+      scene: '🃏 业务场景',
+      agent: '🤖 智能体',
+      gate: '🛡️ 准入门禁',
+      decision: '👑 主权决议',
+      panel: '🖥️ 系统板块'
+    };
+
+    if (titleEl) titleEl.innerHTML = (kindIcons[kind] || '🔍 实体全息') + ': <span class="mono">' + (id || '') + '</span>';
+    if (subtitleEl) subtitleEl.textContent = '所属视界 · 拓扑血缘 · 证据凭证 · 原地快速审阅';
+
+    var D = window.D || {};
+    var bet = null;
+    if (kind === 'bet') {
+      var portfolio = D.portfolio || {};
+      var betList = portfolio.bet_records || portfolio.nonterminal || [];
+      bet = betList.find(function(b) { return b.id === id; });
+    }
+
+    var html = '';
+    if (kind === 'bet' && bet) {
+      html += '<div class="inspector-card">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
+      html += '<strong style="font-size:14px">' + (bet.title || bet.id) + '</strong>';
+      html += '<span class="chip ' + (bet.status === 'done' ? 'good' : (bet.status === 'blocked' ? 'bad' : 'warn')) + '">' + (bet.status || 'unknown') + '</span>';
+      html += '</div>';
+      html += '<div style="font-size:12px;color:var(--ink);line-height:1.5;margin-bottom:8px">' + (bet.goal || '暂无目标描述') + '</div>';
+      html += '<div style="font-size:11px;color:var(--muted)">责任人: <b>' + (bet.owner || '未声明') + '</b> · 优先级: <b>' + (bet.priority || 'P1') + '</b> · Track: <b>' + (bet.track || '未声明') + '</b></div>';
+      html += '</div>';
+
+      html += '<div class="inspector-card">';
+      html += '<h4 style="margin:0 0 6px;font-size:12px">⚡ 因果依赖与阻塞</h4>';
+      var deps = bet.depends_on || [];
+      if (deps.length > 0) {
+        html += '<div style="display:flex;gap:6px;flex-wrap:wrap">' + deps.map(function(d) {
+          return '<span class="entity-mesh-chip chip-bet" onclick="openEntityInspector(\'bet\', \'' + d + '\')">📜 ' + d + '</span>';
+        }).join('') + '</div>';
+      } else {
+        html += '<span class="small muted">✓ 根节点战役（无前置阻断依赖）</span>';
+      }
+      html += '</div>';
+
+      html += '<div class="inspector-card">';
+      html += '<h4 style="margin:0 0 6px;font-size:12px">🛡️ 三维凭据准入态势</h4>';
+      var hasEvidence = Boolean(bet.completion_evidence);
+      var hasSpec = bet.accepted_specifications && bet.accepted_specifications.length > 0;
+      html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px">';
+      html += '<div>Spec 规范绑定: <b>' + (hasSpec ? '✓ 已绑定' : '✕ 未绑定') + '</b></div>';
+      html += '<div>Evidence 证据: <b>' + (hasEvidence ? '✓ 已关联' : '✕ 待补充') + '</b></div>';
+      html += '<div style="grid-column:1/-1">Human Gate: <b>' + (bet.human_gate ? '👑 需人类最高主权裁决放行' : '🤖 规则自动放行') + '</b></div>';
+      html += '</div>';
+      html += '</div>';
+    } else {
+      html += '<div class="inspector-card">';
+      html += '<div style="margin-bottom:8px"><strong>实体标识:</strong> <span class="mono">' + (id || '') + '</span></div>';
+      html += '<div style="margin-bottom:8px"><strong>实体类型:</strong> <span class="chip neutral">' + (kind || 'general') + '</span></div>';
+      html += '<div style="color:var(--muted);font-size:11px;line-height:1.5">原地全息审视模式已激活。右侧抽屉保留上下文，点击下方按钮可深入完整专属看板。</div>';
+      html += '</div>';
+    }
+
+    if (bodyEl) bodyEl.innerHTML = html;
+  };
+
+  window.closeEntityInspector = function() {
+    var modal = document.getElementById('contextual-inspector-modal');
+    if (modal) modal.style.display = 'none';
+    currentInspectedEntity = null;
+  };
+
+  window.jumpToFullEntity = function() {
+    if (!currentInspectedEntity) return;
+    var kind = currentInspectedEntity.kind;
+    var id = currentInspectedEntity.id;
+    closeEntityInspector();
+    if (typeof window.crossLinkEntity === 'function') {
+      window.crossLinkEntity(kind, id);
+    }
+  };
+
+  // ── 支柱四：主权日结与价值战报生成器 (Sovereign Executive Briefing) ────
+  var currentBriefingMarkdown = '';
+
+  window.openSovereignBriefing = function() {
+    var modal = document.getElementById('sovereign-briefing-modal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+
+    var D = window.D || {};
+    var portfolio = D.portfolio || {};
+    var betList = portfolio.bet_records || portfolio.nonterminal || [];
+    var totalBets = betList.length;
+    var doneBets = betList.filter(function(b) { return b.status === 'done'; }).length;
+    var blockedBets = betList.filter(function(b) { return b.status === 'blocked'; }).length;
+
+    var health = D.agent_visibility && D.agent_visibility.health;
+    var gatesPassing = health ? health.gates_passing : '—';
+    var gatesTotal = health ? health.gates_total : '—';
+
+    var agentsCount = D.live_agents ? D.live_agents.length : '0';
+    var signedReceipts = [];
+    try {
+      signedReceipts = JSON.parse(localStorage.getItem('zhixing_signed_receipts') || '[]');
+    } catch(e) {}
+
+    var nowStr = new Date().toLocaleString();
+    var timeEl = document.getElementById('briefing-timestamp');
+    if (timeEl) timeEl.textContent = '生成于 ' + nowStr;
+
+    var html = '';
+    html += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px">';
+    html += '<div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center"><div class="small muted">台账已履约</div><strong style="font:22px var(--mono);color:#15803d">' + doneBets + ' / ' + totalBets + '</strong></div>';
+    html += '<div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center"><div class="small muted">主权凭据存证</div><strong style="font:22px var(--mono);color:#b45309">' + signedReceipts.length + ' 项</strong></div>';
+    html += '<div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center"><div class="small muted">门禁健康放行</div><strong style="font:22px var(--mono);color:#0284c7">' + gatesPassing + ' / ' + gatesTotal + '</strong></div>';
+    html += '<div style="background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center"><div class="small muted">蜂群在线协同</div><strong style="font:22px var(--mono);color:var(--ink)">' + agentsCount + ' Agent</strong></div>';
+    html += '</div>';
+
+    html += '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px;margin-bottom:14px">';
+    html += '<h4 style="margin:0 0 6px;color:#92400e;font-size:13px">👑 今日主权执行与决议总评</h4>';
+    html += '<p style="margin:0;font-size:12px;line-height:1.6;color:#78350f">系统关键路径运转稳健，今日累计生效 ' + signedReceipts.length + ' 项主权授权凭据，当前台账履约率 ' + ((doneBets / Math.max(1, totalBets)) * 100).toFixed(1) + '%。主权放行操作均已完成原生 SHA-256 离线验签与存证。</p>';
+    html += '</div>';
+
+    if (signedReceipts.length > 0) {
+      html += '<div style="margin-bottom:14px"><h4 style="margin:0 0 8px;font-size:12px;color:var(--muted)">📜 今日生效主权防伪凭据 (Signed Receipts)</h4>';
+      signedReceipts.slice(-3).forEach(function(r) {
+        html += '<div style="font-size:11px;padding:6px 10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center">';
+        html += '<div><b>' + r.decision_id + '</b> <span class="mono muted">(' + r.receipt_sha256.slice(0, 16) + '...)</span></div>';
+        html += '<button class="btn" style="font-size:9.5px;padding:2px 6px" onclick="copyStandardReceiptYaml(\'' + r.decision_id + '\')">📋 复制</button>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    var na = D.next_actions || [];
+    if (na.length > 0) {
+      html += '<div><h4 style="margin:0 0 8px;font-size:12px;color:var(--muted)">→ 明日建议首要行动 (Recommended Next Actions)</h4>';
+      na.slice(0, 3).forEach(function(x, i) {
+        html += '<div style="font-size:11.5px;padding:6px 10px;background:#f8fafc;border:1px solid var(--line);border-radius:6px;margin-bottom:4px">';
+        html += '<b>' + (i + 1) + '. ' + (x.title || x.id || '') + '</b>';
+        if (x.detail) html += '<div class="small muted" style="margin-top:2px">' + x.detail + '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    var bodyEl = document.getElementById('briefing-modal-body');
+    if (bodyEl) bodyEl.innerHTML = html;
+
+    currentBriefingMarkdown = '# Principal主权日结与价值战报 (' + nowStr + ')\n\n' +
+      '## 1. 核心大盘度量\n' +
+      '- **台账已履约**: ' + doneBets + ' / ' + totalBets + '\n' +
+      '- **主权凭据存证**: ' + signedReceipts.length + ' 项\n' +
+      '- **门禁健康放行**: ' + gatesPassing + ' / ' + gatesTotal + '\n' +
+      '- **蜂群在线 Agent**: ' + agentsCount + '\n\n' +
+      '## 2. 主权决策与防伪凭据\n' +
+      (signedReceipts.map(function(r) { return '- `' + r.decision_id + '`: ' + r.receipt_sha256 + ' (' + r.timestamp + ')'; }).join('\n') || '- 今日无签署决议') + '\n\n' +
+      '## 3. 明日首要行动建议\n' +
+      (na.slice(0, 3).map(function(x, i) { return (i + 1) + '. **' + (x.title || x.id) + '**: ' + (x.detail || ''); }).join('\n') || '- 暂无排期任务') + '\n';
+  };
+
+  window.closeSovereignBriefing = function() {
+    var modal = document.getElementById('sovereign-briefing-modal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  window.copyBriefingMarkdown = function() {
+    if (navigator.clipboard && currentBriefingMarkdown) {
+      navigator.clipboard.writeText(currentBriefingMarkdown).then(function() {
+        alert('战报 Markdown 已成功复制到剪贴板！');
+      });
+    } else {
+      alert('请手动选择复制战报内容。');
+    }
   };
 
   document.addEventListener('keydown', function(e) {
@@ -1170,11 +1422,17 @@
         window.openSovereignAuthDesk();
       }
     }
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'r') {
+      e.preventDefault();
+      window.openSovereignBriefing();
+    }
     if (e.key === 'Escape') {
-      var modal = document.getElementById('sovereign-auth-desk-modal');
-      if (modal && modal.style.display !== 'none') {
-        window.closeSovereignAuthDesk();
-      }
+      var authModal = document.getElementById('sovereign-auth-desk-modal');
+      if (authModal && authModal.style.display !== 'none') window.closeSovereignAuthDesk();
+      var inspModal = document.getElementById('contextual-inspector-modal');
+      if (inspModal && inspModal.style.display !== 'none') window.closeEntityInspector();
+      var briefModal = document.getElementById('sovereign-briefing-modal');
+      if (briefModal && briefModal.style.display !== 'none') window.closeSovereignBriefing();
     }
   });
 

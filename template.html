@@ -612,6 +612,237 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
   color:var(--blue);font:bold 10px var(--mono);display:flex;align-items:center;justify-content:center;
 }
 .pipeline-arrow{color:var(--line);font-size:11px}
+
+/* --- Horizon Dock Capsule Bar --- */
+.horizon-dock-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:6px 12px;
+  margin-bottom:10px;
+  box-shadow:var(--shadow);
+  flex-wrap:wrap;
+  gap:8px;
+}
+.horizon-dock-label{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:0.6px;
+}
+.horizon-dock-chips{
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+}
+.horizon-dock-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  border:1px solid var(--line);
+  background:#f8fafc;
+  color:var(--ink);
+  padding:4px 10px;
+  border-radius:6px;
+  font-size:11px;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.horizon-dock-btn:hover{
+  background:var(--bluewash);
+  border-color:var(--blue);
+  color:var(--blue);
+}
+.horizon-dock-btn.active{
+  background:var(--blue);
+  color:#fff;
+  border-color:var(--blue);
+  box-shadow:0 2px 6px rgba(58,100,179,.25);
+  font-weight:600;
+}
+[data-theme="dark"] .horizon-dock-btn{background:#1e293b;border-color:#334155}
+[data-theme="dark"] .horizon-dock-btn.active{background:var(--blue);color:#0f172a}
+
+/* --- Collapsible Semantic Horizon Sidebar --- */
+.nav-horizon-group{margin-bottom:8px}
+.nav-horizon-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:5px 8px;
+  border-radius:6px;
+  cursor:pointer;
+  user-select:none;
+  transition:background .15s ease;
+  font-size:11px;
+  font-weight:600;
+  color:var(--ink);
+  background:rgba(241,245,249,.6);
+  border:1px solid rgba(226,232,240,.8);
+  margin-bottom:3px;
+}
+.nav-horizon-header:hover{
+  background:var(--bluewash);
+  color:var(--blue);
+  border-color:#bfdbfe;
+}
+.nav-horizon-title{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.nav-horizon-count{
+  font-size:9.5px;
+  font-family:var(--mono);
+  color:var(--muted);
+  background:rgba(0,0,0,.05);
+  padding:1px 5px;
+  border-radius:4px;
+}
+.nav-horizon-arrow{
+  font-size:8px;
+  color:var(--muted);
+  transition:transform .2s ease;
+}
+.nav-horizon-header.collapsed .nav-horizon-arrow{
+  transform:rotate(-90deg);
+}
+.nav-horizon-items{
+  display:grid;
+  gap:2px;
+  padding-left:4px;
+  overflow:hidden;
+  transition:max-height .25s ease;
+  max-height:600px;
+}
+.nav-horizon-header.collapsed + .nav-horizon-items{
+  max-height:0!important;
+  visibility:hidden;
+  pointer-events:none;
+  margin:0;
+  padding:0;
+}
+
+/* --- Universal Contextual Flyout Inspector --- */
+.contextual-inspector-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.6);
+  backdrop-filter:blur(3px);
+  z-index:9998;
+  display:flex;
+  justify-content:flex-end;
+  animation:fadeIn .2s ease;
+}
+.contextual-inspector-drawer{
+  width:640px;
+  max-width:92vw;
+  height:100%;
+  background:var(--surface);
+  border-left:1px solid var(--line);
+  box-shadow:-8px 0 32px rgba(0,0,0,.2);
+  display:flex;
+  flex-direction:column;
+  animation:slideInRight .22s cubic-bezier(.16,1,.3,1);
+  overflow:hidden;
+}
+.inspector-head{
+  padding:18px 22px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(59,130,246,.06) 0%,transparent 100%);
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+}
+.inspector-title-wrap h3{
+  margin:0 0 4px;
+  font-family:var(--display);
+  font-size:18px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.inspector-body{
+  flex:1;
+  overflow-y:auto;
+  padding:20px 22px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.inspector-card{
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#f8fafc;
+  padding:12px 14px;
+  font-size:12px;
+}
+[data-theme="dark"] .inspector-card{background:#1e293b}
+.inspector-foot{
+  padding:12px 22px;
+  border-top:1px solid var(--line);
+  background:var(--surface);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* --- Daily Sovereign Executive Briefing Modal --- */
+.sovereign-briefing-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.7);
+  backdrop-filter:blur(4px);
+  z-index:10000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  animation:fadeIn .2s ease;
+  padding:20px;
+}
+.sovereign-briefing-modal{
+  width:780px;
+  max-width:94vw;
+  max-height:88vh;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 12px 48px rgba(0,0,0,.3);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.briefing-head{
+  padding:20px 24px;
+  background:linear-gradient(135deg,#fef3c7 0%,#fde68a 100%);
+  border-bottom:1px solid #fcd34d;
+  color:#78350f;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.briefing-body{
+  flex:1;
+  overflow-y:auto;
+  padding:22px 26px;
+  line-height:1.6;
+  font-size:13px;
+}
+.briefing-foot{
+  padding:12px 24px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#f8fafc;
+}
 </style>
 </head>
 <body>
@@ -630,56 +861,93 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
   <div id="nav-mode-hint" class="small muted" style="margin-top:6px;font-size:10px;line-height:1.4">默认全景：显示全部板块。点「核心」仅保留决策入口，不会删除数据。</div>
 </div>
 <nav aria-label="全景板块" id="sidebar-nav">
-<!-- Executive Mode: Core Decisions -->
-<div class="nav-group" data-nav-group="executive">
-  <div class="nav-section-title" onclick="toggleNavGroup(this)">
-    <span>核心决策</span>
-    <span class="nav-group-toggle">▼</span>
+<!-- Horizon 1: Sovereign & Executive Decision -->
+<div class="nav-group nav-horizon-group" data-nav-group="h-sovereign" data-horizon="h-sovereign">
+  <div class="nav-horizon-header" onclick="toggleNavGroup(this)">
+    <div class="nav-horizon-title"><span>👑 主权与中枢</span></div>
+    <div style="display:flex;align-items:center;gap:4px">
+      <span class="nav-horizon-count">3</span>
+      <span class="nav-horizon-arrow">▼</span>
+    </div>
   </div>
-  <div class="nav-group-items">
-    <a href="#ecosystem-map" data-system="META" data-asd-panel="P-ORIENT" class="nav-item-core"><span class="nav-symbol">🗺️</span>全域能力地图</a>
+  <div class="nav-horizon-items">
     <a href="#personal" data-system="S1" data-asd-panel="P-PERSONAL" class="nav-item-core"><span class="nav-symbol">👑</span>主权中心</a>
-    <a href="#workbench" data-system="S1,S5" data-asd-panel="P-WORKBENCH" class="nav-item-core"><span class="nav-symbol">🖥️</span>中枢工作台</a>
     <a href="#orient" data-system="S1" aria-current="page" data-asd-panel="P-ORIENT" class="nav-item-core"><span class="nav-symbol">◎</span>全景总览</a>
-    <a href="#panorama" data-system="S1,S2,S3,S4,S5,S6,S7,S8" data-asd-panel="P-ARCH" class="nav-item-core"><span class="nav-symbol">📐</span>白皮书指导（目标态）</a>
-    <a href="#mof-grid" data-system="META" data-asd-panel="P-ARCH" class="nav-item-core"><span class="nav-symbol">🛡️</span>MOF 元模型与约束</a>
+    <a href="#workbench" data-system="S1,S5" data-asd-panel="P-WORKBENCH" class="nav-item-core"><span class="nav-symbol">🖥️</span>中枢工作台</a>
+  </div>
+</div>
+
+<!-- Horizon 2: Strategy & Legal Action -->
+<div class="nav-group nav-horizon-group" data-nav-group="h-strategy" data-horizon="h-strategy">
+  <div class="nav-horizon-header" onclick="toggleNavGroup(this)">
+    <div class="nav-horizon-title"><span>🧭 战略与路线</span></div>
+    <div style="display:flex;align-items:center;gap:4px">
+      <span class="nav-horizon-count">5</span>
+      <span class="nav-horizon-arrow">▼</span>
+    </div>
+  </div>
+  <div class="nav-horizon-items">
     <a href="#ledger" data-system="S4" data-asd-panel="P-LEDGER" class="nav-item-core"><span class="nav-symbol">▤</span>路线与 BET</a>
     <a href="#next" data-system="S4,S5" data-asd-panel="P-NEXT" class="nav-item-core"><span class="nav-symbol">→</span>接下来做什么</a>
+    <a href="#arch" data-system="META" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">↕</span>体系流程</a>
+    <a href="#topology" data-system="META" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">☵</span>架构拓扑</a>
+    <a href="#atlas" data-system="S3" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">◇</span>架构与模型</a>
   </div>
 </div>
-<!-- Engineering Mode: Deep Audit -->
-<div class="nav-group" data-nav-group="engineering" id="nav-eng-group">
-  <div class="nav-section-title" id="nav-eng-header" onclick="toggleNavGroup(this)">
-    <span>深度工程与审计</span>
-    <span class="nav-group-toggle">▼</span>
+
+<!-- Horizon 3: Business & Scene System -->
+<div class="nav-group nav-horizon-group" data-nav-group="h-scenes" data-horizon="h-scenes">
+  <div class="nav-horizon-header" onclick="toggleNavGroup(this)">
+    <div class="nav-horizon-title"><span>🃏 场景与业务</span></div>
+    <div style="display:flex;align-items:center;gap:4px">
+      <span class="nav-horizon-count">4</span>
+      <span class="nav-horizon-arrow">▼</span>
+    </div>
   </div>
-  <div class="nav-group-items">
-    <a href="#topology" data-system="META" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">☵</span>架构拓扑</a>
-    <a href="#arch" data-system="META" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">↕</span>体系流程</a>
-    <a href="#atlas" data-system="S3" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">◇</span>架构与模型</a>
-    <a href="#capabilities" data-system="S7" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">▦</span>能力与 BOS</a>
-    <a href="#gov" data-system="S6" data-plane="CP-SEC" data-asd-panel="P-GOV" class="nav-item-engineering"><span class="nav-symbol">◇</span>恢复准入</a>
-    <a href="#swarm" data-system="S7" data-asd-panel="P-SWARM" class="nav-item-engineering"><span class="nav-symbol">↔</span>Agent 协同</a>
+  <div class="nav-horizon-items">
+    <a href="#scene-system" data-system="S2" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">🃏</span>场景系统</a>
+    <a href="#loops" data-system="S8" data-asd-panel="P-GOV" class="nav-item-engineering"><span class="nav-symbol">⟳</span>回路观测</a>
     <a href="#value" data-system="S8" data-asd-panel="P-VALUE" class="nav-item-engineering"><span class="nav-symbol">↗</span>价值验收</a>
     <a href="#metrics" data-system="S8" data-plane="CP-ECON" data-asd-panel="P-VALUE" class="nav-item-engineering"><span class="nav-symbol">📊</span>指标度量</a>
-    <a href="#health" data-system="S7" data-plane="CP-REL" data-asd-panel="P-GOV" class="nav-item-engineering"><span class="nav-symbol">🏥</span>健康诊断</a>
-    <a href="#loops" data-system="S8" data-asd-panel="P-GOV" class="nav-item-engineering"><span class="nav-symbol">⟳</span>回路观测</a>
-    <a href="#trace" data-system="S8" data-plane="CP-TEMP" data-asd-panel="P-SWARM" class="nav-item-engineering"><span class="nav-symbol">🔗</span>因果拓扑图谱</a>
   </div>
 </div>
-<!-- Engineering Mode: Knowledge & Ops -->
-<div class="nav-group" data-nav-group="knowledge" id="nav-know-group">
-  <div class="nav-section-title" onclick="toggleNavGroup(this)">
-    <span>知识与运维</span>
-    <span class="nav-group-toggle">▼</span>
+
+<!-- Horizon 4: Swarm & Collective Intelligence -->
+<div class="nav-group nav-horizon-group" data-nav-group="h-swarm" data-horizon="h-swarm">
+  <div class="nav-horizon-header" onclick="toggleNavGroup(this)">
+    <div class="nav-horizon-title"><span>🤖 蜂群与算力</span></div>
+    <div style="display:flex;align-items:center;gap:4px">
+      <span class="nav-horizon-count">3</span>
+      <span class="nav-horizon-arrow">▼</span>
+    </div>
   </div>
-  <div class="nav-group-items">
+  <div class="nav-horizon-items">
+    <a href="#swarm" data-system="S7" data-asd-panel="P-SWARM" class="nav-item-engineering"><span class="nav-symbol">↔</span>Agent 协同</a>
+    <a href="#trace" data-system="S8" data-plane="CP-TEMP" data-asd-panel="P-SWARM" class="nav-item-engineering"><span class="nav-symbol">🔗</span>因果拓扑图谱</a>
     <a href="#logs" data-system="S7" data-plane="CP-REL" data-asd-panel="P-SWARM" class="nav-item-engineering"><span class="nav-symbol">📋</span>事件日志</a>
+  </div>
+</div>
+
+<!-- Horizon 5: Governance & Defense Assets -->
+<div class="nav-group nav-horizon-group" data-nav-group="h-governance" data-horizon="h-governance">
+  <div class="nav-horizon-header" onclick="toggleNavGroup(this)">
+    <div class="nav-horizon-title"><span>🛡️ 治理与防御</span></div>
+    <div style="display:flex;align-items:center;gap:4px">
+      <span class="nav-horizon-count">10</span>
+      <span class="nav-horizon-arrow">▼</span>
+    </div>
+  </div>
+  <div class="nav-horizon-items">
+    <a href="#gov" data-system="S6" data-plane="CP-SEC" data-asd-panel="P-GOV" class="nav-item-engineering"><span class="nav-symbol">◇</span>恢复准入</a>
+    <a href="#health" data-system="S7" data-plane="CP-REL" data-asd-panel="P-GOV" class="nav-item-engineering"><span class="nav-symbol">🏥</span>健康诊断</a>
+    <a href="#mof-grid" data-system="META" data-asd-panel="P-ARCH" class="nav-item-core"><span class="nav-symbol">🛡️</span>MOF 元模型与约束</a>
+    <a href="#capabilities" data-system="S7" data-asd-panel="P-ARCH" class="nav-item-engineering"><span class="nav-symbol">▦</span>能力与 BOS</a>
     <a href="#know" data-system="S3" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">▧</span>文档知识</a>
     <a href="#knowledge-memory" data-system="S3" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">◈</span>知识记忆</a>
     <a href="#learning" data-system="S8" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">🧬</span>经验与结晶</a>
-    <a href="#scene-system" data-system="S2" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">🃏</span>场景系统</a>
     <a href="#skills-inventory" data-system="S7" data-asd-panel="P-KNOW" class="nav-item-engineering"><span class="nav-symbol">⚙</span>技能清单</a>
+    <a href="#ecosystem-map" data-system="META" data-asd-panel="P-ORIENT" class="nav-item-core"><span class="nav-symbol">🗺️</span>全域能力地图</a>
+    <a href="#panorama" data-system="S1,S2,S3,S4,S5,S6,S7,S8" data-asd-panel="P-ARCH" class="nav-item-core"><span class="nav-symbol">📐</span>白皮书指导（目标态）</a>
   </div>
 </div>
 </nav>
@@ -712,6 +980,21 @@ h1,h2,h3,p{margin-top:0}h1{font:38px/1.4 var(--display);margin-bottom:15px;lette
     <button class="btn" id="search-toggle" title="搜索 (Ctrl+K)">🔍</button>
 <button class="btn" id="view-toggle" title="视图定制">⚙️</button>
     <span class="chip neutral">总设计审阅中</span><span class="chip warn">定时采集 · 部分可见</span><button class="btn" id="theme-toggle">🌙 暗色</button><button class="btn" id="download">导出</button><button class="btn" id="print">打印</button><button class="btn" id="reload-page">重载</button>
+  </div>
+</div>
+<!-- Horizon Dock Capsule Bar (五大战略视界切换坞) -->
+<div class="horizon-dock-bar" id="horizon-dock-bar">
+  <div class="horizon-dock-label">
+    <span style="font-size:13px">🌐</span>
+    <span>战略视界坞</span>
+  </div>
+  <div class="horizon-dock-chips">
+    <button type="button" class="horizon-dock-btn active" id="btn-dock-all" onclick="switchHorizonFilter('all')">◎ 全部视界</button>
+    <button type="button" class="horizon-dock-btn" id="btn-dock-h-sovereign" onclick="switchHorizonFilter('h-sovereign')">👑 主权中心 (3)</button>
+    <button type="button" class="horizon-dock-btn" id="btn-dock-h-strategy" onclick="switchHorizonFilter('h-strategy')">🧭 战略路线 (5)</button>
+    <button type="button" class="horizon-dock-btn" id="btn-dock-h-scenes" onclick="switchHorizonFilter('h-scenes')">🃏 业务场景 (4)</button>
+    <button type="button" class="horizon-dock-btn" id="btn-dock-h-swarm" onclick="switchHorizonFilter('h-swarm')">🤖 蜂群算力 (3)</button>
+    <button type="button" class="horizon-dock-btn" id="btn-dock-h-governance" onclick="switchHorizonFilter('h-governance')">🛡️ 治理防御 (10)</button>
   </div>
 </div>
 <!-- Phase 1: Sovereign 4-Phase Temporal Focus Bar -->
@@ -5235,6 +5518,50 @@ setTimeout(checkForUpdates, 30000);
     </div>
   </div>
 </div>
+
+<!-- Universal Contextual Flyout Inspector Drawer (全息侧拉抽屉) -->
+<div class="contextual-inspector-backdrop" id="contextual-inspector-modal" style="display:none" onclick="if(event.target===this)closeEntityInspector()">
+  <div class="contextual-inspector-drawer">
+    <div class="inspector-head">
+      <div class="inspector-title-wrap">
+        <h3 id="inspector-entity-title">🔍 实体全息审视</h3>
+        <div id="inspector-entity-subtitle" class="small muted">所属视界 · 拓扑血缘 · 证据凭证</div>
+      </div>
+      <button class="auth-close-btn" onclick="closeEntityInspector()" aria-label="关闭抽屉">✕</button>
+    </div>
+    <div class="inspector-body" id="inspector-drawer-body">
+      <!-- 动态填充 -->
+    </div>
+    <div class="inspector-foot" id="inspector-drawer-foot">
+      <button class="btn" onclick="closeEntityInspector()">关闭 (Esc)</button>
+      <button class="btn btn-gold" id="inspector-btn-jump" onclick="jumpToFullEntity()">🚀 深入完整面板沉浸浏览</button>
+    </div>
+  </div>
+</div>
+
+<!-- Daily Sovereign Executive Briefing Modal (主权日结战报) -->
+<div class="sovereign-briefing-backdrop" id="sovereign-briefing-modal" style="display:none" onclick="if(event.target===this)closeSovereignBriefing()">
+  <div class="sovereign-briefing-modal">
+    <div class="briefing-head">
+      <div>
+        <h3 style="margin:0;font-size:18px;font-family:var(--display)">📜 Principal主权日结与价值战报</h3>
+        <div style="font-size:11.5px;opacity:.9;margin-top:2px">Sovereign Daily Executive Briefing & Value Ledger</div>
+      </div>
+      <button class="auth-close-btn" onclick="closeSovereignBriefing()" aria-label="关闭日结战报">✕</button>
+    </div>
+    <div class="briefing-body" id="briefing-modal-body">
+      <!-- 动态填充 -->
+    </div>
+    <div class="briefing-foot">
+      <span class="small muted" id="briefing-timestamp">生成于 --</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-gold" onclick="copyBriefingMarkdown()">📋 复制 Markdown 战报</button>
+        <button class="btn" onclick="closeSovereignBriefing()">完成</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="返回顶部">↑</button>
 </body>
 </html>
