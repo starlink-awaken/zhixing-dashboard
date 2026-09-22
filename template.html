@@ -1831,7 +1831,7 @@ window.D=D;
 if(!window.__zxLiveData) window.__zxLiveData=D;
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fileLink=p=>{if(location.protocol==='http:'){const doc=D.documents.find(d=>d.path===p);if(doc)return '/document?id='+encodeURIComponent(doc.document_id);if(p===D.envelope.path)return '/document?id=current-envelope';}return 'file://'+encodeURI(p).replace(/#/g,'%23').replace(/\?/g,'%3F');};
+const fileLink=p=>{if(location.protocol==='http:'){const docList = Array.isArray(D.documents) ? D.documents : (D.documents && Array.isArray(D.documents.documents) ? D.documents.documents : []);const doc=docList.find(d=>d.path===p);if(doc)return '/document?id='+encodeURIComponent(doc.document_id);if(p===(D.envelope&&D.envelope.path))return '/document?id=current-envelope';}return 'file://'+encodeURI(p).replace(/#/g,'%23').replace(/\?/g,'%3F');};
 const dt=x=>x?new Date(x).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'未观测';
 const chip=(s,t='')=>'<span class="chip '+t+'">'+esc(s)+'</span>';
 const p=D.portfolio, R=D.runtime||{};
@@ -2019,7 +2019,7 @@ const stageStateChip=function(m){
   return chip(m.state||'NO_DATA', 'neutral');
 };
 $('stages').innerHTML=D.roadmap.milestones.map(g=>'<div class="stage-row"><span class="stage-id">'+esc(g.id)+'</span><div><strong>'+esc(stageNames[g.id]||g.title||g.id)+'</strong><div class="stage-details">前置：'+esc((g.depends_on||[]).join(' + ')||'设计准备')+' · writer 上限 '+esc(g.writer_limit)+((g.gate_members&&g.gate_members.length)?' · 关卡 '+(g.gate_members.join(', ')):'')+'<details><summary>工作与退出条件</summary><ul>'+(g.candidate_bets||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><ul>'+(g.exit||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details></div></div>'+stageStateChip(g)+'</div>').join('');
-$('objectives').innerHTML=(p.objectives||[]).map(o=>'<div class="list"><h3>'+esc(o.id)+'</h3><p class="small">'+esc(o.statement)+'</p><p class="small muted">'+o.key_results.map(k=>esc(k.id)+'：'+esc(k.status)+'（Ledger 记录）').join('<br>')+'</p></div>').join('')+'<h3 class="gap">当前 Campaign</h3>'+(p.campaigns||[]).map(c=>'<p class="small"><b>'+esc(c.title)+'</b><br><span class="mono">'+esc(c.id)+'</span></p>').join('')+'<div class="source">KR proven 为现有台账值；本页未重演历史价值验收，不自动推广为全组合通过。</div>';
+$('objectives').innerHTML=(p.objectives||[]).map(o=>'<div class="list"><h3>'+esc(o.id)+'</h3><p class="small">'+esc(o.statement)+'</p><p class="small muted">'+(o.key_results||[]).map(k=>esc(k.id)+'：'+esc(k.status)+'（Ledger 记录）').join('<br>')+'</p></div>').join('')+'<h3 class="gap">当前 Campaign</h3>'+(p.campaigns||[]).map(c=>'<p class="small"><b>'+esc(c.title)+'</b><br><span class="mono">'+esc(c.id)+'</span></p>').join('')+'<div class="source">KR proven 为现有台账值；本页未重演历史价值验收，不自动推广为全组合通过。</div>';
 $('candidates').innerHTML=D.contract.first_materialization_wave.candidate_keys.map(x=>'<p class="small mono">'+esc(x)+'</p>').join('');
 const start=Date.parse(D.gantt.first_100_days.window.start),end=Date.parse(D.gantt.first_100_days.window.end);
 const sDate=new Date(start),eDate=new Date(end);
@@ -2051,8 +2051,9 @@ if (D.agents && D.agents.length) {
 }
 $('team-rows').innerHTML = teamRows.join('') || '<tr><td colspan="3" class="empty">无团队数据</td></tr>';
 $('roles').innerHTML=D.role_design.map(x=>'<article class="role"><h3>'+esc(x[0])+'</h3><p class="small">'+esc(x[1])+'</p><small>权限：'+esc(x[2])+'<br>约束：'+esc(x[3])+'</small></article>').join('');
-function documents(){const q=$('doc-search').value.trim().toLowerCase(),status=$('doc-status').value;const ds=D.documents.filter(d=>(!status||d.approval_state===status)&&(d.title+' '+d.document_id+' '+d.authority_scope).toLowerCase().includes(q));$('doc-count').textContent=ds.length+' / '+D.documents.length+' 份已登记文档；审阅状态来自 Documents registry';$('documents').innerHTML=ds.length?ds.map(d=>'<article class="doc"><a href="'+esc(fileLink(d.path))+'">'+esc(d.title)+'</a><div class="doc-id">'+esc(d.document_id)+'</div><div class="small muted">'+esc(d.owner)+'</div><div class="doc-tags">'+chip(d.approval_state,d.approval_state==='accepted'?'good':'neutral')+chip(d.exists?'本地文件存在':'路径缺失',d.exists?'neutral':'bad')+'</div><details><summary>来源与摘要</summary><div class="source">'+esc(d.path)+'<br><span class="mono">'+esc(d.sha256)+'</span></div></details></article>').join(''):'<div class="empty">没有匹配文档。试试“白皮书”“Agent”或“验收”。</div>'}
-$('doc-status').querySelector('option[value="accepted"]').textContent='已接受（'+D.documents.filter(d=>d.approval_state==='accepted').length+'）';
+function documents(){const allDocs = Array.isArray(D.documents) ? D.documents : (D.documents && Array.isArray(D.documents.documents) ? D.documents.documents : []);const q=$('doc-search').value.trim().toLowerCase(),status=$('doc-status').value;const ds=allDocs.filter(d=>(!status||d.approval_state===status)&&(d.title+' '+d.document_id+' '+d.authority_scope).toLowerCase().includes(q));$('doc-count').textContent=ds.length+' / '+allDocs.length+' 份已登记文档；审阅状态来自 Documents registry';$('documents').innerHTML=ds.length?ds.map(d=>'<article class="doc"><a href="'+esc(fileLink(d.path))+'">'+esc(d.title)+'</a><div class="doc-id">'+esc(d.document_id)+'</div><div class="small muted">'+esc(d.owner)+'</div><div class="doc-tags">'+chip(d.approval_state,d.approval_state==='accepted'?'good':'neutral')+chip(d.exists?'本地文件存在':'路径缺失',d.exists?'neutral':'bad')+'</div><details><summary>来源与摘要</summary><div class="source">'+esc(d.path)+'<br><span class="mono">'+esc(d.sha256)+'</span></div></details></article>').join(''):'<div class="empty">没有匹配文档。试试“白皮书”“Agent”或“验收”。</div>'}
+const docFilterList = Array.isArray(D.documents) ? D.documents : (D.documents && Array.isArray(D.documents.documents) ? D.documents.documents : []);
+$('doc-status').querySelector('option[value="accepted"]').textContent='已接受（'+docFilterList.filter(d=>d.approval_state==='accepted').length+'）';
 $('doc-search').oninput=documents;$('doc-status').onchange=documents;documents();
 $('actions').innerHTML=(D.next_actions||[]).map((x,i)=>'<li><span class="step-count">'+(i+1)+'</span><div><h3>'+esc(x.title||x.id||'法定行动')+'</h3><p class="small">'+esc(x.detail||x.gate||x.description||'')+'</p><span class="small muted">'+esc(x.owner||x.source||'OMO')+' · '+esc(x.state||'REQUIRED')+'</span></div></li>').join('');
 var terminalPublicationStates={MERGED:1,CLOSED:1,WITHDRAWN:1,REJECTED:1,SUPERSEDED:1};
@@ -2736,7 +2737,7 @@ function renderSwarmGalaxy(){
 
 function renderKnowledgeStats(){
   const el = $('knowledge-stats-viz'); if(!el) return;
-  const docs = D.documents || [];
+  const docs = Array.isArray(D.documents) ? D.documents : (D.documents && Array.isArray(D.documents.documents) ? D.documents.documents : []);
   const accepted = docs.filter(d => d.approval_state === 'accepted').length;
   const inReview = docs.filter(d => d.approval_state === 'in-review').length;
   const notReq = Math.max(0, docs.length - accepted - inReview);
