@@ -106,6 +106,126 @@ def safe_identifier(value):
     return value
 
 
+TERMINAL_PUBLICATION_STATES = frozenset({
+    "MERGED", "CLOSED", "WITHDRAWN", "REJECTED", "SUPERSEDED",
+})
+ACTIONABLE_PUBLICATION_VERIFICATION = "READY_FOR_OPERATION_SPECIFIC_HUMAN_AUTHORIZATION"
+
+
+def pending_publication_projection(pending):
+    """Project only actionable exact-commit publications without hiding history."""
+    source = pending if isinstance(pending, dict) else {}
+    items = source.get("items") if isinstance(source.get("items"), list) else []
+    actionable = []
+    terminal_count = 0
+    invalid_count = 0
+    for item in items:
+        if not isinstance(item, dict):
+            invalid_count += 1
+            continue
+        state = str(item.get("state") or "").upper()
+        verification = str(item.get("verification") or "").upper()
+        if state in TERMINAL_PUBLICATION_STATES:
+            terminal_count += 1
+        elif (
+            state not in ("", "UNKNOWN")
+            and verification == ACTIONABLE_PUBLICATION_VERIFICATION
+        ):
+            actionable.append(item)
+        else:
+            invalid_count += 1
+    projected = {
+        "schema": "pending-publication-projection/v2",
+        "available": bool(source),
+        "items": actionable,
+        "terminal_items_count": terminal_count,
+        "invalid_items_count": invalid_count,
+        "source_schema": source.get("schema"),
+        "source_manifest_sha256": source.get("manifest_sha256"),
+        "source_path": source.get("manifest_path"),
+        "checked_at": source.get("checked_at"),
+    }
+    return {key: value for key, value in projected.items() if value is not None}
+
+
+def actionable_publication_items(pending):
+    return pending_publication_projection(pending)["items"]
+
+
+def value_proof_readiness_payload(snapshot):
+    """Project v2-qualifying business value without counting legacy records."""
+    source = snapshot if isinstance(snapshot, dict) else {}
+    panel = source.get("panel_value") if isinstance(source.get("panel_value"), dict) else {}
+    validation = (
+        source.get("value_evidence_validation")
+        if isinstance(source.get("value_evidence_validation"), dict) else {}
+    )
+    samples = panel.get("samples") if isinstance(panel.get("samples"), dict) else {}
+    validation_ready = (
+        validation.get("ok") is True
+        and validation.get("available") is not False
+        and validation.get("schema") == "value-evidence-validation/v2"
+    )
+    qualifying = int(validation.get("qualifying") or 0) if validation_ready else 0
+    target = int(validation.get("target") or 30) if validation_ready else 30
+    thresholds = []
+    for item in (panel.get("thresholds") or []):
+        if not isinstance(item, dict):
+            continue
+        corrected = dict(item)
+        if corrected.get("key") == "samples":
+            corrected["current"] = qualifying
+            corrected["met"] = qualifying >= target
+            if not corrected["met"]:
+                corrected["gate"] = f"样本 {qualifying}/{target} 不足, 比率不可判定"
+            else:
+                corrected["gate"] = None
+        thresholds.append(corrected)
+    payload = {
+        "schema_version": "agent-value-proof-readiness/v2",
+        "available": True,
+        "authorization_mode": "single-user-loopback",
+        "read_only": True,
+        "instruction_capable": False,
+        "state": str(panel.get("state") or "UNKNOWN").upper(),
+        "state_reason": panel.get("state_reason") or [],
+        "samples": {
+            "records": int(samples.get("records") or 0),
+            "qualifying": qualifying,
+            "target": target,
+            "remaining": max(0, target - qualifying),
+            "v2_records": int(validation.get("v2_records") or 0),
+            "legacy_records": int(validation.get("legacy_records") or 0),
+            "legacy_qualifying": int(validation.get("legacy_qualifying") or 0),
+            "accepted": int(samples.get("accepted") or 0),
+            "adjudicated": int(samples.get("adjudicated") or 0),
+            "net_saved_seconds": int(samples.get("net_saved_seconds") or 0),
+        },
+        "revision_baseline": panel.get("revision_baseline"),
+        "thresholds": thresholds,
+        "validation": validation,
+        "operator_contract": {
+            "helper_path": "/Users/xiamingxing/.local/share/zhixing-dashboard/bin/value-operator.py",
+            "canonical_evidence": "/Users/xiamingxing/Workspace/.omo/_delivery/ingress/value-evidence.jsonl",
+            "baseline": "/Users/xiamingxing/Workspace/.omo/state/value-baselines/value-recorder-baseline-20260919-unique-exec.json",
+            "execution": "local operator CLI only; no HTTP write API",
+            "required_confirm": "--confirm-real-human-post-baseline",
+            "minimum_net_saved_seconds": 60,
+            "authority": "fresh receipt with matching deterministic digest and expiry",
+            "replay_identity": ["run_id", "scene_id", "decision_id"],
+        },
+        "evidence_rule": (
+            "Only post-baseline qualifying value-evidence/v2 records count; "
+            "legacy, synthetic, duplicate, and backfilled records are forbidden."
+        ),
+        "generated_at": source.get("generated_at")
+            or source.get("observed_at")
+            or utc_now(),
+        "generation_id": source.get("generation_id"),
+    }
+    return payload
+
+
 def safe_timestamp(record):
     for key in ("timestamp", "ts", "created_at", "occurred_at", "published_at", "attempted_at", "observed_at", "time", "at", "adjudicated_at", "event_at"):
         value = record.get(key)
@@ -1147,48 +1267,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif route.path == '/api/v1/agent/value-proof-readiness':
             try:
                 snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
-                panel = snapshot.get("panel_value") if isinstance(snapshot.get("panel_value"), dict) else {}
-                validation = snapshot.get("value_evidence_validation") if isinstance(snapshot.get("value_evidence_validation"), dict) else {}
-                samples = panel.get("samples") if isinstance(panel.get("samples"), dict) else {}
-                qualifying = int(samples.get("qualifying") or 0)
-                payload = {
-                    "schema_version": "agent-value-proof-readiness/v1",
-                    "authorization_mode": "single-user-loopback",
-                    "read_only": True,
-                    "instruction_capable": False,
-                    "state": str(panel.get("state") or "UNKNOWN").upper(),
-                    "state_reason": panel.get("state_reason") or [],
-                    "samples": {
-                        "records": int(samples.get("records") or 0),
-                        "qualifying": qualifying,
-                        "target": 30,
-                        "remaining": max(0, 30 - qualifying),
-                        "accepted": int(samples.get("accepted") or 0),
-                        "adjudicated": int(samples.get("adjudicated") or 0),
-                        "net_saved_seconds": int(samples.get("net_saved_seconds") or 0),
-                    },
-                    "revision_baseline": panel.get("revision_baseline"),
-                    "thresholds": panel.get("thresholds") or [],
-                    "validation": validation,
-                    "operator_contract": {
-                        "helper_path": "/Users/xiamingxing/.local/share/zhixing-dashboard/bin/value-operator.py",
-                        "canonical_evidence": "/Users/xiamingxing/Workspace/.omo/_delivery/ingress/value-evidence.jsonl",
-                        "baseline": "/Users/xiamingxing/Workspace/.omo/state/value-baselines/value-recorder-baseline-20260919-unique-exec.json",
-                        "execution": "local operator CLI only; no HTTP write API",
-                        "required_confirm": "--confirm-real-human-post-baseline",
-                        "minimum_net_saved_seconds": 60,
-                        "authority": "fresh receipt with matching deterministic digest and expiry",
-                        "replay_identity": ["run_id", "scene_id", "decision_id"],
-                    },
-                    "evidence_rule": (
-                        "Only post-baseline qualifying real-use records count; "
-                        "synthetic runs, duplicate projections, and backfill are forbidden."
-                    ),
-                    "generated_at": snapshot.get("generated_at")
-                        or snapshot.get("observed_at")
-                        or utc_now(),
-                    "generation_id": snapshot.get("generation_id"),
-                }
+                payload = value_proof_readiness_payload(snapshot)
                 self._json(200, payload)
             except (OSError, ValueError, TypeError) as exc:
                 self._json(503, {
@@ -1202,7 +1281,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
                 pending = snapshot.get("pending_publications") if isinstance(snapshot.get("pending_publications"), dict) else {}
                 claims = snapshot.get("claims_activation_request") if isinstance(snapshot.get("claims_activation_request"), dict) else {}
-                publication_items = pending.get("items") if isinstance(pending.get("items"), list) else []
+                publication_items = actionable_publication_items(pending)
                 publication_decisions = []
                 for item in publication_items:
                     if not isinstance(item, dict):
@@ -1231,6 +1310,77 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             f"one unique PR, and squash merge after required contexts pass."
                         ),
                     })
+                lifecycle_draft_path = SNAPSHOT_PATH.parent / "claims-observation" / "lifecycle-authorization-request-draft.json"
+                lifecycle_review_path = SNAPSHOT_PATH.parent / "claims-observation" / "lifecycle-authorization-review.md"
+                lifecycle_runbook_path = SNAPSHOT_PATH.parent / "claims-observation" / "lifecycle-execution-runbook.md"
+                lifecycle_gap_path = SNAPSHOT_PATH.parent / "claims-observation" / "authority-lifecycle-gap-audit.json"
+
+                def _sha256_file(path):
+                    digest = hashlib.sha256()
+                    with path.open("rb") as handle:
+                        for chunk in iter(lambda: handle.read(65536), b""):
+                            digest.update(chunk)
+                    return "sha256:" + digest.hexdigest()
+
+                lifecycle_artifacts = {}
+                for name, path in (
+                    ("draft", lifecycle_draft_path),
+                    ("review", lifecycle_review_path),
+                    ("runbook", lifecycle_runbook_path),
+                    ("gap_audit", lifecycle_gap_path),
+                ):
+                    try:
+                        lifecycle_artifacts[name] = {
+                            "available": path.is_file(),
+                            "path": str(path),
+                            "sha256": _sha256_file(path) if path.is_file() else None,
+                        }
+                    except OSError:
+                        lifecycle_artifacts[name] = {
+                            "available": False,
+                            "path": str(path),
+                            "sha256": None,
+                        }
+
+                lifecycle_decision = {
+                    "id": "claims-authority-lifecycle-evidence",
+                    "kind": "lifecycle_evidence_execution",
+                    "state": (
+                        "READY_FOR_OPERATION_SPECIFIC_HUMAN_APPROVAL"
+                        if lifecycle_artifacts["draft"]["available"]
+                        else "REQUEST_UNAVAILABLE"
+                    ),
+                    "execution": "NOT_EXECUTED",
+                    "activation": "SHADOW_ACTIVE",
+                    "authority_id": claims.get("authority_id") or "omo-claims-authority-r0",
+                    "binding": {
+                        "activation_receipt_digest": "sha256:96654eb9e03591b2b5da2cb89119997c9ec2c193755ae7c277b3a0ce7be1e5d3",
+                        "descriptor_digest": claims.get("descriptor_digest"),
+                        "authority_epoch": 1,
+                        "activation_state": "shadow-active",
+                    },
+                    "artifacts": lifecycle_artifacts,
+                    "required_fields": [
+                        "principal_decision_id",
+                        "decision_timestamp_utc",
+                        "decision_expires_at_utc",
+                        "human_verbatim_quote",
+                    ],
+                    "forbidden": [
+                        "force push",
+                        "--no-verify",
+                        "automatic retry after unknown outcome",
+                        "historical receipt mutation",
+                        "instruction capability enablement",
+                        "v2 promotion above shadow",
+                    ],
+                    "not_sufficient": [
+                        "general agent authorization",
+                        "observation samples alone",
+                        "dashboard status",
+                        "AI statement",
+                    ],
+                }
                 claims_live_state = str((snapshot.get("claims_authority") or {}).get("activation_state") or "").lower()
                 if not claims_live_state:
                     objective_items = (
@@ -1285,7 +1435,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     ],
                 }
                 payload = {
-                    "schema_version": "agent-authorization-desk/v1",
+                    "schema_version": "agent-authorization-desk/v2",
+                    "terminal_publications_count": pending_publication_projection(pending)["terminal_items_count"],
                     "authorization_mode": "single-user-loopback",
                     "read_only": True,
                     "instruction_capable": False,
@@ -1293,7 +1444,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         or snapshot.get("observed_at")
                         or utc_now(),
                     "generation_id": snapshot.get("generation_id"),
-                    "decisions": publication_decisions + [claims_decision],
+                    "decisions": publication_decisions + [claims_decision, lifecycle_decision],
                 }
                 self._json(200, payload)
             except (OSError, ValueError, TypeError) as exc:
@@ -1306,8 +1457,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif route.path == '/api/v1/agent/pending-authorizations':
             try:
                 snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                projection = pending_publication_projection(snapshot.get("pending_publications"))
                 payload = {
-                    "schema_version": "agent-pending-authorizations/v1",
+                    "schema_version": "agent-pending-authorizations/v2",
                     "authorization_mode": "single-user-loopback",
                     "read_only": True,
                     "instruction_capable": False,
@@ -1315,17 +1467,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         or snapshot.get("observed_at")
                         or utc_now(),
                     "generation_id": snapshot.get("generation_id"),
-                    "pending_publications": snapshot.get("pending_publications", {
-                        "schema": "pending-publication-projection/v1",
-                        "available": False,
-                        "items": [],
-                    }),
+                    "pending_publications": projection,
                     "rule": (
                         "Exact-commit operation-specific Human authorization is required before "
                         "tag, push, PR, or merge; technical readiness never implies authorization."
                     ),
-                    "manifest_sha256": (snapshot.get("pending_publications") or {}).get("manifest_sha256"),
-                    "checked_at": (snapshot.get("pending_publications") or {}).get("checked_at"),
+                    "manifest_sha256": projection.get("source_manifest_sha256"),
+                    "checked_at": projection.get("checked_at"),
                 }
                 self._json(200, payload)
             except (OSError, ValueError, TypeError) as exc:
