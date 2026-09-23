@@ -17,6 +17,7 @@ import stat
 from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlsplit
 
+from collectors.personal_value import project_panel_value
 from observatory_query import SnapshotStore, QueryError, integer, json_bytes
 
 
@@ -165,70 +166,73 @@ def actionable_publication_items(pending):
 
 
 def value_proof_readiness_payload(snapshot):
-    """Project v2-qualifying business value without counting legacy records."""
+    """Project business value solely from the OMO causal Event Ledger."""
     source = snapshot if isinstance(snapshot, dict) else {}
-    panel = source.get("panel_value") if isinstance(source.get("panel_value"), dict) else {}
-    validation = (
-        source.get("value_evidence_validation")
-        if isinstance(source.get("value_evidence_validation"), dict) else {}
+    previous_panel = (
+        source.get("panel_value") if isinstance(source.get("panel_value"), dict) else {}
     )
-    samples = panel.get("samples") if isinstance(panel.get("samples"), dict) else {}
-    validation_ready = (
-        validation.get("ok") is True
-        and validation.get("available") is not False
-        and validation.get("schema") == "value-evidence-validation/v2"
+    envelope = (
+        source.get("personal_value_truth")
+        if isinstance(source.get("personal_value_truth"), dict) else {}
     )
-    qualifying = int(validation.get("qualifying") or 0) if validation_ready else 0
-    target = int(validation.get("target") or 30) if validation_ready else 30
-    thresholds = []
-    for item in (panel.get("thresholds") or []):
-        if not isinstance(item, dict):
-            continue
-        corrected = dict(item)
-        if corrected.get("key") == "samples":
-            corrected["current"] = qualifying
-            corrected["met"] = qualifying >= target
-            if not corrected["met"]:
-                corrected["gate"] = f"样本 {qualifying}/{target} 不足, 比率不可判定"
-            else:
-                corrected["gate"] = None
-        thresholds.append(corrected)
+    truth = envelope.get("value_truth") if isinstance(envelope.get("value_truth"), dict) else {}
+    advisory_panel = previous_panel.get("advisory", previous_panel)
+    panel = project_panel_value(truth, advisory_panel)
+    metrics = truth.get("metrics") if isinstance(truth.get("metrics"), dict) else {}
+    weeks = [item for item in (metrics.get("weekly_samples") or []) if isinstance(item, dict)]
+    qualifying = panel["samples"]["qualifying"]
+    target = 30
+    truth_valid = (
+        envelope.get("available") is True
+        and truth.get("schema") == "value-truth-snapshot/v1"
+    )
+    personal_value = str((truth.get("truth_axes") or {}).get("personal_value") or "")
+    if not truth_valid:
+        state = "UNPROVABLE"
+        reasons = ["ledger_value_truth_unavailable"]
+        qualifying = 0
+    elif truth.get("status") == "proven" and personal_value == "passed":
+        state = "PROVEN"
+        reasons = []
+    elif truth.get("status") == "unprovable" or personal_value == "unprovable":
+        state = "UNPROVABLE"
+        reasons = [str(truth.get("reason") or "ledger_value_truth_unprovable")]
+    else:
+        state = "NOT_PROVEN"
+        reasons = [str(item) for item in (metrics.get("gate_gaps") or []) if item]
+    panel_samples = panel["samples"]
+    validation = source.get("value_evidence_validation") if isinstance(source.get("value_evidence_validation"), dict) else {}
     payload = {
-        "schema_version": "agent-value-proof-readiness/v2",
-        "available": True,
+        "schema_version": "agent-value-proof-readiness/v3",
+        "available": truth_valid,
         "authorization_mode": "single-user-loopback",
         "read_only": True,
         "instruction_capable": False,
-        "state": str(panel.get("state") or "UNKNOWN").upper(),
-        "state_reason": panel.get("state_reason") or [],
+        "state": state,
+        "state_reason": reasons,
         "samples": {
-            "records": int(samples.get("records") or 0),
+            "records": int(metrics.get("total_episodes") or 0) if truth_valid else 0,
             "qualifying": qualifying,
             "target": target,
             "remaining": max(0, target - qualifying),
-            "v2_records": int(validation.get("v2_records") or 0),
-            "legacy_records": int(validation.get("legacy_records") or 0),
-            "legacy_qualifying": int(validation.get("legacy_qualifying") or 0),
-            "accepted": int(samples.get("accepted") or 0),
-            "adjudicated": int(samples.get("adjudicated") or 0),
-            "net_saved_seconds": int(samples.get("net_saved_seconds") or 0),
+            "accepted": int(panel_samples.get("accepted") or 0),
+            "adjudicated": int(panel_samples.get("adjudicated") or 0),
+            "net_saved_seconds": int(panel_samples.get("net_saved_seconds") or 0),
         },
-        "revision_baseline": panel.get("revision_baseline"),
-        "thresholds": thresholds,
-        "validation": validation,
+        "thresholds": panel.get("thresholds") or [],
+        "value_truth": truth,
+        "advisory": {
+            "panel": panel.get("advisory") if isinstance(panel.get("advisory"), dict) else {},
+            "validation": validation,
+        },
         "operator_contract": {
-            "helper_path": "/Users/xiamingxing/.local/share/zhixing-dashboard/bin/value-operator.py",
-            "canonical_evidence": "/Users/xiamingxing/Workspace/.omo/_delivery/ingress/value-evidence.jsonl",
-            "baseline": "/Users/xiamingxing/Workspace/.omo/state/value-baselines/value-recorder-baseline-20260919-unique-exec.json",
-            "execution": "local operator CLI only; no HTTP write API",
-            "required_confirm": "--confirm-real-human-post-baseline",
-            "minimum_net_saved_seconds": 60,
-            "authority": "fresh receipt with matching deterministic digest and expiry",
-            "replay_identity": ["run_id", "scene_id", "decision_id"],
+            "canonical_source": "OMO causal Event Ledger",
+            "meter": "bin/bc-os/north_star_meter_v2.py",
+            "read_only": True,
         },
         "evidence_rule": (
-            "Only post-baseline qualifying value-evidence/v2 records count; "
-            "legacy, synthetic, duplicate, and backfilled records are forbidden."
+            "Only complete principal-bound Episodes validated from the OMO causal Event Ledger count; "
+            "legacy JSONL, attestations, synthetic runs, and backfills are advisory only."
         ),
         "generated_at": source.get("generated_at")
             or source.get("observed_at")
@@ -1237,9 +1241,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
                 objective = snapshot.get("objective_coverage") if isinstance(snapshot.get("objective_coverage"), dict) else {}
                 pending = snapshot.get("pending_publications") if isinstance(snapshot.get("pending_publications"), dict) else {}
-                panel_value = snapshot.get("panel_value") if isinstance(snapshot.get("panel_value"), dict) else {}
-                samples = panel_value.get("samples") if isinstance(panel_value.get("samples"), dict) else {}
-                qualifying = int(samples.get("qualifying") or 0)
+                value_readiness = value_proof_readiness_payload(snapshot)
                 payload = {
                     "schema_version": "agent-unified-brief/v1",
                     "authorization_mode": "single-user-loopback",
@@ -1270,24 +1272,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     },
                     "pending_publications": pending,
                     "reconciliation_candidates": snapshot.get("reconciliation_candidates", {}),
-                    "value_proof_readiness": {
-                        "state": str(panel_value.get("state") or "UNKNOWN").upper(),
-                        "samples": {
-                            "qualifying": qualifying,
-                            "target": 30,
-                            "remaining": max(0, 30 - qualifying),
-                        },
-                        "revision_baseline": panel_value.get("revision_baseline"),
-                        "thresholds": panel_value.get("thresholds") or [],
-                        "validation": snapshot.get("value_evidence_validation", {}),
-                        "operator_contract": {
-                            "helper_path": "/Users/xiamingxing/.local/share/zhixing-dashboard/bin/value-operator.py",
-                            "canonical_evidence": "/Users/xiamingxing/Workspace/.omo/_delivery/ingress/value-evidence.jsonl",
-                            "minimum_net_saved_seconds": 60,
-                            "required_confirm": "--confirm-real-human-post-baseline",
-                            "no_synthetic_backfill": True,
-                        },
-                    },
+                    "value_proof_readiness": value_readiness,
                     "read_interfaces": snapshot.get("agent_read_interfaces", {}),
                     "safety_boundaries": [
                         "OMO is the single control plane and dispatcher.",
