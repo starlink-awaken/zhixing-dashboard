@@ -8,18 +8,18 @@ import argparse
 import errno
 import gzip
 import hashlib
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
-from pathlib import Path
 import re
 import stat
 from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from collectors.personal_value import project_panel_value
-from observatory_query import SnapshotStore, QueryError, integer, json_bytes
-
+from observatory_query import QueryError, SnapshotStore, integer, json_bytes
+from runtime_paths import CODE_ROOT, STATE_ROOT
 
 DEFAULT_PORT = 43191
 DYNAMIC_HASH_ROUTE_SCRIPT = b"""<script>
@@ -65,11 +65,13 @@ MAX_DOCUMENT_BYTES = 1024 * 1024
 POLL_INTERVAL_SECONDS = 5
 SERVER_CODE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 QUERY_CODE_SHA256 = hashlib.sha256(Path(__file__).with_name('observatory_query.py').read_bytes()).hexdigest()
-REPO_DIST_PAGE = Path(__file__).resolve().parent / "dist" / "index.html"
-REPO_ROOT_PAGE = Path(__file__).resolve().parent / "index.html"
+REPO_DIST_PAGE = STATE_ROOT / "dist" / "index.html"
+REPO_ROOT_PAGE = STATE_ROOT / "index.html"
 LEGACY_DOC_PAGE = Path(" /Users/<user>/Documents/<library>/40-验收与运营/Agent体系全景总览-2026-09-08.html")
 
 def resolve_default_page_path() -> Path:
+    if STATE_ROOT != CODE_ROOT:
+        return REPO_DIST_PAGE
     if REPO_DIST_PAGE.is_file():
         return REPO_DIST_PAGE
     if REPO_ROOT_PAGE.is_file():
@@ -77,7 +79,7 @@ def resolve_default_page_path() -> Path:
     return LEGACY_DOC_PAGE
 
 PAGE_PATH = resolve_default_page_path()
-SNAPSHOT_PATH = Path(" /Users/<user>/.local/share/zhixing-dashboard/current.json")
+SNAPSHOT_PATH = STATE_ROOT / "current.json"
 RUNTIME_AGENT_BRIEF = Path(" /Users/<user>/Workspace/runtime/dashboard/agent-brief.json")
 RUNTIME_DATA_JSON = Path(" /Users/<user>/Workspace/runtime/dashboard/data.json")
 DOCUMENT_ROOT = Path(" /Users/<user>/ Documents/<library>")
@@ -92,7 +94,7 @@ DEFAULT_SOURCES = {
     "swarm_conflicts": Path(" /Users/<user>/Workspace/.omo/_delivery/swarm-conflicts/events.jsonl"),
     "workflow_mesh": Path(" /Users/<user>/Workspace/.omo/_knowledge/workflow-mesh/events.jsonl"),
     "workflows_workspace": Path(" /Users/<user>/Workspace/.omo/_delivery/agent-workflows/events.jsonl"),
-    "dashboard_refresh": Path(" /Users/<user>/.local/share/zhixing-dashboard/refresh.jsonl"),
+    "dashboard_refresh": STATE_ROOT / "refresh.jsonl",
     "workflows_recovery": Path(" /Users/<user>/agents/codex-agent-os-recovery/attempts/readiness-20260908-01/ws/.omo/_delivery/agent-workflows/events.jsonl"),
 }
 ALIASES = {
@@ -927,7 +929,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self._json(400, {"error": "unexpected_query"})
                     return
             try:
-                target_page_path = REPO_DIST_PAGE if REPO_DIST_PAGE.is_file() else getattr(self.server, "page_path", resolve_default_page_path())
+                target_page_path = getattr(self.server, "page_path", resolve_default_page_path())
                 descriptor = os.open(target_page_path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0))
                 with os.fdopen(descriptor, "rb") as stream:
                     if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
@@ -1023,9 +1025,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             import time
             try:
                 snapshot_candidates = [
-                    Path(__file__).resolve().parent / "dist/current.json",
                     getattr(self.server, "snapshot_path", None),
-                    SNAPSHOT_PATH,
+                    STATE_ROOT / "dist/current.json",
                 ]
                 active_snap_file = None
                 for c in snapshot_candidates:
@@ -1569,8 +1570,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # panorama_cache.json only when it is not older than CURRENT.
             try:
                 import json as _json
-                from pathlib import Path as _Path
                 from datetime import datetime as _dt
+                from pathlib import Path as _Path
 
                 def _parse_ts(value):
                     if not isinstance(value, str) or not value:
@@ -1581,11 +1582,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         return None
 
                 snap_candidates = [
-                    _Path(__file__).resolve().parent / "dist/current.json",
-                    _Path(__file__).resolve().parent / "current.json",
+                    _Path(self.server.snapshot_path),
+                    _Path(STATE_ROOT) / "dist/current.json",
                 ]
                 snap_path = next((p for p in snap_candidates if p.exists()), None)
-                cache_path = _Path(__file__).resolve().parent / "panorama_cache.json"
+                cache_path = _Path(STATE_ROOT) / "panorama_cache.json"
                 if snap_path and snap_path.exists():
                     full = _json.loads(snap_path.read_text())
                     embed = {
@@ -1623,8 +1624,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # Lightweight endpoint for incremental refresh - returns only essential data
             try:
                 candidates = [
-                    Path(__file__).resolve().parent / "dist/current.json",
-                    Path(__file__).resolve().parent / "current.json",
+                    Path(self.server.snapshot_path),
+                    STATE_ROOT / "dist/current.json",
                 ]
                 snap_path = next((p for p in candidates if p.exists()), None)
                 if snap_path and snap_path.exists():
