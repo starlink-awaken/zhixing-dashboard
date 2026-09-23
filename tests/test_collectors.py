@@ -283,8 +283,75 @@ class TestOrchestrator(unittest.TestCase):
         self.assertEqual(data["source_states"]["source_a"]["status"], "OK")
         self.assertEqual(data["source_states"]["source_b"]["status"], "UNAVAILABLE")
         self.assertEqual(data["source_states"]["source_b"]["error"], "timeout")
-        self.assertEqual(data["source_states"]["source_a"]["status"], "OK")
-        self.assertEqual(data["source_states"]["source_b"]["status"], "UNAVAILABLE")
+
+    def test_orchestrator_promotes_only_ledger_bound_panel_value(self):
+        """A stale legacy panel cannot survive a successful Ledger projection."""
+        from orchestrator import RefreshOrchestrator
+        orch = RefreshOrchestrator()
+        previous = {
+            "panel_value": {
+                "state": "proven",
+                "samples": {"records": 30, "qualifying": 30},
+            }
+        }
+        canonical_panel = {
+            "schema": "panel-value/v2",
+            "state": "not_proven",
+            "samples": {"records": 0, "qualifying": 0},
+        }
+        results = [(
+            "personal_value_truth",
+            {
+                "available": True,
+                "value_truth": {"schema": "value-truth-snapshot/v1"},
+                "panel_value": canonical_panel,
+            },
+            None,
+        )]
+
+        data = orch.merge_results(previous, results)
+
+        self.assertEqual(data["panel_value"]["state"], "not_proven")
+        self.assertEqual(data["panel_value"]["samples"]["qualifying"], 0)
+        self.assertEqual(
+            data["panel_value"]["advisory"]["samples"]["qualifying"], 30
+        )
+        self.assertEqual(data["personal_value_truth"]["value_truth"]["schema"], "value-truth-snapshot/v1")
+
+    def test_personal_value_collector_error_overwrites_stale_truth(self):
+        """A timeout cannot leave the previous authoritative-looking value behind."""
+        from orchestrator import RefreshOrchestrator
+
+        orch = RefreshOrchestrator()
+        previous = {
+            "personal_value_truth": {
+                "available": True,
+                "value_truth": {
+                    "schema": "value-truth-snapshot/v1",
+                    "status": "proven",
+                    "truth_axes": {"personal_value": "passed"},
+                    "metrics": {"total_episodes": 30, "weekly_samples": []},
+                },
+            },
+            "panel_value": {
+                "state": "proven",
+                "samples": {"records": 30, "qualifying": 30},
+            },
+        }
+
+        data = orch.merge_results(
+            previous,
+            [("personal_value_truth", None, "collector timeout")],
+        )
+
+        self.assertFalse(data["personal_value_truth"]["available"])
+        self.assertFalse(data["live_sources"]["personal_value_truth"]["available"])
+        self.assertEqual(data["personal_value_truth"]["reason"], "collector timeout")
+        self.assertEqual(data["panel_value"]["state"], "unprovable")
+        self.assertEqual(data["panel_value"]["samples"]["qualifying"], 0)
+        self.assertEqual(
+            data["panel_value"]["advisory"]["samples"]["qualifying"], 30
+        )
 
 
 if __name__ == "__main__":

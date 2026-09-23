@@ -44,6 +44,7 @@ import collectors.documents  # noqa: F401
 import collectors.catalog  # noqa: F401
 import collectors.strategy  # noqa: F401
 import collectors.agent_brief  # noqa: F401
+import collectors.personal_value as personal_value
 
 
 # Paths
@@ -106,12 +107,44 @@ class RefreshOrchestrator:
         observed_at = now()
 
         for name, value, error in results:
+            if name == "personal_value_truth" and (error or value is None):
+                value = personal_value.unavailable_projection(
+                    str(error or "collector returned no value")
+                )
+                values[name] = value
+                data[name] = value
+                previous_panel = data.get("panel_value")
+                advisory = (
+                    previous_panel.get("advisory", previous_panel)
+                    if isinstance(previous_panel, dict)
+                    else {}
+                )
+                data["panel_value"] = personal_value.project_panel_value(
+                    value.get("value_truth"), advisory
+                )
+
             if error or value is None:
                 states[name] = {"status": "UNAVAILABLE", "error": error, "observed_at": observed_at}
             else:
                 states[name] = {"status": "OK", "observed_at": observed_at}
                 values[name] = value
                 data[name] = value
+
+                # The Ledger-bound collector owns the canonical value panel.
+                # Preserve the previous JSONL panel only inside the explicit
+                # advisory envelope; it must never survive as gate truth.
+                if name == "personal_value_truth" and isinstance(value, dict):
+                    panel = value.get("panel_value")
+                    if isinstance(panel, dict):
+                        previous_panel = data.get("panel_value")
+                        advisory = (
+                            previous_panel.get("advisory", previous_panel)
+                            if isinstance(previous_panel, dict)
+                            else {}
+                        )
+                        data["panel_value"] = personal_value.project_panel_value(
+                            value.get("value_truth"), advisory
+                        )
 
         data["generated_at"] = observed_at
         return data
