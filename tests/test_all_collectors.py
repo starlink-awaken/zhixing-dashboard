@@ -154,6 +154,22 @@ class TestAgentBriefCollector(unittest.TestCase):
         self.assertFalse(c.validate({"next_actions": []}))
 
 
+class TestPersonalValueCollector(unittest.TestCase):
+    def test_name(self):
+        from collectors.personal_value import PersonalValueCollector
+        self.assertEqual(PersonalValueCollector().name, "personal_value_truth")
+
+    def test_validate(self):
+        from collectors.personal_value import PersonalValueCollector
+        c = PersonalValueCollector()
+        self.assertTrue(c.validate({
+            "schema": "zhixing-personal-value-projection/v1",
+            "value_truth": {},
+            "panel_value": {},
+        }))
+        self.assertFalse(c.validate({"value_truth": {}}))
+
+
 class TestRegistryAllRegistered(unittest.TestCase):
     """Verify all 15 collectors are registered."""
 
@@ -165,6 +181,7 @@ class TestRegistryAllRegistered(unittest.TestCase):
             "orca", "multica", "ruflo", "reference_cell",
             "environment_evidence", "documents", "catalog", "strategy", "compute",
             "agent_brief",
+            "personal_value_truth",
         ]
         for name in expected:
             self.assertIn(name, names, f"Collector '{name}' not registered")
