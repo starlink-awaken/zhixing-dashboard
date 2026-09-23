@@ -27,6 +27,7 @@ sys.path.insert(0, str(APP))
 from collectors.base import DataCollector, CollectionError
 from collectors.registry import CollectorRegistry, get_registry, COLLECTORS
 from models.schema import validate_data
+from runtime_paths import CODE_ROOT, STATE_ROOT, legacy_doc_publication_enabled
 
 # Import all collectors to trigger registration
 import collectors.portfolio  # noqa: F401
@@ -48,12 +49,16 @@ import collectors.personal_value as personal_value
 
 
 # Paths
-APP = Path(__file__).resolve().parent
-DIST_DIR = APP / "dist"
-CURRENT = APP / "current.json"
+APP = CODE_ROOT
+DIST_DIR = STATE_ROOT / "dist"
+CURRENT = STATE_ROOT / "current.json"
 SEED = APP / "seed.json"
-PAGE = APP / "index.html"
-REFRESH_LOCK = APP / "refresh.lock"
+PAGE = STATE_ROOT / "index.html"
+REFRESH_LOCK = STATE_ROOT / "refresh.lock"
+LEGACY_DOC_PAGE = Path(
+    " /Users/<user>/Documents/<library>/"
+    "40-验收与运营/Agent体系全景总览-2026-09-08.html"
+)
 
 log = logging.getLogger("orchestrator")
 
@@ -223,11 +228,11 @@ class RefreshOrchestrator:
         target_page = page_path or PAGE
         target_page.write_text(html, encoding="utf-8")
 
-        # 3. Dual-write to legacy documentation path if present
-        legacy_doc_page = Path(" /Users/<user>/Documents/<library>/40-验收与运营/Agent体系全景总览-2026-09-08.html")
-        if legacy_doc_page.parent.is_dir():
+        # 3. Legacy publication is an explicit operator capability, never an
+        # implicit side effect of a normal refresh.
+        if legacy_doc_publication_enabled() and LEGACY_DOC_PAGE.parent.is_dir():
             try:
-                legacy_doc_page.write_text(html, encoding="utf-8")
+                LEGACY_DOC_PAGE.write_text(html, encoding="utf-8")
             except Exception as exc:
                 log.warning("Could not sync to legacy doc page: %s", exc)
 
