@@ -199,7 +199,9 @@ class PersonalValueCollector(DataCollector):
         workspace_root: Path | None = None,
         principal_id: str | None = None,
         expected_revision: str | None = None,
+        **collector_options: object,
     ):
+        super().__init__(**collector_options)
         configured_code = os.environ.get("PANORAMA_CODE_ROOT")
         self.code_root = code_root or (
             Path(configured_code).resolve() if configured_code else None
