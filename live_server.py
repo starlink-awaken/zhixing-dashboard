@@ -1106,7 +1106,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         elif route.path == '/api/v1/agent/objective-coverage':
             try:
-                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                snapshot = json.loads(self.server.snapshot_path.read_text(encoding="utf-8"))
                 payload = {
                     "schema_version": "agent-objective-coverage/v1",
                     "authorization_mode": "single-user-loopback",
@@ -1138,7 +1138,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         elif route.path == '/api/v1/agent/strategic-gaps':
             try:
-                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                snapshot = json.loads(self.server.snapshot_path.read_text(encoding="utf-8"))
                 strategic = snapshot.get("strategic") if isinstance(snapshot.get("strategic"), dict) else {}
                 trace = strategic.get("trace") if isinstance(strategic.get("trace"), dict) else {}
                 gaps = trace.get("gaps") if isinstance(trace.get("gaps"), list) else []
@@ -1238,7 +1238,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         elif route.path == '/api/v1/agent/brief':
             try:
-                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                snapshot = json.loads(self.server.snapshot_path.read_text(encoding="utf-8"))
                 objective = snapshot.get("objective_coverage") if isinstance(snapshot.get("objective_coverage"), dict) else {}
                 pending = snapshot.get("pending_publications") if isinstance(snapshot.get("pending_publications"), dict) else {}
                 value_readiness = value_proof_readiness_payload(snapshot)
@@ -1317,7 +1317,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         elif route.path == '/api/v1/agent/value-proof-readiness':
             try:
-                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                snapshot = json.loads(self.server.snapshot_path.read_text(encoding="utf-8"))
                 payload = value_proof_readiness_payload(snapshot)
                 self._json(200, payload)
             except (OSError, ValueError, TypeError) as exc:
@@ -1329,7 +1329,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         elif route.path == '/api/v1/agent/authorization-desk':
             try:
-                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                snapshot = json.loads(self.server.snapshot_path.read_text(encoding="utf-8"))
                 pending = snapshot.get("pending_publications") if isinstance(snapshot.get("pending_publications"), dict) else {}
                 claims = snapshot.get("claims_activation_request") if isinstance(snapshot.get("claims_activation_request"), dict) else {}
                 publication_items = actionable_publication_items(pending)
@@ -1361,10 +1361,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             f"one unique PR, and squash merge after required contexts pass."
                         ),
                     })
-                lifecycle_draft_path = SNAPSHOT_PATH.parent / "claims-observation" / "lifecycle-authorization-request-draft.json"
-                lifecycle_review_path = SNAPSHOT_PATH.parent / "claims-observation" / "lifecycle-authorization-review.md"
-                lifecycle_runbook_path = SNAPSHOT_PATH.parent / "claims-observation" / "lifecycle-execution-runbook.md"
-                lifecycle_gap_path = SNAPSHOT_PATH.parent / "claims-observation" / "authority-lifecycle-gap-audit.json"
+                lifecycle_draft_path = self.server.snapshot_path.parent / "claims-observation" / "lifecycle-authorization-request-draft.json"
+                lifecycle_review_path = self.server.snapshot_path.parent / "claims-observation" / "lifecycle-authorization-review.md"
+                lifecycle_runbook_path = self.server.snapshot_path.parent / "claims-observation" / "lifecycle-execution-runbook.md"
+                lifecycle_gap_path = self.server.snapshot_path.parent / "claims-observation" / "authority-lifecycle-gap-audit.json"
 
                 def _sha256_file(path):
                     digest = hashlib.sha256()
@@ -1507,7 +1507,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         elif route.path == '/api/v1/agent/pending-authorizations':
             try:
-                snapshot = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+                snapshot = json.loads(self.server.snapshot_path.read_text(encoding="utf-8"))
                 projection = pending_publication_projection(snapshot.get("pending_publications"))
                 payload = {
                     "schema_version": "agent-pending-authorizations/v2",
