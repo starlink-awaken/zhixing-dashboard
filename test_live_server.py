@@ -145,6 +145,48 @@ class LiveServerContract(unittest.TestCase):
         self.assertNotIn("Access-Control-Allow-Origin", headers)
         self.assertEqual(headers["Cache-Control"], "no-store")
 
+    def test_value_endpoints_use_the_injected_snapshot_path(self):
+        """A clean deployment must not silently read the legacy global snapshot."""
+        self.registry.write_text(json.dumps({
+            "generated_at": "2026-09-23T20:00:00Z",
+            "panel_value": {
+                "state": "proven",
+                "samples": {"records": 32, "qualifying": 32},
+            },
+            "personal_value_truth": {
+                "available": True,
+                "value_truth": {
+                    "schema": "value-truth-snapshot/v1",
+                    "status": "not_ready",
+                    "truth_axes": {"personal_value": "not_ready"},
+                    "metrics": {
+                        "total_episodes": 0,
+                        "weekly_samples": [],
+                        "gate_gaps": ["no_episodes_observed"],
+                    },
+                },
+            },
+        }), encoding="utf-8")
+        self.start_server()
+
+        for route in (
+            "/api/v1/agent/value-proof-readiness",
+            "/api/v1/agent/brief",
+        ):
+            with self.subTest(route=route):
+                status, _, body = self.request(route)
+                self.assertEqual(status, 200)
+                payload = json.loads(body)
+                readiness = (
+                    payload["value_proof_readiness"]
+                    if route.endswith("/brief")
+                    else payload
+                )
+                self.assertTrue(readiness["available"])
+                self.assertEqual(readiness["state"], "NOT_PROVEN")
+                self.assertEqual(readiness["samples"]["qualifying"], 0)
+                self.assertEqual(readiness["samples"]["remaining"], 30)
+
     def test_server_rejects_cross_origin_null_origin_and_host_rebinding(self):
         self.start_server()
         for headers in [{"Origin": "https://attacker.example"}, {"Origin": "null"},
@@ -296,4 +338,3 @@ class LiveServerContract(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
