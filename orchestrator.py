@@ -132,6 +132,7 @@ class RefreshOrchestrator:
             if error or value is None:
                 state = {"status": "UNAVAILABLE", "error": error, "observed_at": observed_at}
                 if previous_state.get("last_success_at"):
+                    state["status"] = "STALE_UNAVAILABLE"
                     state["last_success_at"] = previous_state["last_success_at"]
                 states[name] = state
             else:
