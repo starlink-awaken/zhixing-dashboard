@@ -1,13 +1,15 @@
 """Contract tests use only temporary logs and an ephemeral loopback listener."""
+import hashlib
 import importlib.util
 import json
-from pathlib import Path
+import subprocess
 import tempfile
 import threading
 import unittest
-from urllib.request import Request, urlopen
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from urllib.error import HTTPError
-
+from urllib.request import Request, urlopen
 
 MODULE_PATH = Path(__file__).with_name("live_server.py")
 
@@ -119,6 +121,201 @@ class LiveServerContract(unittest.TestCase):
         self.origin = "http://127.0.0.1:" + str(server.server_port)
         return server
 
+    def test_dashboard_code_identity_hashes_the_full_clean_git_tree(self):
+        code_root = self.root / "dashboard-code"
+        code_root.mkdir()
+        for name in ("live_server.py", "observatory_query.py", "runtime_paths.py"):
+            (code_root / name).write_bytes((Path(self.mod.__file__).parent / name).read_bytes())
+        (code_root / "tracked-static.txt").write_text("bound\n", encoding="utf-8")
+        subprocess.run(["git", "init", "-q", code_root], check=True)
+        subprocess.run(["git", "-C", code_root, "config", "user.email", "test@example.invalid"], check=True)
+        subprocess.run(["git", "-C", code_root, "config", "user.name", "test"], check=True)
+        subprocess.run(["git", "-C", code_root, "add", "."], check=True)
+        subprocess.run(["git", "-C", code_root, "commit", "-qm", "fixture"], check=True)
+
+        identity = self.mod.resolve_dashboard_code_identity(code_root)
+        tree_listing = subprocess.run(
+            ["git", "-C", code_root, "ls-tree", "-r", "--full-tree", "HEAD"],
+            check=True,
+            capture_output=True,
+        ).stdout
+        self.assertEqual(identity["tree_sha256"], hashlib.sha256(tree_listing).hexdigest())
+        self.assertEqual(identity["code_bundle_sha256"], self.mod.CODE_BUNDLE_SHA256)
+
+        (code_root / "tracked-static.txt").write_text("drift\n", encoding="utf-8")
+        with self.assertRaisesRegex(self.mod.ProjectionStateError, "CODE_DRIFT"):
+            self.mod.resolve_dashboard_code_identity(code_root)
+
+    def write_projection_revision(
+        self,
+        *,
+        revision_id="a" * 64,
+        data=None,
+        brief=None,
+        generated_at=None,
+        fresh_until=None,
+    ):
+        now = datetime.now(timezone.utc)
+        generated_at = generated_at or now.isoformat().replace("+00:00", "Z")
+        fresh_until = fresh_until or (now + timedelta(minutes=10)).isoformat().replace("+00:00", "Z")
+        state_root = self.root / "projection-state"
+        revision_root = state_root / "revisions" / revision_id
+        revision_root.mkdir(parents=True, exist_ok=True)
+        data_payload = dict(data or {"generation_id": revision_id})
+        data_payload.setdefault(
+            "recent_events",
+            {
+                "events": [{"ts": "2026-09-08T01:00:00Z", "event": "bound-event", "source": "test"}],
+                "events_all": [{"ts": "2026-09-08T01:00:00Z", "event": "bound-event", "source": "test"}],
+                "sources": [{"name": "test", "window_count": 1, "total_count": 1}],
+            },
+        )
+        data_payload.setdefault(
+            "personal_value_truth",
+            {
+                "available": True,
+                "event_ledger_sha256": "4" * 64,
+                "value_truth": {
+                    "schema": "value-truth-snapshot/v1",
+                    "status": "not_ready",
+                    "truth_axes": {"personal_value": "not_ready"},
+                    "metrics": {"total_episodes": 0, "weekly_samples": []},
+                },
+            },
+        )
+        brief_payload = dict(
+            brief or {"generated_at": "2026-09-23T23:00:00Z"}
+        )
+        brief_authority = dict(
+            brief_payload.get("authority")
+            if isinstance(brief_payload.get("authority"), dict)
+            else {}
+        )
+        brief_authority.setdefault(
+            "value_proof_readiness",
+            {
+                "schema": "ledger-bound-value-proof-readiness/v1",
+                "status": "NOT_PROVEN",
+                "available": True,
+                "source": "value-truth-snapshot/v1",
+                "event_ledger_sha256": "4" * 64,
+                "samples_total": 0,
+                "qualifying_samples": 0,
+                "target_samples": 30,
+                "remaining_samples": 30,
+                "qualifying_weeks": 0,
+                "target_weeks": 4,
+                "legacy_metrics_excluded": True,
+            },
+        )
+        brief_payload["authority"] = brief_authority
+        artifacts = {
+            "page": ("index.html", b"<!doctype html><title>revision page</title>"),
+            "data": (
+                "data.json",
+                json.dumps(data_payload).encode(),
+            ),
+            "agent_brief": (
+                "agent-brief.json",
+                json.dumps(brief_payload).encode(),
+            ),
+        }
+        manifest_artifacts = {}
+        for name, (filename, body) in artifacts.items():
+            (revision_root / filename).write_bytes(body)
+            manifest_artifacts[name] = {
+                "filename": filename,
+                "sha256": hashlib.sha256(body).hexdigest(),
+            }
+        manifest = {
+            "schema_version": "zhixing-projection-manifest/v1",
+            "revision_id": revision_id,
+            "generated_at": generated_at,
+            "fresh_until": fresh_until,
+            "producer": {
+                "root_oid": "c" * 40,
+                "root_tree_sha256": "8" * 64,
+                "omo_gitlink_oid": "e" * 40,
+                "ecos_gitlink_oid": "a" * 40,
+                "collector_sha256": "d" * 64,
+                "value_meter_sha256": "9" * 64,
+                "process_identity": "sha256:" + "f" * 64,
+            },
+            "dashboard": {
+                "code_oid": "b" * 40,
+                "tree_sha256": "6" * 64,
+                "code_bundle_sha256": self.mod.CODE_BUNDLE_SHA256,
+            },
+            "state_root": {
+                "identity": "sha256:" + hashlib.sha256(
+                    str(state_root.resolve()).encode("utf-8")
+                ).hexdigest(),
+            },
+            "contracts": {
+                "pointer": "zhixing-projection-pointer/v1",
+                "manifest": "zhixing-projection-manifest/v1",
+                "reader": "zhixing-dashboard-revision-reader/v1",
+            },
+            "source_hashes": {
+                "claims_store_sha256": "1" * 64,
+                "claims_high_water_sha256": "2" * 64,
+                "claims_witness_sha256": "3" * 64,
+                "event_ledger_sha256": "4" * 64,
+            },
+            "claims": {
+                "sequence": 2,
+                "last_receipt": "sha256:" + "5" * 64,
+                "activation": "shadow-active",
+                "effective_authority": "v1",
+                "instruction_capable": False,
+            },
+            "artifacts": manifest_artifacts,
+        }
+        manifest_body = json.dumps(manifest, sort_keys=True).encode()
+        (revision_root / "manifest.json").write_bytes(manifest_body)
+        pointer = {
+            "schema_version": "zhixing-projection-pointer/v1",
+            "revision_id": revision_id,
+            "manifest_sha256": hashlib.sha256(manifest_body).hexdigest(),
+        }
+        (state_root / "current-revision.json").write_text(
+            json.dumps(pointer), encoding="utf-8"
+        )
+        return state_root, revision_root
+
+    def start_projection_server(
+        self,
+        state_root,
+        *,
+        bind_code_identity=True,
+        dashboard_code_oid=None,
+        dashboard_code_sha256=None,
+    ):
+        self.write_events({"ts": "2026-09-08T01:00:00Z", "event": "test-event"})
+        server = self.mod.make_server(
+            port=0,
+            projection_state_root=state_root,
+            dashboard_code_oid=(
+                dashboard_code_oid
+                if dashboard_code_oid is not None
+                else ("b" * 40 if bind_code_identity else "")
+            ),
+            dashboard_code_sha256=(
+                dashboard_code_sha256
+                if dashboard_code_sha256 is not None
+                else (self.mod.CODE_BUNDLE_SHA256 if bind_code_identity else "")
+            ),
+            dashboard_tree_sha256=("6" * 64 if bind_code_identity else ""),
+            sources={"test": self.log},
+            document_root=self.documents_root,
+        )
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.origin = "http://127.0.0.1:" + str(server.server_port)
+        return server
+
     def request(self, path, headers=None, method="GET"):
         request = Request(self.origin + path, headers=headers or {}, method=method)
         try:
@@ -137,13 +334,377 @@ class LiveServerContract(unittest.TestCase):
         code, _, body = self.request("/health")
         self.assertEqual(code, 200)
         health = json.loads(body)
-        self.assertTrue(health["read_only"])
+        self.assertFalse(health["read_only"])
         self.assertEqual(health["service"], "zhixing-dashboard-live")
         code, headers, body = self.request("/api/logs?source=test&limit=1", {"Origin": self.origin})
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(body)["events"][0]["event"], "test-event")
         self.assertNotIn("Access-Control-Allow-Origin", headers)
         self.assertEqual(headers["Cache-Control"], "no-store")
+
+    def test_projection_routes_and_health_share_one_bound_revision(self):
+        state_root, _ = self.write_projection_revision(
+            data={"generation_id": "bound-generation", "panel_value": {"state": "not_proven"}},
+            brief={
+                "generated_at": "2026-09-23T23:00:00Z",
+                "authority": {"binding": "bound"},
+            },
+        )
+        self.start_projection_server(state_root)
+
+        self.assertIn(b"revision page", self.request("/")[2])
+        self.assertEqual(json.loads(self.request("/data.json")[2])["generation_id"], "bound-generation")
+        self.assertEqual(
+            json.loads(self.request("/api/logs?source=test&limit=1")[2])["events"][0]["event"],
+            "bound-event",
+        )
+        brief = json.loads(self.request("/agent-brief.json")[2])
+        self.assertEqual(brief["authority"]["binding"], "bound")
+        self.assertEqual(
+            brief["authority"]["value_proof_readiness"]["event_ledger_sha256"],
+            "4" * 64,
+        )
+        health = json.loads(self.request("/health")[2])
+        self.assertTrue(health["read_only"])
+        self.assertEqual(health["projection_status"], "BOUND_FRESH")
+        self.assertEqual(health["state_revision"], "a" * 64)
+        self.assertEqual(health["producer_root_oid"], "c" * 40)
+        self.assertEqual(health["producer_omo_gitlink_oid"], "e" * 40)
+        self.assertEqual(health["producer_ecos_gitlink_oid"], "a" * 40)
+        self.assertEqual(health["claims_sequence"], 2)
+        self.assertEqual(health["claims_last_receipt"], "sha256:" + "5" * 64)
+        self.assertFalse(health["claims_instruction_capable"])
+        self.assertEqual(health["dashboard_code_oid"], "b" * 40)
+        self.assertFalse(health["code_drift"])
+
+    def test_projection_mode_rejects_every_post_operation(self):
+        state_root, _ = self.write_projection_revision()
+        self.start_projection_server(state_root)
+
+        for operation in (
+            "copilot/ask",
+            "proposals/submit",
+            "proposals/adjudicate",
+            "health/auto-heal",
+            "health/execute-heal",
+            "bos/invoke",
+            "loops/step",
+        ):
+            with self.subTest(operation=operation):
+                status, _, body = self.request(
+                    "/api/v1/" + operation,
+                    {"Origin": self.origin, "Content-Type": "application/json"},
+                    method="POST",
+                )
+                self.assertEqual(status, 405)
+                self.assertEqual(json.loads(body)["error"], "read_only_get_only")
+
+    def test_unbound_code_identity_is_visible_as_drift(self):
+        state_root, _ = self.write_projection_revision()
+        self.start_projection_server(state_root, bind_code_identity=False)
+
+        health = json.loads(self.request("/health")[2])
+        self.assertEqual(health["projection_status"], "IDENTITY_UNBOUND")
+        self.assertIsNone(health["dashboard_code_oid"])
+        self.assertTrue(health["code_drift"])
+
+        status, _, body = self.request("/data.json")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_identity_unbound")
+
+    def test_invalid_code_identity_is_not_echoed_by_health(self):
+        state_root, _ = self.write_projection_revision()
+        self.start_projection_server(
+            state_root,
+            dashboard_code_oid="not-an-oid-secret",
+            dashboard_code_sha256="sk-sensitive-environment-value",
+        )
+
+        body = self.request("/health")[2]
+        health = json.loads(body)
+        self.assertIsNone(health["dashboard_code_oid"])
+        self.assertIsNone(health["expected_dashboard_code_sha256"])
+        self.assertTrue(health["code_drift"])
+        self.assertNotIn(b"sensitive-environment-value", body)
+
+    def test_manifest_requires_dashboard_code_binding(self):
+        state_root, revision_root = self.write_projection_revision()
+        manifest_path = revision_root / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        del manifest["dashboard"]
+        manifest_body = json.dumps(manifest, sort_keys=True).encode()
+        manifest_path.write_bytes(manifest_body)
+        pointer_path = state_root / "current-revision.json"
+        pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
+        pointer["manifest_sha256"] = hashlib.sha256(manifest_body).hexdigest()
+        pointer_path.write_text(json.dumps(pointer), encoding="utf-8")
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/data.json")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_manifest_invalid")
+
+    def test_dashboard_code_oid_mismatch_fails_closed(self):
+        state_root, _ = self.write_projection_revision()
+        self.start_projection_server(state_root, dashboard_code_oid="f" * 40)
+
+        health = json.loads(self.request("/health")[2])
+        self.assertEqual(health["projection_status"], "CODE_DRIFT")
+        self.assertTrue(health["code_drift"])
+        status, _, body = self.request("/data.json")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_code_drift")
+
+    def test_missing_projection_pointer_fails_closed(self):
+        state_root = self.root / "empty-projection-state"
+        state_root.mkdir()
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/data.json")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_pointer_unavailable")
+        health = json.loads(self.request("/health")[2])
+        self.assertEqual(health["projection_status"], "POINTER_UNAVAILABLE")
+        self.assertTrue(health["code_drift"])
+
+    def test_event_stream_reports_and_follows_bound_revision_without_fake_metrics(self):
+        state_root, _ = self.write_projection_revision(
+            revision_id="a" * 64,
+            data={"generation_id": "first"},
+        )
+        self.start_projection_server(state_root)
+
+        with urlopen(self.origin + "/events/stream", timeout=4) as response:
+            self.assertEqual(response.readline().decode().strip(), "event: connected")
+            initial = json.loads(response.readline().decode().removeprefix("data: "))
+            self.assertEqual(initial["state_revision"], "a" * 64)
+            self.assertEqual(initial["generation_id"], "first")
+            self.assertNotIn("vram_usage", initial)
+            self.assertNotIn("active_loops", initial)
+
+            self.write_projection_revision(
+                revision_id="e" * 64,
+                data={"generation_id": "second"},
+            )
+            response.readline()
+            self.assertEqual(response.readline().decode().strip(), "event: snapshot_updated")
+            updated = json.loads(response.readline().decode().removeprefix("data: "))
+            self.assertEqual(updated["state_revision"], "e" * 64)
+            self.assertEqual(updated["generation_id"], "second")
+
+    def test_event_stream_reports_stale_after_revision_revalidation_fails(self):
+        state_root, _ = self.write_projection_revision(data={"generation_id": "first"})
+        server = self.start_projection_server(state_root)
+        original_revision = server.projection_revision()
+        calls = 0
+
+        def stale_after_initial_binding():
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                return original_revision
+            raise self.mod.ProjectionStateError("STALE", "projection_stale")
+
+        server.projection_revision = stale_after_initial_binding
+
+        with urlopen(self.origin + "/events/stream", timeout=6) as response:
+            self.assertEqual(response.readline().decode().strip(), "event: connected")
+            response.readline()
+            response.readline()
+            self.assertEqual(response.readline().decode().strip(), "event: pulse")
+            pulse = json.loads(response.readline().decode().removeprefix("data: "))
+            self.assertEqual(pulse["status"], "STALE")
+            self.assertEqual(pulse["error"], "projection_stale")
+
+    def test_pointer_switch_is_observed_without_restart(self):
+        state_root, _ = self.write_projection_revision(
+            revision_id="a" * 64,
+            data={"generation_id": "first"},
+        )
+        self.start_projection_server(state_root)
+        self.assertEqual(json.loads(self.request("/data.json")[2])["generation_id"], "first")
+
+        self.write_projection_revision(
+            revision_id="e" * 64,
+            data={"generation_id": "second"},
+        )
+        self.assertEqual(json.loads(self.request("/data.json")[2])["generation_id"], "second")
+        self.assertEqual(json.loads(self.request("/health")[2])["state_revision"], "e" * 64)
+
+    def test_one_request_never_validates_one_revision_and_serves_another(self):
+        state_root, _ = self.write_projection_revision(
+            revision_id="a" * 64,
+            data={"generation_id": "first"},
+        )
+        server = self.start_projection_server(state_root)
+        original_load = server.projection_store.load
+        calls = 0
+
+        def switch_pointer_after_first_load(*, require_fresh=True):
+            nonlocal calls
+            revision = original_load(require_fresh=require_fresh)
+            calls += 1
+            if calls == 1:
+                self.write_projection_revision(
+                    revision_id="e" * 64,
+                    data={"generation_id": "second"},
+                )
+            return revision
+
+        server.projection_store.load = switch_pointer_after_first_load
+
+        status, _, body = self.request("/data.json")
+
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["generation_id"], "first")
+        self.assertEqual(calls, 1)
+
+    def test_request_serves_the_exact_bytes_validated_before_path_replacement(self):
+        state_root, revision_root = self.write_projection_revision(
+            revision_id="a" * 64,
+            data={"generation_id": "validated"},
+        )
+        server = self.start_projection_server(state_root)
+        original_load = server.projection_store.load
+        calls = 0
+
+        def replace_artifact_after_first_load(*, require_fresh=True):
+            nonlocal calls
+            revision = original_load(require_fresh=require_fresh)
+            calls += 1
+            if calls == 1:
+                (revision_root / "data.json").write_text(
+                    json.dumps({"generation_id": "replaced"}), encoding="utf-8"
+                )
+            return revision
+
+        server.projection_store.load = replace_artifact_after_first_load
+
+        status, _, body = self.request("/data.json")
+
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["generation_id"], "validated")
+        self.assertEqual(calls, 1)
+
+    def test_tampered_artifact_fails_closed_and_health_names_reason(self):
+        state_root, revision_root = self.write_projection_revision()
+        (revision_root / "data.json").write_text('{"tampered": true}', encoding="utf-8")
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/data.json")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_artifact_hash_mismatch")
+        health = json.loads(self.request("/health")[2])
+        self.assertEqual(health["projection_status"], "ARTIFACT_HASH_MISMATCH")
+
+    def test_value_truth_must_match_manifest_event_ledger_digest(self):
+        state_root, _ = self.write_projection_revision(data={
+            "generation_id": "mismatched-value-ledger",
+            "personal_value_truth": {
+                "available": True,
+                "event_ledger_sha256": "9" * 64,
+                "value_truth": {
+                    "schema": "value-truth-snapshot/v1",
+                    "status": "not_ready",
+                },
+            },
+        })
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/api/v1/value/metrics")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_source_drift")
+        health = json.loads(self.request("/health")[2])
+        self.assertEqual(health["projection_status"], "SOURCE_DRIFT")
+        self.assertTrue(health["code_drift"])
+
+    def test_agent_brief_value_readiness_must_equal_data_truth(self):
+        contradictory = {
+            "schema": "ledger-bound-value-proof-readiness/v1",
+            "status": "PROVEN",
+            "available": True,
+            "source": "value-truth-snapshot/v1",
+            "event_ledger_sha256": "4" * 64,
+            "samples_total": 30,
+            "qualifying_samples": 30,
+            "target_samples": 30,
+            "remaining_samples": 0,
+            "qualifying_weeks": 4,
+            "target_weeks": 4,
+            "legacy_metrics_excluded": True,
+        }
+        state_root, _ = self.write_projection_revision(
+            brief={
+                "generated_at": "2026-09-23T23:00:00Z",
+                "authority": {"value_proof_readiness": contradictory},
+            }
+        )
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/agent-brief.json")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_source_drift")
+
+    def test_symlink_artifact_is_rejected_even_when_target_hash_matches(self):
+        state_root, revision_root = self.write_projection_revision()
+        data_path = revision_root / "data.json"
+        target = self.root / "outside-data.json"
+        target.write_bytes(data_path.read_bytes())
+        data_path.unlink()
+        data_path.symlink_to(target)
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/data.json")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_artifact_unavailable")
+
+    def test_invalid_pointer_revision_cannot_escape_state_root(self):
+        state_root, _ = self.write_projection_revision()
+        pointer_path = state_root / "current-revision.json"
+        pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
+        pointer["revision_id"] = "../outside"
+        pointer_path.write_text(json.dumps(pointer), encoding="utf-8")
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/data.json")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_pointer_invalid")
+
+    def test_stale_revision_fails_closed(self):
+        state_root, _ = self.write_projection_revision(
+            generated_at="2019-01-01T00:00:00Z",
+            fresh_until="2019-01-01T00:10:00Z",
+        )
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/agent-brief.json")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_stale")
+        health = json.loads(self.request("/health")[2])
+        self.assertEqual(health["projection_status"], "STALE")
+        self.assertEqual(health["state_revision"], "a" * 64)
+        self.assertEqual(health["producer_root_oid"], "c" * 40)
+        self.assertTrue(health["code_drift"])
+
+    def test_excessive_freshness_window_is_not_accepted(self):
+        state_root, revision_root = self.write_projection_revision()
+        manifest_path = revision_root / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        generated = datetime.fromisoformat(manifest["generated_at"].replace("Z", "+00:00"))
+        manifest["fresh_until"] = (generated + timedelta(hours=1)).isoformat().replace(
+            "+00:00", "Z"
+        )
+        manifest_body = json.dumps(manifest, sort_keys=True).encode()
+        manifest_path.write_bytes(manifest_body)
+        pointer_path = state_root / "current-revision.json"
+        pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
+        pointer["manifest_sha256"] = hashlib.sha256(manifest_body).hexdigest()
+        pointer_path.write_text(json.dumps(pointer), encoding="utf-8")
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/data.json")
+        self.assertEqual(status, 503)
+        self.assertEqual(json.loads(body)["error"], "projection_manifest_invalid")
 
     def test_value_endpoints_use_the_injected_snapshot_path(self):
         """A clean deployment must not silently read the legacy global snapshot."""
@@ -155,6 +716,7 @@ class LiveServerContract(unittest.TestCase):
             },
             "personal_value_truth": {
                 "available": True,
+                "event_ledger_sha256": "4" * 64,
                 "value_truth": {
                     "schema": "value-truth-snapshot/v1",
                     "status": "not_ready",
@@ -186,6 +748,38 @@ class LiveServerContract(unittest.TestCase):
                 self.assertEqual(readiness["state"], "NOT_PROVEN")
                 self.assertEqual(readiness["samples"]["qualifying"], 0)
                 self.assertEqual(readiness["samples"]["remaining"], 30)
+
+    def test_projection_value_metrics_are_revision_bound_and_exclude_legacy_totals(self):
+        state_root, _ = self.write_projection_revision(data={
+            "generated_at": "2026-09-24T00:00:00Z",
+            "personal_value_truth": {
+                "available": True,
+                "event_ledger_sha256": "4" * 64,
+                "value_truth": {
+                    "schema": "value-truth-snapshot/v1",
+                    "status": "not_ready",
+                    "truth_axes": {"personal_value": "not_ready"},
+                    "metrics": {
+                        "total_episodes": 0,
+                        "weekly_samples": [],
+                        "gate_gaps": ["no_episodes_observed"],
+                    },
+                },
+            },
+        })
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/api/v1/value/metrics")
+        self.assertEqual(status, 200)
+        payload = json.loads(body)
+        self.assertEqual(payload["value_proof_readiness"]["state"], "NOT_PROVEN")
+        self.assertEqual(payload["value_proof_readiness"]["samples"]["qualifying"], 0)
+        self.assertEqual(payload["value_proof_readiness"]["samples"]["remaining"], 30)
+        self.assertEqual(payload["state_revision"], "a" * 64)
+        self.assertEqual(payload["event_ledger_sha256"], "4" * 64)
+        self.assertTrue(payload["legacy_metrics_excluded"])
+        self.assertNotIn("north_star_v3", payload)
+        self.assertNotIn("evidence_summary", payload)
 
     def test_server_rejects_cross_origin_null_origin_and_host_rebinding(self):
         self.start_server()
@@ -227,8 +821,59 @@ class LiveServerContract(unittest.TestCase):
         status, headers, body = self.request("/document?id=ZX-DOC-TEST-001")
         self.assertEqual(status, 200)
         self.assertEqual(headers["Content-Type"], "text/plain; charset=utf-8")
+        self.assertEqual(headers["X-Observer-Read-Mode"], "legacy-unpinned")
         self.assertEqual(body.decode(), "# 文档\n已登记。")
         self.assertEqual(self.request("/document?id=current-envelope")[2], envelope.read_bytes())
+
+    def test_projection_document_reports_revision_bound_read_mode(self):
+        document = self.documents_root / "design.md"
+        document.write_text("# 修订绑定文档\n", encoding="utf-8")
+        state_root, _ = self.write_projection_revision(
+            data={
+                "generation_id": "bound-generation",
+                "documents": [
+                    {
+                        "document_id": "ZX-DOC-BOUND-001",
+                        "path": str(document),
+                        "sha256": hashlib.sha256(document.read_bytes()).hexdigest(),
+                    }
+                ],
+            }
+        )
+        self.start_projection_server(state_root)
+
+        status, headers, body = self.request("/document?id=ZX-DOC-BOUND-001")
+
+        self.assertEqual(status, 200)
+        self.assertEqual(body.decode(), "# 修订绑定文档\n")
+        self.assertEqual(headers["X-Observer-Read-Mode"], "revision-bound")
+
+    def test_projection_document_requires_and_verifies_registered_digest(self):
+        document = self.documents_root / "design.md"
+        document.write_text("# 原始内容\n", encoding="utf-8")
+        state_root, _ = self.write_projection_revision(
+            data={
+                "generation_id": "bound-generation",
+                "documents": [
+                    {"document_id": "missing-digest", "path": str(document)},
+                    {
+                        "document_id": "content-drift",
+                        "path": str(document),
+                        "sha256": hashlib.sha256(document.read_bytes()).hexdigest(),
+                    },
+                ],
+            }
+        )
+        self.start_projection_server(state_root)
+
+        status, _, body = self.request("/document?id=missing-digest")
+        self.assertEqual(status, 409)
+        self.assertEqual(json.loads(body)["error"], "document_digest_unbound")
+
+        document.write_text("# 已被改写\n", encoding="utf-8")
+        status, _, body = self.request("/document?id=content-drift")
+        self.assertEqual(status, 409)
+        self.assertEqual(json.loads(body)["error"], "document_digest_mismatch")
 
     def test_original_html_document_cannot_execute(self):
         document = self.documents_root / "original.html"
