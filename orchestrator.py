@@ -112,6 +112,7 @@ class RefreshOrchestrator:
         observed_at = now()
 
         for name, value, error in results:
+            previous_state = states.get(name) if isinstance(states.get(name), dict) else {}
             if name == "personal_value_truth" and (error or value is None):
                 value = personal_value.unavailable_projection(
                     str(error or "collector returned no value")
@@ -129,9 +130,16 @@ class RefreshOrchestrator:
                 )
 
             if error or value is None:
-                states[name] = {"status": "UNAVAILABLE", "error": error, "observed_at": observed_at}
+                state = {"status": "UNAVAILABLE", "error": error, "observed_at": observed_at}
+                if previous_state.get("last_success_at"):
+                    state["last_success_at"] = previous_state["last_success_at"]
+                states[name] = state
             else:
-                states[name] = {"status": "OK", "observed_at": observed_at}
+                states[name] = {
+                    "status": "OK",
+                    "observed_at": observed_at,
+                    "last_success_at": observed_at,
+                }
                 values[name] = value
                 data[name] = value
 
