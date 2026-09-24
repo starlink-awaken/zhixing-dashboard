@@ -284,6 +284,24 @@ class TestOrchestrator(unittest.TestCase):
         self.assertEqual(data["source_states"]["source_b"]["status"], "UNAVAILABLE")
         self.assertEqual(data["source_states"]["source_b"]["error"], "timeout")
 
+    def test_orchestrator_tracks_last_success_without_erasing_it_on_failure(self):
+        """Freshness consumers retain the last proven successful observation."""
+        from orchestrator import RefreshOrchestrator
+
+        orch = RefreshOrchestrator()
+        succeeded = orch.merge_results({}, [("source_a", {"key": "value"}, None)])
+        last_success = succeeded["source_states"]["source_a"]["last_success_at"]
+        successful_observation = succeeded["source_states"]["source_a"]["observed_at"]
+
+        failed = orch.merge_results(succeeded, [("source_a", None, "timeout")])
+
+        self.assertEqual(successful_observation, last_success)
+        self.assertEqual(
+            failed["source_states"]["source_a"]["last_success_at"],
+            last_success,
+        )
+        self.assertEqual(failed["source_states"]["source_a"]["status"], "UNAVAILABLE")
+
     def test_orchestrator_promotes_only_ledger_bound_panel_value(self):
         """A stale legacy panel cannot survive a successful Ledger projection."""
         from orchestrator import RefreshOrchestrator
