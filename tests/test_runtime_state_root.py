@@ -124,3 +124,25 @@ def test_state_root_inside_code_tree_fails_closed():
 
     assert result.returncode != 0
     assert "must be outside the dashboard code root" in result.stderr
+
+
+def test_projection_paths_are_owned_by_the_external_state_root(tmp_path):
+    state_root = tmp_path / "state"
+    result = _run_python(
+        """
+import json
+import runtime_paths
+
+print(json.dumps({
+    "pointer": str(runtime_paths.PROJECTION_POINTER),
+    "revisions": str(runtime_paths.PROJECTION_REVISIONS),
+}))
+""",
+        state_root=state_root,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {
+        "pointer": str(state_root / "current-revision.json"),
+        "revisions": str(state_root / "revisions"),
+    }
