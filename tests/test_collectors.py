@@ -300,7 +300,22 @@ class TestOrchestrator(unittest.TestCase):
             failed["source_states"]["source_a"]["last_success_at"],
             last_success,
         )
-        self.assertEqual(failed["source_states"]["source_a"]["status"], "UNAVAILABLE")
+        self.assertEqual(
+            failed["source_states"]["source_a"]["status"],
+            "STALE_UNAVAILABLE",
+        )
+
+    def test_orchestrator_failure_without_prior_success_is_unavailable(self):
+        """A source without successful evidence remains fail-closed."""
+        from orchestrator import RefreshOrchestrator
+
+        data = RefreshOrchestrator().merge_results(
+            {},
+            [("source_a", None, "timeout")],
+        )
+
+        self.assertEqual(data["source_states"]["source_a"]["status"], "UNAVAILABLE")
+        self.assertNotIn("last_success_at", data["source_states"]["source_a"])
 
     def test_orchestrator_promotes_only_ledger_bound_panel_value(self):
         """A stale legacy panel cannot survive a successful Ledger projection."""
