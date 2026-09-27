@@ -32,8 +32,129 @@ from runtime_paths import (
     ProjectionRevisionStore,
     ProjectionStateError,
 )
+import subprocess
+import threading
+import time
+from http.client import HTTPConnection, HTTPException
+import yaml as _yaml
 
 DEFAULT_PORT = 43191
+AETHERFORGE_PROXY = os.environ.get("ZHIXING_AI_PROXY", "http://127.0.0.1:9290")
+
+# ── 算力端点: 缓存 / 限流 / 模型白名单 ──────────────────────
+_compute_cache: dict = {"live": None, "live_until": 0.0, "models_whitelist": None,
+                        "whitelist_until": 0.0, "gateway_key": None, "gateway_key_until": 0.0}
+_compute_lock = threading.Lock()
+_infer_calls: dict = {}  # client_ip -> [timestamp, ...]
+_INFER_RPM = 6
+_INFER_TTL = 60.0
+_WHITELIST_TTL = 60.0
+_GATEWAY_KEY_TTL = 300.0
+_COMPUTE_LIVE_TTL = 10.0
+
+
+def _aictl_compute(t: float = 10.0) -> dict | None:
+    """跑 aictl compute 并解析 JSON; 失败返回 None。"""
+    try:
+        r = subprocess.run(["aictl", "compute"], capture_output=True, text=True, timeout=t)
+        if r.returncode != 0:
+            return None
+        return json.loads(r.stdout)
+    except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError):
+        return None
+
+
+def _omlxc_json(cmd: list[str], t: float = 5.0):
+    """跑 omlxc 子命令并解析 JSON; 失败返回 None（不抛）。"""
+    try:
+        r = subprocess.run(["omlxc", *cmd, "--json"], capture_output=True, text=True, timeout=t)
+        if r.returncode != 0:
+            return None
+        return json.loads(r.stdout)
+    except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError):
+        return None
+
+
+def _get_gateway_key():
+    """取 AetherForge Bearer key（与 aetherforge-gw-guard 同路径：Keychain）。"""
+    now = time.monotonic()
+    with _compute_lock:
+        k = _compute_cache["gateway_key"]
+        if k and now < _compute_cache["gateway_key_until"]:
+            return k
+    try:
+        r = subprocess.run(["security", "find-generic-password", "-s", "aetherforge-gateway", "-w"],
+                           capture_output=True, text=True, timeout=5)
+        if r.returncode != 0 or not r.stdout.strip():
+            return None
+        key = r.stdout.strip()
+    except (subprocess.TimeoutExpired, OSError):
+        return None
+    with _compute_lock:
+        _compute_cache["gateway_key"] = key
+        _compute_cache["gateway_key_until"] = now + _GATEWAY_KEY_TTL
+    return key
+
+
+def _get_models_whitelist():
+    """从 omlxc models list 取 loaded 模型 id 白名单; 失败返回 None。"""
+    now = time.monotonic()
+    with _compute_lock:
+        w = _compute_cache["models_whitelist"]
+        if w is not None and now < _compute_cache["whitelist_until"]:
+            return w
+    data = _omlxc_json(["models", "list"], t=8.0)
+    if not data or "data" not in data:
+        return None
+    items = data["data"].get("items") or []
+    ids = [it["id"] for it in items if it.get("loaded") and it.get("id")]
+    with _compute_lock:
+        _compute_cache["models_whitelist"] = ids
+        _compute_cache["whitelist_until"] = now + _WHITELIST_TTL
+    return ids
+
+
+def _acquire_infer_slot(client_ip: str):
+    """令牌桶: 每 IP 每 _INFER_TTL 秒 _INFER_RPM 次; 成功返回 True。"""
+    now = time.monotonic()
+    with _compute_lock:
+        ts = _infer_calls.get(client_ip, [])
+        ts = [x for x in ts if now - x < _INFER_TTL]
+        _infer_calls[client_ip] = ts
+        if len(ts) >= _INFER_RPM:
+            return False
+        ts.append(now)
+        return True
+
+
+def _call_aetherforge(model: str, system_prompt: str, user_prompt: str, max_tokens: int):
+    """调用 AetherForge OpenAI 兼容代理; 返回 (ok, output_or_error, usage_dict)。"""
+    key = _get_gateway_key()
+    if not key:
+        return False, "gateway_key_unavailable", None
+    body = json.dumps({"model": model,
+                       "messages": [{"role": "system", "content": system_prompt},
+                                   {"role": "user", "content": user_prompt}],
+                       "max_tokens": max_tokens, "stream": False}).encode("utf-8")
+    u = urlsplit(AETHERFORGE_PROXY)
+    try:
+        conn = HTTPConnection(u.hostname, u.port, timeout=120)
+        conn.request("POST", "/v1/chat/completions", body=body,
+                     headers={"Content-Type": "application/json",
+                              "Authorization": f"Bearer {key}"})
+        resp = conn.getresponse()
+        raw = resp.read().decode("utf-8", "replace")
+        if resp.status != 200:
+            return False, f"upstream_{resp.status}", None
+        data = json.loads(raw)
+        choice = (data.get("choices") or [{}])[0]
+        msg = choice.get("message") or {}
+        output = msg.get("content")
+        if output is None:
+            return False, "upstream_no_content", None
+        return True, output.strip(), data.get("usage")
+    except (HTTPException, OSError, json.JSONDecodeError) as exc:
+        return False, f"upstream_error:{type(exc).__name__}", None
 DYNAMIC_HASH_ROUTE_SCRIPT = b"""<script>
 (function () {
   function routeDynamicHash() {
@@ -231,6 +352,275 @@ def pending_publication_projection(pending):
 
 def actionable_publication_items(pending):
     return pending_publication_projection(pending)["items"]
+
+
+# ── 居民执行环境状态端点 ────────────────────────────────────
+def _resolve_workspace() -> Path:
+    """定位 Workspace 根 (含 .omo/_truth). 兼容 launchd / 直接运行 / 模块导入."""
+    base = Path(__file__).resolve().parent
+    for p in [base, *base.parents]:
+        if (p / ".omo" / "_truth").is_dir():
+            return p
+    env = os.environ.get("ZHIXING_WORKSPACE")
+    if env and (Path(env) / ".omo").is_dir():
+        return Path(env)
+    return Path.home() / "Workspace"
+
+
+_WORKSPACE = _resolve_workspace()
+_RESIDENT_DIR = _WORKSPACE / ".omo" / "_delivery" / "resident-orchestrator"
+_HARNESS_RUNS_DIR = _WORKSPACE / ".omo" / "_delivery" / "harness-runs"
+_PID_FILE = _RESIDENT_DIR / "daemon.pid"
+_WATERMARKS_DIR = _RESIDENT_DIR / "watermarks"
+_HEARTBEAT_JSONL = _WORKSPACE / ".omo" / "state" / "resident-heartbeat.jsonl"
+_MONITOR_JSONL = _WORKSPACE / ".omo" / "state" / "resident-monitor.jsonl"
+_RECEIPTS_JSONL = _RESIDENT_DIR / "receipts.jsonl"
+_DAEMON_LOG = _RESIDENT_DIR / "daemon.log"
+# 5 个 resident role → 对应 watermark / projector 文件
+_ROLE_WATERMARKS = {
+    "sediment": "resident-sediment",
+    "decision": "resident-decision",
+    "execute": "resident-execute",
+    "monitor": "resident-monitor",
+    "heartbeat": "resident-heartbeat",
+}
+
+
+def _tail_jsonl(path: Path, max_lines: int = 60) -> list[dict]:
+    """读 JSONL 尾部 N 行 (轻量, 逐行 split 避免载入大文件)."""
+    if not path.is_file():
+        return []
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    out: list[dict] = []
+    for line in lines[-max_lines:]:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return out
+
+
+def _read_watermark(projector: str) -> dict | None:
+    p = _WATERMARKS_DIR / f"{projector}.json"
+    if not p.is_file():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _daemon_pid() -> tuple[int | None, bool]:
+    """检测居民守护进程. 优先 pidfile, 否则按进程名兜底."""
+    # 1) pidfile
+    if _PID_FILE.is_file():
+        try:
+            pid = int(_PID_FILE.read_text(encoding="utf-8").strip())
+            os.kill(pid, 0)
+            return pid, True
+        except (OSError, ValueError):
+            pass
+    # 2) 按进程名兜底 (pidfile 可能未生成或被清理)
+    try:
+        r = subprocess.run(["pgrep", "-f", "omo.cli resident daemon"],
+                           capture_output=True, text=True, timeout=5)
+        if r.returncode == 0 and r.stdout.strip():
+            pid = int(r.stdout.strip().split("\n")[0])
+            return pid, True
+    except (subprocess.TimeoutExpired, ValueError):
+        pass
+    return None, False
+
+
+_ROLE_SOURCE = {  # role → heartbeat.jsonl 中的 source 标记
+    "heartbeat": "resident-heartbeat",
+    "monitor": "resident-monitor",
+    "sediment": "resident-sediment",
+    "decision": "resident-decision",
+    "execute": "resident-execute",
+}
+
+
+def _last_source_ts(source: str, jsonl: Path) -> str | None:
+    """从 JSONL 尾部找 source 匹配的最后一条 ts."""
+    if not jsonl.is_file():
+        return None
+    last = None
+    try:
+        for line in jsonl.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line or source not in line:
+                continue
+            try:
+                e = json.loads(line)
+                if e.get("source") == source:
+                    last = e.get("occurred_at") or e.get("ts") or last
+            except json.JSONDecodeError:
+                continue
+    except OSError:
+        pass
+    return last
+
+
+def _role_activity(max_gap_seconds: float = 1800.0) -> list[dict]:
+    """每个 role 的最后活跃时间 + 状态 (基于 JSONL source 字段)."""
+    import datetime as _dt
+    now = _dt.datetime.now(_dt.timezone.utc)
+    items: list[dict] = []
+    for role in sorted(_ROLE_WATERMARKS):
+        src = _ROLE_SOURCE.get(role, f"resident-{role}")
+        # 优先 monitor/heartbeat 对应 jsonl, 其次从 daemon.log 兜底
+        jsonl = _MONITOR_JSONL if role == "monitor" else _HEARTBEAT_JSONL
+        last_ts = _last_source_ts(src, jsonl)
+        lag = None
+        status = "idle"
+        if last_ts:
+            try:
+                t = _dt.datetime.fromisoformat(last_ts.replace("Z", "+00:00"))
+                lag = (now - t).total_seconds()
+                status = "active" if lag <= max_gap_seconds else "stale"
+            except (ValueError, TypeError):
+                status = "active"
+        items.append({"role": role, "status": status, "source": src,
+                      "last_seen": last_ts, "lag_seconds": int(lag) if lag is not None else None})
+    return items
+
+
+def build_harness_runs(limit: int = 20) -> dict:
+    """读 harness-runs 目录, 返回最近 N 次 8 阶段 DAG 运行摘要."""
+    runs = []
+    if _HARNESS_RUNS_DIR.is_dir():
+        files = sorted(_HARNESS_RUNS_DIR.glob("*.json"),
+                       key=lambda p: p.stat().st_mtime if p.exists() else 0,
+                       reverse=True)[:limit]
+        for f in files:
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not isinstance(d, dict) or "stages" not in d:
+                continue  # 跳过非 harness-run 格式
+            runs.append({
+                "run_id": d.get("run_id"),
+                "bet_id": d.get("bet_id"),
+                "profile": d.get("profile"),
+                "ok": d.get("ok"),
+                "started_at": d.get("started_at"),
+                "finished_at": d.get("finished_at"),
+                "stages": {k: v.get("ok") for k, v in (d.get("stages") or {}).items()
+                           if isinstance(v, dict)},
+            })
+    ok_n = sum(1 for r in runs if r.get("ok"))
+    return {"total": len(runs), "ok": ok_n, "failed": len(runs) - ok_n, "runs": runs}
+
+
+def build_resident_status() -> dict:
+    """聚合居民守护进程可观测状态, 供 /api/v1/resident 返回."""
+    import datetime as _dt
+    pid, alive = _daemon_pid()
+    hb_tail = _tail_jsonl(_HEARTBEAT_JSONL, 80)
+    mon_tail = _tail_jsonl(_MONITOR_JSONL, 40)
+    receipts_tail = _tail_jsonl(_RECEIPTS_JSONL, 30)
+    # daemon.log 末行
+    log_last = None
+    if _DAEMON_LOG.is_file():
+        try:
+            log_lines = _DAEMON_LOG.read_text(encoding="utf-8", errors="replace").splitlines()
+            log_last = [l for l in log_lines[-10:] if l.strip()][-3:]
+        except OSError:
+            pass
+    # heartbeat 统计: 总数 + 最后时间 + 按 event_type 计数
+    hb_total = 0
+    hb_last = None
+    hb_by_type: dict[str, int] = {}
+    if _HEARTBEAT_JSONL.is_file():
+        try:
+            with _HEARTBEAT_JSONL.open(encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    hb_total += 1
+                    try:
+                        e = json.loads(line)
+                        hb_last = e.get("occurred_at") or e.get("ts") or hb_last
+                        et = e.get("event_type") or e.get("source")
+                        if et:
+                            hb_by_type[et] = hb_by_type.get(et, 0) + 1
+                    except json.JSONDecodeError:
+                        continue
+        except OSError:
+            pass
+    # monitor: 24h 告警数 (从主事件流统计 alert 类型, 非 resident-monitor 心跳记录)
+    mon_alerts_24h = 0
+    mon_last = None
+    cutoff = _dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(hours=24)
+    for e in mon_tail[-200:]:
+        mon_last = e.get("occurred_at") or e.get("ts") or mon_last
+    events_jsonl = _WORKSPACE / ".omo" / "_knowledge" / "workflow-mesh" / "events.jsonl"
+    try:
+        if events_jsonl.is_file():
+            for line in events_jsonl.read_text(encoding="utf-8", errors="replace").splitlines():
+                line = line.strip()
+                if not line or '"alert"' not in line:
+                    continue
+                try:
+                    ev = json.loads(line)
+                    if ev.get("event_type") != "alert":
+                        continue
+                    ts_raw = ev.get("occurred_at") or ev.get("ts") or ev.get("timestamp")
+                    if not ts_raw:
+                        continue
+                    ts = _dt.datetime.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+                    if ts >= cutoff:
+                        mon_alerts_24h += 1
+                except (ValueError, TypeError, json.JSONDecodeError):
+                    continue
+    except OSError:
+        pass
+    # receipt 统计
+    r_total = r_ok = r_err = r_blocked = 0
+    r_last = None
+    if _RECEIPTS_JSONL.is_file():
+        try:
+            for line in _RECEIPTS_JSONL.read_text(encoding="utf-8", errors="replace").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                r_total += 1
+                try:
+                    e = json.loads(line)
+                    s = e.get("status")
+                    r_last = e.get("ts") or r_last
+                    if s == "ok":
+                        r_ok += 1
+                    elif s == "error":
+                        r_err += 1
+                    elif s == "blocked":
+                        r_blocked += 1
+                except json.JSONDecodeError:
+                    continue
+        except OSError:
+            pass
+    return {
+        "daemon_running": bool(alive),
+        "daemon_pid": pid,
+        "heartbeat": {"events_total": hb_total, "last_seen": hb_last,
+                     "by_event_type": hb_by_type},
+        "monitor": {"recent_tail_len": len(mon_tail), "last_seen": mon_last,
+                    "alerts_count_24h": mon_alerts_24h},
+        "receipts": {"total": r_total, "ok": r_ok, "error": r_err,
+                     "blocked": r_blocked, "last_ts": r_last},
+        "roles": _role_activity(),
+        "daemon_log_tail": log_last or [],
+        "recent_receipts": receipts_tail[-8:],
+    }
 
 
 def value_proof_readiness_payload(snapshot):
@@ -1155,7 +1545,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("X-Frame-Options", "DENY")
-        self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; manifest-src 'self'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; manifest-src 'self'")
         for name, value in headers.items():
             self.send_header(name, value)
         self.end_headers()
@@ -1211,6 +1601,123 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._json(403, {"error": "cross_site_request_rejected"})
             return False
         return True
+
+    def _handle_harness_runs(self):
+        """GET /api/v1/harness/runs — 最近 8 阶段 DAG 运行摘要."""
+        try:
+            params = parse_qs(urlsplit(self.path).query)
+            limit = int(params.get("limit", ["20"])[0])
+            limit = max(1, min(limit, 50))
+            self._json(200, build_harness_runs(limit))
+        except (ValueError, IndexError):
+            self._json(200, build_harness_runs())
+        except Exception as exc:  # noqa: BLE001
+            self._json(500, {"error": f"harness_runs_failed:{type(exc).__name__}"})
+
+    def _handle_resident_status(self):
+        """GET /api/v1/resident — 居民守护进程可观测状态."""
+        try:
+            self._json(200, build_resident_status())
+        except Exception as exc:  # noqa: BLE001
+            self._json(500, {"error": f"resident_status_failed:{type(exc).__name__}"})
+
+    # ── 知行主权副驾：真实算力端点 ────────────────────────────
+    def _handle_compute_live(self):
+        """GET /api/v1/compute/live — omlxc 实时算力；失败降级到快照静态数据。"""
+        now = time.monotonic()
+        with _compute_lock:
+            cached = _compute_cache["live"]
+            if cached is not None and now < _compute_cache["live_until"]:
+                self._json(200, cached)
+                return
+        observed_at = datetime.now(timezone.utc).isoformat()
+        ac = _aictl_compute(t=10.0)
+        errors = []
+        daemon_view = None
+        models_view = []
+        if ac and "daemon" in ac:
+            daemon_view = ac["daemon"]
+        else:
+            errors.append("omlxc_status_unavailable")
+        if ac and "models" in ac:
+            models_view = ac["models"]
+        else:
+            errors.append("omlxc_models_unavailable")
+        live = daemon_view is not None or models_view
+        if not live:
+            # 降级到快照里的静态 compute
+            try:
+                snap_dir = Path(__file__).resolve().parent
+                for cand in ("current.json", "dist/current.json"):
+                    p = snap_dir / cand
+                    if p.exists():
+                        static = json.loads(p.read_text()).get("compute")
+                        if static:
+                            self._json(200, {"live": False, "observed_at": observed_at,
+                                             "error": errors, "fallback": static,
+                                             "models": []})
+                            return
+            except Exception:
+                pass
+        resp = {"live": live, "observed_at": observed_at,
+                "daemon": daemon_view, "models": models_view, "errors": errors}
+        with _compute_lock:
+            _compute_cache["live"] = resp
+            _compute_cache["live_until"] = now + _COMPUTE_LIVE_TTL
+        self._json(200, resp)
+
+    def _handle_compute_infer(self):
+        """POST /api/v1/compute/infer — 本机限流 + 白名单模型的本地推理。"""
+        client_ip = self.client_address[0] if self.client_address else "unknown"
+        if client_ip not in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+            self._json(403, {"ok": False, "error": "localhost_only"})
+            return
+        if not _acquire_infer_slot(client_ip):
+            self._json(429, {"ok": False, "error": "rate_limited",
+                             "detail": f"{_INFER_RPM} per minute per IP"})
+            return
+        try:
+            content_len = int(self.headers.get("Content-Length", 0))
+            if not (0 < content_len <= 65536):
+                self._json(400, {"ok": False, "error": "invalid_content_length"})
+                return
+            raw = self.rfile.read(content_len) if content_len > 0 else b"{}"
+            params = json.loads(raw.decode("utf-8"))
+            if not isinstance(params, dict):
+                raise ValueError
+        except Exception:
+            self._json(400, {"ok": False, "error": "invalid_json"})
+            return
+        model = (params.get("model") or "").strip()
+        prompt = (params.get("prompt") or "").strip()
+        system_prompt = (params.get("system") or "你是织星驾驶舱的本地推理助手，简洁、准确、中文作答。").strip()
+        if not model:
+            self._json(400, {"ok": False, "error": "model_required"})
+            return
+        if not (1 <= len(prompt) <= 4000):
+            self._json(400, {"ok": False, "error": "prompt_length_1_4000"})
+            return
+        if len(system_prompt) > 2000:
+            self._json(400, {"ok": False, "error": "system_prompt_too_long"})
+            return
+        whitelist = _get_models_whitelist()
+        if whitelist is None:
+            self._json(503, {"ok": False, "error": "model_whitelist_unavailable"})
+            return
+        if model not in whitelist:
+            self._json(400, {"ok": False, "error": "model_not_in_whitelist",
+                             "whitelist": whitelist})
+            return
+        max_tokens = min(int(params.get("max_tokens") or 512), 2048)
+        t0 = time.monotonic()
+        ok, output, usage = _call_aetherforge(model, system_prompt, prompt, max_tokens)
+        elapsed_ms = int((time.monotonic() - t0) * 1000)
+        if not ok:
+            status = 502 if output.startswith("upstream") else 500
+            self._json(status, {"ok": False, "error": output, "elapsed_ms": elapsed_ms})
+            return
+        self._json(200, {"ok": True, "output": output, "model": model,
+                         "usage": usage, "elapsed_ms": elapsed_ms})
 
     def do_GET(self):
         self._bound_projection_revision = None
@@ -1999,6 +2506,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "read_only": True,
                 })
             return
+        elif route.path == "/api/v1/harness/runs":
+            self._handle_harness_runs()
+        elif route.path == "/api/v1/resident":
+            self._handle_resident_status()
+        elif route.path == "/api/v1/compute/live":
+            self._handle_compute_live()
         elif route.path.startswith('/api/v1/'):
             operation = route.path[len('/api/v1/'):]
             try:
@@ -2130,6 +2643,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif route.path.startswith('/api/v1/'):
             # Stub API endpoints for UI extensions - return valid empty responses
             self._json(200, {"_stub": True, "endpoint": route.path, "status": "ok", "data": []})
+        elif route.path.endswith('.js') and not route.query:
+            # Serve external UI JS files (workbench, next, topology, mof, panoramic)
+            js_name = Path(route.path).name
+            js_file = Path(__file__).resolve().parent / js_name
+            if js_file.exists() and js_file.parent == Path(__file__).resolve().parent:
+                self._send(200, js_file.read_bytes(), "application/javascript; charset=utf-8")
+            else:
+                self._json(404, {"error": "js_not_found"})
+            return
         else:
             self._json(404, {"error": "not_found"})
 
@@ -2140,6 +2662,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._json(405, {"error": "read_only_get_only"})
             return
         route = urlsplit(self.path)
+        if route.path == "/api/v1/compute/infer":
+            self._handle_compute_infer()
+            return
         if route.path.startswith('/api/v1/'):
             operation = route.path[len('/api/v1/'):]
             if operation in ('copilot/ask', 'proposals/submit', 'proposals/adjudicate', 'health/auto-heal', 'health/execute-heal', 'bos/invoke', 'loops/step'):
