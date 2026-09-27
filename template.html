@@ -2987,6 +2987,22 @@ document.addEventListener('DOMContentLoaded',function(){renderPanorama(PANORAMA_
 <script>
 'use strict';
 const D=JSON.parse(document.getElementById('snapshot').textContent);
+// Global defaults: ensure all D.* fields are at least defined
+D.roadmap=D.roadmap||{gates:[],milestones:[],current_as_of:''};
+D.contract=D.contract||{first_materialization_wave:{candidate_keys:[]}};
+D.presentation=D.presentation||{runtime_freshness_seconds:600,global_agent_coverage:''};
+D.gantt=D.gantt||{first_100_days:{window:{start:'',end:''},lanes:[]}};
+D.portfolio=D.portfolio||{actual:0,declared:0,counts:{done:0,blocked:0,in_progress:0,candidate:0},nonterminal:[],bet_records:[]};
+D.catalog=D.catalog||{counts:{by_kind:{}},projects:[],capabilities:[],bos_services:[],sources:[]};
+D.metrics_kpi=D.metrics_kpi||{health_score:0,freshness_score:0,drift_score:null,alignment_score:0,staleness_score:0,total_events_24h:0,events_per_hour_24h:0};
+D.refresh=D.refresh||{failed_sources:[]};
+D.recent_events=D.recent_events||{events:[]};
+D.envelope=D.envelope||{path:'',sha256:''};
+D.library=D.library||'';
+D.documents=D.documents||{documents:[]};
+D.agents=D.agents||[];
+D.gates=D.gates||[];
+D.runtime=D.runtime||{};
 window.D=D;
 if(!window.__zxLiveData) window.__zxLiveData=D;
 const $=id=>document.getElementById(id);
@@ -3251,8 +3267,8 @@ var observationCheckpoints=(claimsObservation.checkpoints||[]).map(function(c){
 }).join('')||'<tr><td colspan="4" class="empty">NO_CHECKPOINTS</td></tr>';
 $('claims-observation-progress').innerHTML='<article class="loop"><h3>观察窗进度 · '+esc(claimsObservation.state||'UNAVAILABLE')+'</h3><div class="small mono">samples '+esc(claimsObservation.sample_count||0)+' / '+esc(claimsObservation.minimum_samples||1440)+' · elapsed '+esc(observationDuration(claimsObservation.elapsed_seconds))+' / '+esc(observationDuration(claimsObservation.duration_seconds||86400))+'</div><div class="small mono">max gap '+esc(claimsObservation.observed_max_gap_seconds??'—')+'s / '+esc(claimsObservation.maximum_gap_seconds||120)+'s · errors '+esc(claimsObservation.errors??'—')+' · receipts '+esc(claimsObservation.receipts_match===true?'MATCH':'UNVERIFIED')+'</div><div style="overflow-x:auto;margin-top:10px"><table class="table"><thead><tr><th>checkpoint</th><th>state</th><th>duration</th><th>scope</th></tr></thead><tbody>'+observationCheckpoints+'</tbody></table></div><p class="small muted">前三个 checkpoint 只用于提前发现问题；毕业必须连续满足 24h / 1440 samples，不可补样或拼接窗口。</p></article>';
 $('claims-authorization').innerHTML='<article class="loop"><h3>'+esc(claimsActivationRequest.authority_id||'omo-claims-authority-r0')+' · '+esc(claimsActivationRequest.operation||'activate-shadow')+'</h3><p class="small mono">request '+esc(claimsActivationRequest.request_id||'—')+'</p><p class="small mono">request digest '+esc(claimsActivationRequest.request_digest||'—')+'</p><p class="small mono">descriptor '+esc(claimsActivationRequest.descriptor_digest||'—')+'</p><p class="small">state '+esc(claimsActivationRequest.status||'—')+' · authorization '+esc(claimsActivationRequest.human_authorization_status||'UNPROVEN')+' · activation '+esc(claimsActivationRequest.activation||'NOT_AUTHORIZED')+'</p></article>';
-$('proposal-link').href=fileLink(D.library+'/30-实施与协同/Workspace组合闭环绑定实施准备-v1.md');
-$('envelope-link').href=fileLink(D.envelope.path);$('envelope-hash').textContent='SHA-256 '+D.envelope.sha256;
+$('proposal-link').href=fileLink((D.library||'')+'/30-实施与协同/Workspace组合闭环绑定实施准备-v1.md');
+$('envelope-link').href=fileLink(D.envelope&&D.envelope.path||'');if(D.envelope&&D.envelope.sha256)$('envelope-hash').textContent='SHA-256 '+D.envelope.sha256;else $('envelope-hash').textContent='';
 
 $('reload-page').onclick=()=>window.ZhixingViewState?window.ZhixingViewState.reload():location.reload();
 const failures=Object.entries(D.source_states||{}).filter(([k,v])=>v.status!=='OK');
