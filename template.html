@@ -3339,6 +3339,20 @@ function ensureNavVisibleForSection(sectionId){
   }
 }
 
+function switchHorizonFilter(filter){
+  // Show/hide nav groups based on horizon filter
+  document.querySelectorAll('.nav-horizon-group').forEach(function(g){
+    var h=g.getAttribute('data-horizon');
+    if(filter==='all'||h===filter){g.style.display='';}
+    else{g.style.display='none';}
+  });
+  // Update active button state
+  document.querySelectorAll('.horizon-dock-btn').forEach(function(b){
+    var match=b.getAttribute('onclick');
+    if(match&&match.includes("'"+filter+"'")){b.classList.add('active');}
+    else if(match&&match.includes("switchHorizonFilter")){b.classList.remove('active');}
+  });
+}
 function toggleNavGroup(el){
   // Toggle collapsed state
   el.classList.toggle('collapsed');
