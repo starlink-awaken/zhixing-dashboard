@@ -114,6 +114,14 @@ class RefreshOrchestrator:
                 data[name] = value
 
         data["generated_at"] = observed_at
+        # Revision-bound generation + strategic projection — both are required by
+        # observatory_query.ObservationIndex; without them every /api/v1/* query
+        # fails with SNAPSHOT_SCHEMA_UNAVAILABLE (MOF/loops/search panels blank).
+        import hashlib
+        data["generation_id"] = hashlib.sha256((observed_at + data["generated_at"]).encode()).hexdigest()[:20]
+        from refresh import integrate_strategy, publish_strategy_artifacts
+        integrate_strategy(data, previous)
+        publish_strategy_artifacts(data)
         return data
 
     def validate(self, data: dict) -> list[str]:
@@ -175,20 +183,27 @@ class RefreshOrchestrator:
 
         return result
 
+    @staticmethod
+    def _atomic_write(path: Path, payload: str) -> None:
+        """Atomic replace so concurrent readers never observe a partial snapshot."""
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(payload, encoding="utf-8")
+        os.replace(tmp, path)
+
     def publish(self, data: dict, page_path: Path | None = None) -> None:
         """Publish data to dist/ (and root for compat) and render HTML."""
         DIST_DIR.mkdir(parents=True, exist_ok=True)
         html = self.render(data)
         encoded_data = json.dumps(data, ensure_ascii=False, indent=2)
 
-        # 1. Output to isolated dist/
-        (DIST_DIR / "current.json").write_text(encoded_data, encoding="utf-8")
-        (DIST_DIR / "index.html").write_text(html, encoding="utf-8")
+        # 1. Output to isolated dist/ (atomic — readers must never see partial JSON)
+        self._atomic_write(DIST_DIR / "current.json", encoded_data)
+        self._atomic_write(DIST_DIR / "index.html", html)
 
         # 2. Dual-write to root for transition backwards-compatibility
-        CURRENT.write_text(encoded_data, encoding="utf-8")
+        self._atomic_write(CURRENT, encoded_data)
         target_page = page_path or PAGE
-        target_page.write_text(html, encoding="utf-8")
+        self._atomic_write(target_page, html)
 
         # 3. Dual-write to legacy documentation path if present
         legacy_doc_page = Path("/Users/xiamingxing/Documents/学习进化/基建架构/织星主权智能操作系统文档库/40-验收与运营/Agent体系全景总览-2026-09-08.html")
