@@ -3090,8 +3090,8 @@ function go(name){
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));go(location.hash.slice(1));
 renderSceneSystem(D);
 try{refreshPanorama();}catch(e){console.warn('live panorama refresh failed:',e);}
-$('snapshot-time').textContent='主线 '+dt(p.observed_at)+' · 运行 '+dt(R.observed_at)+' · 生成 '+dt(D.generated_at)+' CST';
-$('foot-source').textContent=' 主线来源 '+(p.sha||'不可用').slice(0,12)+' · 本地时间 '+dt(D.observed_at);
+$('snapshot-time').textContent='主线 '+dt(p?.observed_at)+' · 运行 '+dt(R.observed_at)+' · 生成 '+dt(D.generated_at)+' CST';
+$('foot-source').textContent=' 主线来源 '+((p&&p.sha)||'不可用').slice(0,12)+' · 本地时间 '+dt(D.observed_at);
 $('download').onclick=function(){
   // Create export menu
   var menu = document.getElementById('export-menu');
@@ -3140,7 +3140,7 @@ var healthScore = (D.metrics_kpi && typeof D.metrics_kpi.health_score==='number'
 const vectors=[['目标覆盖',(p.coverage?.canonical_complete??'—')+' / '+(p.coverage?.nonterminal??'—'),'canonical BET 绑定完整',(p.coverage?.canonical_complete > 0 ? 'good' : 'bad')],['可执行',(p.nonterminal?.length || 0) + ' 活跃','写面重叠与恢复门待满足',((p.nonterminal?.length || 0) > 0 ? 'warn' : 'good')],['交付',betRate + ' 闭环',betDone+' / '+betTotal+' BET 完成',(betRate !== '—' && parseInt(betRate) > 80 ? 'good' : 'warn')],['运行',(healthScore==null?'—':healthScore) + ' 健康分','系统综合健康度',(healthScore==null?'neutral':healthScore >= 70 ? 'good' : healthScore >= 50 ? 'warn' : 'bad')],['价值',(D.metrics_kpi?.total_events_24h || 0) + ' 事件/24h','系统运行活跃度',((D.metrics_kpi?.total_events_24h || 0) > 50 ? 'good' : 'warn')],['验收',(D.gates?.length || 0) + ' 门禁','治理与准入 live PASS',((D.gates||[]).filter(g=>gateChipClass(g.verdict||g.status)==='good').length > 5 ? 'good' : ((D.gates||[]).some(g=>gateChipClass(g.verdict||g.status)==='bad') ? 'bad' : 'neutral'))]];
 $('vectors').innerHTML=vectors.map(v=>'<div><span class="small muted">'+esc(v[0])+'</span><strong>'+esc(v[1])+'</strong>'+chip(v[2],v[3])+'</div>').join('');
 $('current-findings').innerHTML=(D.current_findings||[]).map(x=>'<li><strong>'+esc(x[0])+'</strong><div class="small muted">'+esc(x[1])+'</div></li>').join('');
-$('summary-source').textContent='Portfolio '+dt(p.observed_at)+' · Runtime '+dt(R.observed_at)+' · 结论均限定于本轮采样范围';
+$('summary-source').textContent='Portfolio '+dt(p?.observed_at)+' · Runtime '+dt(R.observed_at)+' · 结论均限定于本轮采样范围';
 function ageLabel(){
  const age=Math.max(0,Math.floor((Date.now()-Date.parse(R.observed_at||D.observed_at))/1000));
  var freshThreshold=(D.presentation&&typeof D.presentation.runtime_freshness_seconds==='number')?D.presentation.runtime_freshness_seconds:600;
@@ -3168,7 +3168,7 @@ $('gate-list').innerHTML=D.roadmap.gates.map(g=>{
  return '<article class="card"><div class="gate-title"><span class="gate-id">'+esc(g.id)+'</span>'+chip(verdict,gateChipClass(verdict))+'</div><h3>'+esc(gateNames[g.id]||g.title||g.id)+'</h3><p class="small muted">'+esc(g.owner_role||'')+'</p><div class="gate-body">'+esc(body)+'</div><div class="gate-evidence"><b class="small">设计基线 · '+esc(g.state)+' · '+esc(srcTag)+'</b><div class="small muted">'+dt(D.roadmap.current_as_of)+'</div><div class="small">'+esc((live&&live.next)||'按下方退出门取得直接证据')+'</div></div><details><summary>退出门与来源</summary><ul class="exit-list">'+(g.exit||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="source">'+esc((live&&live.source)||'roadmap.gates + D.gates')+'<br>'+dt((live&&live.observed_at)||R.observed_at)+'</div></details></article>';
 }).join('');
 $('ledger-stats').innerHTML=[['实际 BET',p.actual],['declared total',p.declared],['已记 done',p.counts?.done],['非终态',p.nonterminal?.length],['Objectives',p.objectives?.length],['Campaigns',p.campaigns?.length]].map(x=>'<div><strong>'+esc(x[1]??'—')+'</strong><span>'+esc(x[0])+'</span></div>').join('');
-$('ledger-source').innerHTML='GitHub 主线固定提交 <span class="mono">'+esc(p.sha)+'</span><br>Ledger SHA-256 <span class="mono">'+esc(p.ledger_sha256)+'</span><br>'+dt(p.observed_at)+'；done 数量是台账事实，不用来计算愿景完成率。';
+$('ledger-source').innerHTML='GitHub 主线固定提交 <span class="mono">'+esc(p&&p.sha||'')+'</span><br>Ledger SHA-256 <span class="mono">'+esc(p&&p.ledger_sha256||'')+'</span><br>'+dt(p?.observed_at)+'；done 数量是台账事实，不用来计算愿景完成率。';
 const stageNames={G0:'设计审阅与组合闭环',G1:'A1–A5 恢复基础环境',G2:'Role / Queue / Capsule 等核心合同',G3:'Direct Local Reference Cell',G4:'A8 外部 Adapter Transaction',G5:'A6 Orca R0 与 A7 Multica AS0',G6:'A9 ASD 与 Cockpit 全景观测',G7:'可逆交付与 4 周 Golden Slice',G8:'第二场景与持续证明'};
 const stageStateChip=function(m){
   const st=String(m.state||'').toLowerCase();
@@ -3760,7 +3760,7 @@ function renderGatePipeline(){
 function renderLedgerVisuals(){
   const el = $('ledger-visuals'); if(!el) return;
   const ledgerFresh = $('ledger-freshness');
-  if(ledgerFresh) ledgerFresh.innerHTML=freshnessIndicator(p.observed_at);
+  if(ledgerFresh) ledgerFresh.innerHTML=freshnessIndicator(p?.observed_at);
   const total = Number(p.actual || 0);
   const done = Number((p.counts && p.counts.done) || 0);
   const inProg = (p.nonterminal||[]).filter(b => b.status === 'in_progress' || b.status === 'active').length;
