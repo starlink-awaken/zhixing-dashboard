@@ -17,9 +17,9 @@ import urllib.request
 logger = logging.getLogger("copilot_service")
 
 AETHERFORGE_URL = "http://127.0.0.1:8000"
-DEFAULT_CHAT_MODEL = "qwen-3.8-27b"
-FALLBACK_CHAT_MODEL = "coder-precise"
-REQUEST_TIMEOUT_SECONDS = 60
+DEFAULT_CHAT_MODEL = "coder-precise"
+FALLBACK_CHAT_MODEL = "mythos-fast"
+REQUEST_TIMEOUT_SECONDS = 3.5
 
 PRESETS = [
     {
