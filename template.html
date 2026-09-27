@@ -3159,13 +3159,13 @@ function gateChipClass(v){
  if(s.includes('PARTIAL')||s.includes('DEGRADED')||s.includes('未准入')||s.includes('待')||s.includes('另验'))return 'warn';
  return 'neutral';
 }
-$('gate-list').innerHTML=D.roadmap.gates.map(g=>{
+$('gate-list').innerHTML=(D.roadmap&&D.roadmap.gates||[]).map(g=>{
  const idx=liveGateIndex();
  const live=idx[g.id];
  const verdict=live?(live.verdict||live.status):'未充分验证';
  const body=live?(live.detail||live.summary||verdict):'本轮未获得足够的运行证明，保留待验证状态。';
  const srcTag=live?(live._source==='live'?'live D.gates':'runtime historical'):'no live sample';
- return '<article class="card"><div class="gate-title"><span class="gate-id">'+esc(g.id)+'</span>'+chip(verdict,gateChipClass(verdict))+'</div><h3>'+esc(gateNames[g.id]||g.title||g.id)+'</h3><p class="small muted">'+esc(g.owner_role||'')+'</p><div class="gate-body">'+esc(body)+'</div><div class="gate-evidence"><b class="small">设计基线 · '+esc(g.state)+' · '+esc(srcTag)+'</b><div class="small muted">'+dt(D.roadmap.current_as_of)+'</div><div class="small">'+esc((live&&live.next)||'按下方退出门取得直接证据')+'</div></div><details><summary>退出门与来源</summary><ul class="exit-list">'+(g.exit||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="source">'+esc((live&&live.source)||'roadmap.gates + D.gates')+'<br>'+dt((live&&live.observed_at)||R.observed_at)+'</div></details></article>';
+ return '<article class="card"><div class="gate-title"><span class="gate-id">'+esc(g.id)+'</span>'+chip(verdict,gateChipClass(verdict))+'</div><h3>'+esc(gateNames[g.id]||g.title||g.id)+'</h3><p class="small muted">'+esc(g.owner_role||'')+'</p><div class="gate-body">'+esc(body)+'</div><div class="gate-evidence"><b class="small">设计基线 · '+esc(g.state)+' · '+esc(srcTag)+'</b><div class="small muted">'+dt((D.roadmap&&D.roadmap.current_as_of)||'')+'</div><div class="small">'+esc((live&&live.next)||'按下方退出门取得直接证据')+'</div></div><details><summary>退出门与来源</summary><ul class="exit-list">'+(g.exit||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="source">'+esc((live&&live.source)||'roadmap.gates + D.gates')+'<br>'+dt((live&&live.observed_at)||R.observed_at)+'</div></details></article>';
 }).join('');
 $('ledger-stats').innerHTML=[['实际 BET',p.actual],['declared total',p.declared],['已记 done',p.counts?.done],['非终态',p.nonterminal?.length],['Objectives',p.objectives?.length],['Campaigns',p.campaigns?.length]].map(x=>'<div><strong>'+esc(x[1]??'—')+'</strong><span>'+esc(x[0])+'</span></div>').join('');
 $('ledger-source').innerHTML='GitHub 主线固定提交 <span class="mono">'+esc(p&&p.sha||'')+'</span><br>Ledger SHA-256 <span class="mono">'+esc(p&&p.ledger_sha256||'')+'</span><br>'+dt(p?.observed_at)+'；done 数量是台账事实，不用来计算愿景完成率。';
@@ -3179,7 +3179,7 @@ const stageStateChip=function(m){
   if(st==='planned') return chip('计划待入轨', 'neutral');
   return chip(m.state||'NO_DATA', 'neutral');
 };
-$('stages').innerHTML=D.roadmap.milestones.map(g=>'<div class="stage-row"><span class="stage-id">'+esc(g.id)+'</span><div><strong>'+esc(stageNames[g.id]||g.title||g.id)+'</strong><div class="stage-details">前置：'+esc((g.depends_on||[]).join(' + ')||'设计准备')+' · writer 上限 '+esc(g.writer_limit)+((g.gate_members&&g.gate_members.length)?' · 关卡 '+(g.gate_members.join(', ')):'')+'<details><summary>工作与退出条件</summary><ul>'+(g.candidate_bets||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><ul>'+(g.exit||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details></div></div>'+stageStateChip(g)+'</div>').join('');
+$('stages').innerHTML=(D.roadmap&&D.roadmap.milestones||[]).map(g=>'<div class="stage-row"><span class="stage-id">'+esc(g.id)+'</span><div><strong>'+esc(stageNames[g.id]||g.title||g.id)+'</strong><div class="stage-details">前置：'+esc((g.depends_on||[]).join(' + ')||'设计准备')+' · writer 上限 '+esc(g.writer_limit)+((g.gate_members&&g.gate_members.length)?' · 关卡 '+(g.gate_members.join(', ')):'')+'<details><summary>工作与退出条件</summary><ul>'+(g.candidate_bets||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><ul>'+(g.exit||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details></div></div>'+stageStateChip(g)+'</div>').join('');
 $('objectives').innerHTML=(p.objectives||[]).map(o=>'<div class="list"><h3>'+esc(o.id)+'</h3><p class="small">'+esc(o.statement)+'</p><p class="small muted">'+(o.key_results||[]).map(k=>esc(k.id)+'：'+esc(k.status)+'（Ledger 记录）').join('<br>')+'</p></div>').join('')+'<h3 class="gap">当前 Campaign</h3>'+(p.campaigns||[]).map(c=>'<p class="small"><b>'+esc(c.title)+'</b><br><span class="mono">'+esc(c.id)+'</span></p>').join('')+'<div class="source">KR proven 为现有台账值；本页未重演历史价值验收，不自动推广为全组合通过。</div>';
 $('candidates').innerHTML=D.contract.first_materialization_wave.candidate_keys.map(x=>'<p class="small mono">'+esc(x)+'</p>').join('');
 const start=Date.parse(D.gantt.first_100_days.window.start),end=Date.parse(D.gantt.first_100_days.window.end);
@@ -3813,7 +3813,7 @@ function renderLedgerVisuals(){
     if (st === 'planned') return { pct: 0, basis: 'state=planned', color: '#60778c' };
     return { pct: 0, basis: 'NO_DATA', color: '#9fb5c5' };
   };
-  const mDefs = (D.roadmap.milestones || []).map(m => {
+  const mDefs = (D.roadmap && D.roadmap.milestones || []).map(m => {
     const derived = milestonePct(m);
     return {
       id: m.id,
@@ -3832,7 +3832,7 @@ function renderLedgerVisuals(){
     </div>
   `).join('') : '<div class="empty">本轮无 roadmap.milestones，里程碑进度 = NO_DATA</div>';
 
-  const crit = (((D.roadmap.dashboard_projection||{}).current)||{}).critical_path || '—';
+  const crit = (((D.roadmap&&D.roadmap.dashboard_projection)||{}).current||{}).critical_path || '—';
   el.innerHTML = `
     <div class="viz-head">
       <h3>📊 3Y-BET 台账状态分布与 G0–G8 里程碑达成度</h3>
