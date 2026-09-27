@@ -6105,8 +6105,56 @@ safeRender(populateHealth, 'populateHealth failed');
   };
 })();
 
-/* === Incremental Refresh (no full page reload) === */
+/* === Graceful Reload (preserve state across page reloads) === */
 var _lastObservedAt = D.observed_at;
+var _reloadPending = false;
+
+function _saveState() {
+  try {
+    var state = {
+      hash: location.hash,
+      scrollY: window.scrollY,
+      timestamp: Date.now()
+    };
+    var selects = document.querySelectorAll('select');
+    state.filters = {};
+    selects.forEach(function(s) {
+      if (s.id) state.filters[s.id] = s.value;
+    });
+    sessionStorage.setItem('_zx_state', JSON.stringify(state));
+  } catch(e) {}
+}
+
+function _restoreState() {
+  try {
+    var raw = sessionStorage.getItem('_zx_state');
+    if (!raw) return;
+    var state = JSON.parse(raw);
+    if (Date.now() - state.timestamp > 30000) return;
+    if (state.scrollY > 0) {
+      setTimeout(function() { window.scrollTo(0, state.scrollY); }, 100);
+    }
+    if (state.filters) {
+      Object.keys(state.filters).forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.value = state.filters[id];
+      });
+    }
+    sessionStorage.removeItem('_zx_state');
+  } catch(e) {}
+}
+
+function _gracefulReload() {
+  if (_reloadPending) return;
+  _reloadPending = true;
+  _saveState();
+  var indicator = document.createElement('div');
+  indicator.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#1e293b;color:#f1f5f9;padding:8px 16px;border-radius:8px;font-size:12px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,.3);';
+  indicator.textContent = '⟳ 检测到新版本，正在刷新...';
+  document.body.appendChild(indicator);
+  setTimeout(function() { location.reload(); }, 500);
+}
+
 function checkForUpdates() {
   if (document.hidden || document.querySelector('dialog[open]')) {
     setTimeout(checkForUpdates, 10000);
@@ -6114,28 +6162,33 @@ function checkForUpdates() {
   }
   fetch('/api/snapshot').then(function(r) { return r.json(); }).then(function(data) {
     if (data.observed_at && data.observed_at !== _lastObservedAt) {
-      // Data changed - update freshness indicators
+      // New snapshot published — graceful reload to pick up new HTML/JS
       _lastObservedAt = data.observed_at;
-      // Update metrics if changed
-      if (data.metrics_kpi) {
-        var mkpi = D.metrics_kpi || {};
-        if (mkpi.health_score !== data.metrics_kpi.health_score) {
-          var el = document.getElementById('health-score-ring');
-          if (el) populateHealth();
-        }
+      _gracefulReload();
+      return;
+    }
+    // Update metrics if changed (no reload needed)
+    if (data.metrics_kpi) {
+      var mkpi = D.metrics_kpi || {};
+      if (mkpi.health_score !== data.metrics_kpi.health_score) {
+        var el = document.getElementById('health-score-ring');
+        if (el) populateHealth();
       }
-      // Update source states if changed
-      if (data.source_states) {
-        var failed = data.failed_sources || [];
-        var statusEl = document.getElementById('metrics-freshness');
-        if (statusEl && failed.length > 0) {
-          statusEl.innerHTML = '<span style="color:#f59e0b">●</span> ' + failed.length + ' 源降级';
-        }
+    }
+    // Update source states if changed
+    if (data.source_states) {
+      var failed = data.failed_sources || [];
+      var statusEl = document.getElementById('metrics-freshness');
+      if (statusEl && failed.length > 0) {
+        statusEl.innerHTML = '<span style="color:#f59e0b">●</span> ' + failed.length + ' 源降级';
       }
     }
   }).catch(function(e) { console.warn('Update check failed:', e); });
   setTimeout(checkForUpdates, 30000); // Check every 30 seconds
 }
+
+// Restore state after page load
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){_restoreState();});}else{_restoreState();}
 setTimeout(checkForUpdates, 30000);
 
 </script>
