@@ -3182,22 +3182,22 @@ const stageStateChip=function(m){
 $('stages').innerHTML=(D.roadmap&&D.roadmap.milestones||[]).map(g=>'<div class="stage-row"><span class="stage-id">'+esc(g.id)+'</span><div><strong>'+esc(stageNames[g.id]||g.title||g.id)+'</strong><div class="stage-details">前置：'+esc((g.depends_on||[]).join(' + ')||'设计准备')+' · writer 上限 '+esc(g.writer_limit)+((g.gate_members&&g.gate_members.length)?' · 关卡 '+(g.gate_members.join(', ')):'')+'<details><summary>工作与退出条件</summary><ul>'+(g.candidate_bets||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><ul>'+(g.exit||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details></div></div>'+stageStateChip(g)+'</div>').join('');
 $('objectives').innerHTML=(p.objectives||[]).map(o=>'<div class="list"><h3>'+esc(o.id)+'</h3><p class="small">'+esc(o.statement)+'</p><p class="small muted">'+(o.key_results||[]).map(k=>esc(k.id)+'：'+esc(k.status)+'（Ledger 记录）').join('<br>')+'</p></div>').join('')+'<h3 class="gap">当前 Campaign</h3>'+(p.campaigns||[]).map(c=>'<p class="small"><b>'+esc(c.title)+'</b><br><span class="mono">'+esc(c.id)+'</span></p>').join('')+'<div class="source">KR proven 为现有台账值；本页未重演历史价值验收，不自动推广为全组合通过。</div>';
 $('candidates').innerHTML=(D.contract&&D.contract.first_materialization_wave&&D.contract.first_materialization_wave.candidate_keys||[]).map(x=>'<p class="small mono">'+esc(x)+'</p>').join('');
-const start=Date.parse(D.gantt.first_100_days.window.start),end=Date.parse(D.gantt.first_100_days.window.end);
+const start=Date.parse((D.gantt&&D.gantt.first_100_days||{}).window?.start||''),end=Date.parse((D.gantt&&D.gantt.first_100_days||{}).window?.end||'');
 const sDate=new Date(start),eDate=new Date(end);
-const monthSpans=['<span>'+esc(D.gantt.first_100_days.window.start.slice(5))+'</span>'];
+const monthSpans=['<span>'+esc((D.gantt&&D.gantt.first_100_days||{}).window?.start?.slice(5))+'</span>'];
 let curM=new Date(sDate.getFullYear(),sDate.getMonth()+1,1);
 while(curM<eDate){monthSpans.push('<span>'+(curM.getMonth()+1)+' 月</span>');curM.setMonth(curM.getMonth()+1);}
-monthSpans.push('<span>'+esc(D.gantt.first_100_days.window.end.slice(5))+'</span>');
+monthSpans.push('<span>'+esc((D.gantt&&D.gantt.first_100_days||{}).window?.end?.slice(5))+'</span>');
 const todayTime=Date.now();
 const todayPos=Math.max(0,Math.min(100,(todayTime-start)/(end-start)*100));
 const todayLine='<div class="gantt-today" style="left:'+todayPos+'%" title="当前基准：'+(new Date()).toISOString().slice(0,10)+'"></div>';
-$('gantt').innerHTML='<div class="gantt-axis"><span class="small muted">责任角色 / 条件性排期</span><div class="months">'+monthSpans.join('')+'</div></div>'+D.gantt.first_100_days.lanes.map(l=>l.items.map(i=>{
+$('gantt').innerHTML='<div class="gantt-axis"><span class="small muted">责任角色 / 条件性排期</span><div class="months">'+monthSpans.join('')+'</div></div>'+(D.gantt&&D.gantt.first_100_days&&D.gantt.first_100_days.lanes||[]).map(l=>l.items.map(i=>{
  const left=Math.max(0,(Date.parse(i.start)-start)/(end-start)*100),width=Math.min(100-left,(Date.parse(i.end)-Date.parse(i.start)+864e5)/(end-start)*100);
  return '<div class="gantt-row"><div class="gantt-label" title="'+esc(l.owner_role+' / '+i.title)+'">'+esc(i.key)+'<div class="gantt-date">'+esc(i.start.slice(5)+' → '+i.end.slice(5))+' · '+esc(l.lane_id)+'</div></div><div class="gantt-track">'+todayLine+'<span class="bar '+(i.status==='evidence-window'?'evidence':'')+'" style="left:'+left+'%;width:'+width+'%" title="'+esc(i.title+'；前置 '+i.depends_on.join(', '))+'"></span></div></div>';
 }).join('')).join('');
 function bets(){const q=$('bet-search').value.trim().toLowerCase(),state=$('bet-status').value;const items=(p.nonterminal||[]).filter(b=>(!state||b.status===state)&&JSON.stringify(b).toLowerCase().includes(q));$('bet-count').textContent='显示 '+items.length+' / '+(p.nonterminal||[]).length+' 个 BET';$('bet-rows').innerHTML=items.length?items.map(b=>'<tr><td><strong>'+esc(b.title||b.id)+'</strong><div class="mono">'+esc(b.id)+'</div><span class="small muted">'+esc(b.goal||'')+'</span></td><td>'+chip(b.status,b.status==='blocked'?'bad':b.status==='in_progress'?'warn':'neutral')+'</td><td class="mono">'+esc((b.depends_on||[]).join(' · ')||'无声明依赖')+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">没有符合条件的 BET。</td></tr>'}
 $('bet-search').oninput=bets;$('bet-status').onchange=bets;bets();
-$('agent-coverage').textContent=D.presentation.global_agent_coverage;
+$('agent-coverage').textContent=(D.presentation&&D.presentation.global_agent_coverage)||'—';
 $('runtime-cards').innerHTML=(R.runtime_cards||[]).map(x=>'<article class="card"><div class="row"><h3>'+esc(x.title)+'</h3>'+chip(x.status,'warn')+'</div><p>'+esc(x.summary)+'</p><div class="source">'+esc(x.source)+'<br>'+dt(x.observed_at||R.observed_at)+'</div></article>').join('');
 // Build team rows from current_team + agents worktree data
 var teamRows = (D.current_team || []).map(a=>'<tr><td><strong>'+esc(a.name)+'</strong><br><span class="small muted">'+esc(a.runtime)+'</span></td><td>'+esc(a.role)+'</td><td>'+esc(a.status)+'<br><span class="small muted">'+esc(a.scope)+'</span></td></tr>');
@@ -3211,7 +3211,7 @@ if (D.agents && D.agents.length) {
   });
 }
 $('team-rows').innerHTML = teamRows.join('') || '<tr><td colspan="3" class="empty">无团队数据</td></tr>';
-$('roles').innerHTML=D.role_design.map(x=>'<article class="role"><h3>'+esc(x[0])+'</h3><p class="small">'+esc(x[1])+'</p><small>权限：'+esc(x[2])+'<br>约束：'+esc(x[3])+'</small></article>').join('');
+$('roles').innerHTML=(D.role_design||[]).map(x=>'<article class="role"><h3>'+esc(x[0])+'</h3><p class="small">'+esc(x[1])+'</p><small>权限：'+esc(x[2])+'<br>约束：'+esc(x[3])+'</small></article>').join('');
 function documents(){const allDocs = Array.isArray(D.documents) ? D.documents : (D.documents && Array.isArray(D.documents.documents) ? D.documents.documents : []);const q=$('doc-search').value.trim().toLowerCase(),status=$('doc-status').value;const ds=allDocs.filter(d=>(!status||d.approval_state===status)&&(d.title+' '+d.document_id+' '+d.authority_scope).toLowerCase().includes(q));$('doc-count').textContent=ds.length+' / '+allDocs.length+' 份已登记文档；审阅状态来自 Documents registry';$('documents').innerHTML=ds.length?ds.map(d=>'<article class="doc"><a href="'+esc(fileLink(d.path))+'">'+esc(d.title)+'</a><div class="doc-id">'+esc(d.document_id)+'</div><div class="small muted">'+esc(d.owner)+'</div><div class="doc-tags">'+chip(d.approval_state,d.approval_state==='accepted'?'good':'neutral')+chip(d.exists?'本地文件存在':'路径缺失',d.exists?'neutral':'bad')+'</div><details><summary>来源与摘要</summary><div class="source">'+esc(d.path)+'<br><span class="mono">'+esc(d.sha256)+'</span></div></details></article>').join(''):'<div class="empty">没有匹配文档。试试“白皮书”“Agent”或“验收”。</div>'}
 const docFilterList = Array.isArray(D.documents) ? D.documents : (D.documents && Array.isArray(D.documents.documents) ? D.documents.documents : []);
 $('doc-status').querySelector('option[value="accepted"]').textContent='已接受（'+docFilterList.filter(d=>d.approval_state==='accepted').length+'）';
