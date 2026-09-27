@@ -3136,14 +3136,15 @@ $('print').onclick=()=>window.print();
 var betDone = p.counts && p.counts.done ? p.counts.done : 0;
 var betTotal = p.actual || 0;
 var betRate = betTotal > 0 ? Math.round(betDone / betTotal * 100) + '%' : '—';
-var healthScore = (D.metrics_kpi && D.metrics_kpi.health_score) || 0;
-const vectors=[['目标覆盖',(p.coverage?.canonical_complete??'—')+' / '+(p.coverage?.nonterminal??'—'),'canonical BET 绑定完整',(p.coverage?.canonical_complete > 0 ? 'good' : 'bad')],['可执行',(p.nonterminal?.length || 0) + ' 活跃','写面重叠与恢复门待满足',((p.nonterminal?.length || 0) > 0 ? 'warn' : 'good')],['交付',betRate + ' 闭环',betDone+' / '+betTotal+' BET 完成',(betRate !== '—' && parseInt(betRate) > 80 ? 'good' : 'warn')],['运行',healthScore + ' 健康分','系统综合健康度',(healthScore >= 70 ? 'good' : healthScore >= 50 ? 'warn' : 'bad')],['价值',(D.metrics_kpi?.total_events_24h || 0) + ' 事件/24h','系统运行活跃度',((D.metrics_kpi?.total_events_24h || 0) > 50 ? 'good' : 'warn')],['验收',(D.gates?.length || 0) + ' 门禁','治理与准入 live PASS',((D.gates||[]).filter(g=>gateChipClass(g.verdict||g.status)==='good').length > 5 ? 'good' : ((D.gates||[]).some(g=>gateChipClass(g.verdict||g.status)==='bad') ? 'bad' : 'neutral'))]];
+var healthScore = (D.metrics_kpi && typeof D.metrics_kpi.health_score==='number' && isFinite(D.metrics_kpi.health_score)) ? D.metrics_kpi.health_score : null;
+const vectors=[['目标覆盖',(p.coverage?.canonical_complete??'—')+' / '+(p.coverage?.nonterminal??'—'),'canonical BET 绑定完整',(p.coverage?.canonical_complete > 0 ? 'good' : 'bad')],['可执行',(p.nonterminal?.length || 0) + ' 活跃','写面重叠与恢复门待满足',((p.nonterminal?.length || 0) > 0 ? 'warn' : 'good')],['交付',betRate + ' 闭环',betDone+' / '+betTotal+' BET 完成',(betRate !== '—' && parseInt(betRate) > 80 ? 'good' : 'warn')],['运行',(healthScore==null?'—':healthScore) + ' 健康分','系统综合健康度',(healthScore==null?'neutral':healthScore >= 70 ? 'good' : healthScore >= 50 ? 'warn' : 'bad')],['价值',(D.metrics_kpi?.total_events_24h || 0) + ' 事件/24h','系统运行活跃度',((D.metrics_kpi?.total_events_24h || 0) > 50 ? 'good' : 'warn')],['验收',(D.gates?.length || 0) + ' 门禁','治理与准入 live PASS',((D.gates||[]).filter(g=>gateChipClass(g.verdict||g.status)==='good').length > 5 ? 'good' : ((D.gates||[]).some(g=>gateChipClass(g.verdict||g.status)==='bad') ? 'bad' : 'neutral'))]];
 $('vectors').innerHTML=vectors.map(v=>'<div><span class="small muted">'+esc(v[0])+'</span><strong>'+esc(v[1])+'</strong>'+chip(v[2],v[3])+'</div>').join('');
 $('current-findings').innerHTML=(D.current_findings||[]).map(x=>'<li><strong>'+esc(x[0])+'</strong><div class="small muted">'+esc(x[1])+'</div></li>').join('');
 $('summary-source').textContent='Portfolio '+dt(p.observed_at)+' · Runtime '+dt(R.observed_at)+' · 结论均限定于本轮采样范围';
 function ageLabel(){
  const age=Math.max(0,Math.floor((Date.now()-Date.parse(R.observed_at||D.observed_at))/1000));
- $('freshness').textContent='运行观测距今 '+Math.floor(age/60)+' 分钟。'+(age>D.presentation.runtime_freshness_seconds?'已超过本页 10 分钟提示阈值；运行状态应视为 STALE，操作前重新读取。':'此时间仅说明快照年龄；不能证明运行持续健康。')+' 每 5 分钟计划采样；页面每 60 秒检查新快照，阅读中提示更新。';
+ var freshThreshold=(D.presentation&&typeof D.presentation.runtime_freshness_seconds==='number')?D.presentation.runtime_freshness_seconds:600;
+ $('freshness').textContent='运行观测距今 '+Math.floor(age/60)+' 分钟。'+(age>freshThreshold?'已超过本页 10 分钟提示阈值；运行状态应视为 STALE，操作前重新读取。':'此时间仅说明快照年龄；不能证明运行持续健康。')+' 每 5 分钟计划采样；页面每 60 秒检查新快照，阅读中提示更新。';
  var govFresh=document.getElementById('gov-freshness');
  if(govFresh) govFresh.innerHTML=freshnessIndicator(R.observed_at||D.observed_at);
 }
@@ -5148,15 +5149,15 @@ function populateHealth(){
     }
 
     /* Health score ring */
-    var score=mkpi.health_score||0;
-    var cls=score>=75?'#10b981':score>=50?'#f59e0b':'#ef4444';
+    var score=(typeof mkpi.health_score==='number'&&isFinite(mkpi.health_score))?mkpi.health_score:null;
+    var cls=score==null?'#94a3b8':score>=75?'#10b981':score>=50?'#f59e0b':'#ef4444';
     var ring=document.getElementById('health-score-ring');
     if(ring){
       ring.innerHTML='<svg width="140" height="140" viewBox="0 0 140 140">'+
         '<circle cx="70" cy="70" r="58" fill="none" stroke="#edf2f7" stroke-width="12"/>'+
         '<circle cx="70" cy="70" r="58" fill="none" stroke="'+cls+'" stroke-width="12" '+
-          'stroke-dasharray="'+(score/100*364)+' 364" transform="rotate(-90 70 70)" stroke-linecap="round"/>'+
-        '<text x="70" y="65" text-anchor="middle" font-family="var(--mono)" font-size="28" font-weight="bold" fill="'+cls+'">'+score+'</text>'+
+          'stroke-dasharray="'+((score||0)/100*364)+' 364" transform="rotate(-90 70 70)" stroke-linecap="round"/>'+
+        '<text x="70" y="65" text-anchor="middle" font-family="var(--mono)" font-size="28" font-weight="bold" fill="'+cls+'">'+(score==null?'—':score)+'</text>'+
         '<text x="70" y="82" text-anchor="middle" font-size="10" fill="var(--muted)">健康分</text>'+
       '</svg>';
     }
@@ -5164,10 +5165,11 @@ function populateHealth(){
     /* Score breakdown */
     var bd=document.getElementById('health-score-breakdown');
     if(bd){
-      bd.innerHTML='<span style="color:#10b981">保鲜:'+(mkpi.freshness_score||0)+'</span> · '+
-        '<span style="color:#3a64b3">漂移:'+(mkpi.drift_score||0)+'</span> · '+
-        '<span style="color:#f59e0b">对齐:'+(mkpi.alignment_score||0)+'</span> · '+
-        '<span style="color:#8b5cf6">时效:'+(mkpi.staleness_score||0)+'</span>';
+      var zxS=function(x){return (typeof x==='number'&&isFinite(x))?x:'—';};
+      bd.innerHTML='<span style="color:#10b981">保鲜:'+zxS(mkpi.freshness_score)+'</span> · '+
+        '<span style="color:#3a64b3">漂移:'+zxS(mkpi.drift_score)+'</span> · '+
+        '<span style="color:#f59e0b">对齐:'+zxS(mkpi.alignment_score)+'</span> · '+
+        '<span style="color:#8b5cf6">时效:'+zxS(mkpi.staleness_score)+'</span>';
     }
 
     /* Health summary */
@@ -5381,10 +5383,11 @@ function zxRenderMetrics(){
     }).join('');
 
     /* ── 五维雷达（health.yaml 真实分） ── */
+    var zxNum=function(x){return (typeof x==='number'&&isFinite(x))?x:null;};
     var radar=document.getElementById('zx-m-radar');
     if(radar){
-      var dims=[['保鲜',kpi.freshness_score,'#10b981'],['时效',kpi.staleness_score,'#8b5cf6'],
-                ['漂移',kpi.drift_score,'#f59e0b'],['对齐',kpi.alignment_score,'#3a64b3'],['治理',kpi.health_score,'#ef4444']];
+      var dims=[['保鲜',zxNum(kpi.freshness_score),'#10b981'],['时效',zxNum(kpi.staleness_score),'#8b5cf6'],
+                ['漂移',zxNum(kpi.drift_score),'#f59e0b'],['对齐',zxNum(kpi.alignment_score),'#3a64b3'],['治理',zxNum(kpi.health_score),'#ef4444']];
       var known=dims.filter(function(x){return x[1]!=null});
       if(!known.length){
         radar.innerHTML='<div class="zx-nodata"><span class="zx-state">NO DATA</span><br>health.yaml 未提供五维分值</div>';

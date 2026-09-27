@@ -27,6 +27,7 @@ sys.path.insert(0, str(APP))
 from collectors.base import DataCollector, CollectionError
 from collectors.registry import CollectorRegistry, get_registry, COLLECTORS
 from models.schema import validate_data
+from runtime_paths import CODE_ROOT, STATE_ROOT, legacy_doc_publication_enabled
 
 # Import all collectors to trigger registration
 import collectors.portfolio  # noqa: F401
@@ -44,15 +45,20 @@ import collectors.documents  # noqa: F401
 import collectors.catalog  # noqa: F401
 import collectors.strategy  # noqa: F401
 import collectors.agent_brief  # noqa: F401
+import collectors.personal_value as personal_value
 
 
 # Paths
-APP = Path(__file__).resolve().parent
-DIST_DIR = APP / "dist"
-CURRENT = APP / "current.json"
+APP = CODE_ROOT
+DIST_DIR = STATE_ROOT / "dist"
+CURRENT = STATE_ROOT / "current.json"
 SEED = APP / "seed.json"
-PAGE = APP / "index.html"
-REFRESH_LOCK = APP / "refresh.lock"
+PAGE = STATE_ROOT / "index.html"
+REFRESH_LOCK = STATE_ROOT / "refresh.lock"
+LEGACY_DOC_PAGE = Path(
+    " /Users/<user>/Documents/<library>/"
+    "40-验收与运营/Agent体系全景总览-2026-09-08.html"
+)
 
 log = logging.getLogger("orchestrator")
 
@@ -106,14 +112,63 @@ class RefreshOrchestrator:
         observed_at = now()
 
         for name, value, error in results:
+            previous_state = states.get(name) if isinstance(states.get(name), dict) else {}
+            if name == "personal_value_truth" and (error or value is None):
+                value = personal_value.unavailable_projection(
+                    str(error or "collector returned no value")
+                )
+                values[name] = value
+                data[name] = value
+                previous_panel = data.get("panel_value")
+                advisory = (
+                    previous_panel.get("advisory", previous_panel)
+                    if isinstance(previous_panel, dict)
+                    else {}
+                )
+                data["panel_value"] = personal_value.project_panel_value(
+                    value.get("value_truth"), advisory
+                )
+
             if error or value is None:
-                states[name] = {"status": "UNAVAILABLE", "error": error, "observed_at": observed_at}
+                state = {"status": "UNAVAILABLE", "error": error, "observed_at": observed_at}
+                if previous_state.get("last_success_at"):
+                    state["status"] = "STALE_UNAVAILABLE"
+                    state["last_success_at"] = previous_state["last_success_at"]
+                states[name] = state
             else:
-                states[name] = {"status": "OK", "observed_at": observed_at}
+                states[name] = {
+                    "status": "OK",
+                    "observed_at": observed_at,
+                    "last_success_at": observed_at,
+                }
                 values[name] = value
                 data[name] = value
 
+                # The Ledger-bound collector owns the canonical value panel.
+                # Preserve the previous JSONL panel only inside the explicit
+                # advisory envelope; it must never survive as gate truth.
+                if name == "personal_value_truth" and isinstance(value, dict):
+                    panel = value.get("panel_value")
+                    if isinstance(panel, dict):
+                        previous_panel = data.get("panel_value")
+                        advisory = (
+                            previous_panel.get("advisory", previous_panel)
+                            if isinstance(previous_panel, dict)
+                            else {}
+                        )
+                        data["panel_value"] = personal_value.project_panel_value(
+                            value.get("value_truth"), advisory
+                        )
+
         data["generated_at"] = observed_at
+        # Revision-bound generation + strategic projection — both are required by
+        # observatory_query.ObservationIndex; without them every /api/v1/* query
+        # fails with SNAPSHOT_SCHEMA_UNAVAILABLE (MOF/loops/search panels blank).
+        import hashlib
+        data["generation_id"] = hashlib.sha256((observed_at + data["generated_at"]).encode()).hexdigest()[:20]
+        from refresh import integrate_strategy, publish_strategy_artifacts
+        integrate_strategy(data, previous)
+        publish_strategy_artifacts(data)
         return data
 
     def validate(self, data: dict) -> list[str]:
@@ -175,26 +230,33 @@ class RefreshOrchestrator:
 
         return result
 
+    @staticmethod
+    def _atomic_write(path: Path, payload: str) -> None:
+        """Atomic replace so concurrent readers never observe a partial snapshot."""
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(payload, encoding="utf-8")
+        os.replace(tmp, path)
+
     def publish(self, data: dict, page_path: Path | None = None) -> None:
         """Publish data to dist/ (and root for compat) and render HTML."""
         DIST_DIR.mkdir(parents=True, exist_ok=True)
         html = self.render(data)
         encoded_data = json.dumps(data, ensure_ascii=False, indent=2)
 
-        # 1. Output to isolated dist/
-        (DIST_DIR / "current.json").write_text(encoded_data, encoding="utf-8")
-        (DIST_DIR / "index.html").write_text(html, encoding="utf-8")
+        # 1. Output to isolated dist/ (atomic — readers must never see partial JSON)
+        self._atomic_write(DIST_DIR / "current.json", encoded_data)
+        self._atomic_write(DIST_DIR / "index.html", html)
 
         # 2. Dual-write to root for transition backwards-compatibility
-        CURRENT.write_text(encoded_data, encoding="utf-8")
+        self._atomic_write(CURRENT, encoded_data)
         target_page = page_path or PAGE
-        target_page.write_text(html, encoding="utf-8")
+        self._atomic_write(target_page, html)
 
-        # 3. Dual-write to legacy documentation path if present
-        legacy_doc_page = Path(" /Users/<user>/Documents/<library>/40-验收与运营/Agent体系全景总览-2026-09-08.html")
-        if legacy_doc_page.parent.is_dir():
+        # 3. Legacy publication is an explicit operator capability, never an
+        # implicit side effect of a normal refresh.
+        if legacy_doc_publication_enabled() and LEGACY_DOC_PAGE.parent.is_dir():
             try:
-                legacy_doc_page.write_text(html, encoding="utf-8")
+                LEGACY_DOC_PAGE.write_text(html, encoding="utf-8")
             except Exception as exc:
                 log.warning("Could not sync to legacy doc page: %s", exc)
 
