@@ -25,6 +25,8 @@ def _now() -> str:
 
 
 def _run_cmd(argv: list[str], timeout: int = 20, cwd: Path | None = None) -> str:
+    if len(argv) < 3 or Path(argv[-3]).name != "scheduler-compile.py" or argv[-2:] != ["--check", "--json"]:
+        raise CollectionError("scheduler", "unsupported diagnostic command")
     result = subprocess.run(
         argv,
         capture_output=True,
@@ -32,9 +34,25 @@ def _run_cmd(argv: list[str], timeout: int = 20, cwd: Path | None = None) -> str
         timeout=timeout,
         cwd=cwd,
     )
-    if result.returncode != 0:
-        raise RuntimeError(f"Command failed: {result.stderr[:200]}")
-    return result.stdout.strip()
+    obj = parse_diagnostic(result.stdout, result.returncode)
+    return json.dumps(obj)
+
+
+def parse_diagnostic(raw: str | bytes, returncode: int) -> dict:
+    """Accept only this read-only command's structured health diagnostics."""
+    if returncode not in (0, 1):
+        raise CollectionError("scheduler", f"diagnostic command exit {returncode}")
+    obj = json.loads(raw)
+    if not isinstance(obj, dict) or type(obj.get("ok")) is not bool:
+        raise CollectionError("scheduler", "diagnostic schema invalid")
+    if (any(type(obj.get(k)) is not int or obj[k] < 0 for k in ("drift_count", "orphan_count"))
+            or obj["ok"] != (obj["drift_count"] == 0 and obj["orphan_count"] == 0)
+            or ("launchd" in obj and not isinstance(obj["launchd"], dict))):
+        raise CollectionError("scheduler", "scheduler check schema invalid")
+    if obj["ok"] != (returncode == 0):
+        raise CollectionError("scheduler", "diagnostic exit/health contradiction")
+    return {**obj, "command_exit_code": returncode}
+
 
 
 @register("scheduler", timeout=30)
@@ -58,19 +76,14 @@ class SchedulerCollector(DataCollector):
                 timeout=15,
                 cwd=root,
             )
-            obj = json.loads(raw)
+            decoded = json.loads(raw)
+            obj = parse_diagnostic(raw, decoded.get("command_exit_code", 0) if isinstance(decoded, dict) else 0)
         except Exception as exc:
             raise CollectionError("scheduler", str(exc))
 
-        if not isinstance(obj, dict):
-            raise CollectionError("scheduler", "scheduler check returned non-dict")
-        if obj.get("ok") is not True:
-            raise CollectionError("scheduler", f"scheduler check ok={obj.get('ok')}")
-
         return {
-            "state": "OBSERVED",
-            "ok": obj.get("ok", False),
-            "errors": obj.get("errors", []) if isinstance(obj.get("errors"), list) else [],
+            **obj,
+            "state": "OBSERVED" if obj["ok"] else "DEGRADED",
             "observed_at": _now(),
         }
 
