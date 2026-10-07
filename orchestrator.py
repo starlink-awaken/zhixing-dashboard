@@ -155,10 +155,18 @@ class RefreshOrchestrator:
         for name, value, error in results:
             previous_state = states.get(name) if isinstance(states.get(name), dict) else {}
             prior_success = prior_healthy_success(previous_state, values.get(name))
-            if name == "personal_value_truth" and (error or value is None):
-                value = personal_value.unavailable_projection(
-                    str(error or "collector returned no value")
-                )
+            if name == "personal_value_truth" and (error or value is None or value.get("available") is False):
+                cached = values.get(name) or data.get(name)
+                reason = str(error or (value or {}).get("reason") or "collector returned no value")
+                value = personal_value.unavailable_projection(reason)
+                if (isinstance(cached, dict) and isinstance(cached.get("value_truth"), dict)
+                        and cached["value_truth"].get("schema") == "value-truth-snapshot/v1"):
+                    value["value_truth"] = copy.deepcopy(cached["value_truth"])
+                    value["observed_at"] = cached.get("observed_at") or cached["value_truth"].get("observed_at")
+                    value["value_truth_state"] = "STALE_UNAVAILABLE"
+                    value["retained_value_truth"] = True
+                    value["panel_value"] = personal_value.project_panel_value(value["value_truth"])
+                    value["panel_value"]["state_reason"] = [reason, "retained historical ledger observation"]
                 values[name] = value
                 data[name] = value
                 previous_panel = data.get("panel_value")
@@ -214,6 +222,12 @@ class RefreshOrchestrator:
                         data["panel_value"] = personal_value.project_panel_value(
                             value.get("value_truth"), advisory
                         )
+
+        current_value = data.get("personal_value_truth")
+        if (isinstance(current_value, dict) and current_value.get("available") is False
+                and isinstance(data.get("panel_value"), dict) and data["panel_value"].get("state") == "proven"):
+            data["panel_value"]["state"] = "unprovable"
+            data["panel_value"].setdefault("state_reason", []).append(current_value.get("reason"))
 
         data["generated_at"] = observed_at
         # Revision-bound generation + strategic projection — both are required by
