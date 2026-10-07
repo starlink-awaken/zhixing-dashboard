@@ -136,13 +136,20 @@ class RefreshOrchestrator:
                     state["last_success_at"] = previous_state["last_success_at"]
                 states[name] = state
             else:
+                reported = value.get("state") if isinstance(value, dict) else None
+                incomplete = reported in {"PARTIAL", "DEGRADED", "UNAVAILABLE", "STALE_UNAVAILABLE", "ERROR", "UNPROVABLE", "UNKNOWN"}
                 states[name] = {
-                    "status": "OK",
-                    "observed_at": observed_at,
-                    "last_success_at": observed_at,
+                    "status": reported if incomplete else "OK",
+                    "observed_at": value.get("observed_at", observed_at) if isinstance(value, dict) else observed_at,
+                    "last_attempt_at": observed_at,
+                    "last_success_at": previous_state.get("last_success_at") if incomplete else observed_at,
                 }
                 values[name] = value
-                data[name] = value
+                if name == "documents" and isinstance(value, dict):
+                    data["documents"] = value.get("documents", [])
+                    data["documents_meta"] = {key: item for key, item in value.items() if key != "documents"}
+                else:
+                    data[name] = value
 
                 # The Ledger-bound collector owns the canonical value panel.
                 # Preserve the previous JSONL panel only inside the explicit
@@ -166,6 +173,11 @@ class RefreshOrchestrator:
         # fails with SNAPSHOT_SCHEMA_UNAVAILABLE (MOF/loops/search panels blank).
         import hashlib
         data["generation_id"] = hashlib.sha256((observed_at + data["generated_at"]).encode()).hexdigest()[:20]
+        if isinstance(data.get("documents"), list):
+            data["documents"] = [dict(row, generation_id=data["generation_id"]) if isinstance(row, dict) else row
+                                 for row in data["documents"]]
+        if isinstance(data.get("documents_meta"), dict):
+            data["documents_meta"] = dict(data["documents_meta"], generation_id=data["generation_id"])
         from refresh import integrate_strategy, publish_strategy_artifacts
         integrate_strategy(data, previous)
         publish_strategy_artifacts(data)
@@ -280,9 +292,13 @@ class RefreshOrchestrator:
         states = data.get("source_states", {})
         if not states:
             return "UNKNOWN"
-        failed = sum(1 for s in states.values() if s.get("status") == "UNAVAILABLE")
+        failed = sum(1 for s in states.values() if s.get("status") in {"UNAVAILABLE", "STALE_UNAVAILABLE", "ERROR", "UNPROVABLE", "UNKNOWN"})
         total = len(states)
         if failed == 0:
+            if any(s.get("status") == "DEGRADED" for s in states.values()):
+                return "DEGRADED"
+            if any(s.get("status") == "PARTIAL" for s in states.values()):
+                return "PARTIAL"
             return "OBSERVED"
         elif failed < total / 3:
             return "PARTIAL"
