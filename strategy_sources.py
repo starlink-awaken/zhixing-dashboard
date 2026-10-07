@@ -1,15 +1,18 @@
 """Bounded, read-only strategic metadata sources for the Zhixing dashboard.
 
 The collector never executes commands, imports Workspace code, uses the network, or
-writes source state.  Only allowlisted fields leave this module.  The public entry
-point uses fixed local roots; the private entry point is injectable for tests.
+writes source state. Only allowlisted fields leave this module. Trusted callers
+explicitly inject resolved code/state roots; fixture roots need no host services.
 """
 from __future__ import annotations
 
 import hashlib
+import errno
 import json
 import math
+import os
 import re
+import stat
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -18,13 +21,6 @@ import yaml
 import probe_utils
 
 
-try:
-    from cockpit.compat import WORKSPACE_ROOT
-except ModuleNotFoundError:
-    # The dashboard app deploys this collector as a standalone module.
-    WORKSPACE_ROOT = Path.home() / "Workspace"
-
-WORKSPACE = WORKSPACE_ROOT
 LIBRARY = Path.home() / "Documents/学习进化/基建架构/织星主权智能操作系统文档库"
 APP = Path.home() / ".local/share/zhixing-dashboard"
 MAX_FILES = 1000
@@ -46,6 +42,138 @@ EXTERNAL_DOCUMENT_NAMES = {
     "2026-09-07-织星主权智能操作系统路线图与里程碑-v2.md",
     "2026-09-07-织星主权智能操作系统文档导航与权威矩阵-v2.md",
 }
+V21_DOCUMENT_PATHS = {
+    "ZX-DOC-WHITEPAPER-V21-001": "2026-09-26-织星主权智能操作系统v2.1-审阅包/2026-09-26-织星主权智能操作系统白皮书-v2.1.md",
+    "ZX-DOC-BLUEPRINT-V21-001": "2026-09-26-织星主权智能操作系统v2.1-审阅包/2026-09-26-织星主权智能操作系统全景架构蓝图-v2.1.md",
+    "ZX-DOC-ROADMAP-V21-001": "2026-09-26-织星主权智能操作系统v2.1-审阅包/2026-09-26-织星主权智能操作系统路线图与里程碑-v2.1.md",
+    "ZX-DOC-NAV-V21-001": "2026-09-26-织星主权智能操作系统v2.1-审阅包/2026-09-26-织星主权智能操作系统文档导航与权威矩阵-v2.1.md",
+    "ZX-DOC-V21-AUDIT-20260926": "2026-09-26-织星主权智能操作系统v2.1-审阅包/2026-09-26-织星主权智能操作系统v2.1-现状审计与升级报告.md",
+    "ZX-DOC-EXEC-CONTROL-V21-20260926": "2026-09-26-织星v2.1-执行总控审阅包/执行总控方案-v2.1.md",
+    "ZX-DOC-CANDIDATE-BETS-V21-20260926": "2026-09-26-织星v2.1-执行总控审阅包/候选BET台账-v2.1.yaml",
+    "ZX-DOC-GANTT-V21-20260926": "2026-09-26-织星v2.1-执行总控审阅包/条件甘特与里程碑-v2.1.yaml",
+    "ZX-DOC-DASH-MONITOR-V21-20260926": "2026-09-26-织星v2.1-执行总控审阅包/Dashboard与监控合同-v2.1.md",
+}
+
+
+class _UniqueRegistryLoader(yaml.SafeLoader):
+    """A duplicate key cannot silently change the registry's path binding."""
+
+
+def _unique_mapping(loader, node, deep=False):
+    result = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in result:
+            raise yaml.YAMLError("duplicate registry key")
+        result[key] = loader.construct_object(value_node, deep=deep)
+    return result
+
+
+_UniqueRegistryLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _unique_mapping
+)
+
+
+def _registered_target(reader, entry):
+    """The external base locates exact pairs; it grants no directory read scope."""
+    raw_path, identity = entry.get("path"), entry.get("document_id")
+    if (not isinstance(raw_path, str) or not raw_path or len(raw_path) > 4096
+            or any(char in raw_path for char in ("\x00", "\\", ":"))
+            or raw_path.startswith(("/", "~")) or "//" in raw_path):
+        raise ValueError("invalid_document_path")
+    if not isinstance(identity, str) or not identity or identity != _safe_text(identity):
+        raise ValueError("schema_missing_document_id")
+    if identity in V21_DOCUMENT_PATHS:
+        relative = V21_DOCUMENT_PATHS[identity]
+        if raw_path != "../../" + relative:
+            raise ValueError("identity_path_mismatch")
+        return "documents_root", Path(relative)
+    # Legacy library entries retain relative registry syntax and four direct-parent
+    # v2 names. No new external basename or normalized alias is admitted.
+    lexical = Path(os.path.normpath(str(reader.roots["library"] / ".library" / raw_path)))
+    if lexical.is_relative_to(reader.roots["library"]):
+        return "library", lexical.relative_to(reader.roots["library"])
+    external = reader.roots["documents_root"]
+    if lexical.parent == external and lexical.name in EXTERNAL_DOCUMENT_NAMES:
+        return "documents_root", Path(lexical.name)
+    raise ValueError("outside_allowlisted_root")
+
+
+def _read_registered_file(reader, root_name, relative, *, required=False, metadata=False,
+                          declared_sha=None):
+    """Openat/no-follow traversal, stable regular fd, and bounded reads."""
+    relative = Path(relative)
+    if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+        return reader.unavailable(root_name, relative, "invalid_document_path", required)
+    directory_flags = os.O_RDONLY | os.O_DIRECTORY | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = None
+    try:
+        directory_fd = os.open(reader.roots[root_name], directory_flags)
+        try:
+            for part in relative.parts[:-1]:
+                child_fd = os.open(part, directory_flags, dir_fd=directory_fd)
+                os.close(directory_fd)
+                directory_fd = child_fd
+            descriptor = os.open(relative.parts[-1], os.O_RDONLY | os.O_NONBLOCK
+                                 | getattr(os, "O_NOFOLLOW", 0), dir_fd=directory_fd)
+        finally:
+            os.close(directory_fd)
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode):
+            return reader.unavailable(root_name, relative, "non_regular_file", required)
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = None
+            if metadata:
+                digest = declared_sha if isinstance(declared_sha, str) and re.fullmatch(r"[a-f0-9]{64}", declared_sha) else None
+                return None, reader._state(root_name, relative, "METADATA_ONLY", digest,
+                                           bytes=info.st_size, digest_basis="registry_declaration" if digest else "unavailable")
+            if reader.files_read >= MAX_FILES:
+                reader.truncated += 1
+                return reader.unavailable(root_name, relative, "file_count_budget", True)
+            if info.st_size > MAX_FILE_BYTES:
+                return reader.unavailable(root_name, relative, "file_size_budget", required)
+            remaining = MAX_TOTAL_BYTES - reader.total_bytes
+            if info.st_size > remaining or remaining < 0:
+                reader.truncated += 1
+                return reader.unavailable(root_name, relative, "total_byte_budget", True)
+            raw = stream.read(min(MAX_FILE_BYTES, remaining) + 1)
+            reader.files_read += 1
+            reader.total_bytes += len(raw)
+            if len(raw) > MAX_FILE_BYTES:
+                return reader.unavailable(root_name, relative, "file_size_budget", required)
+            if len(raw) > remaining:
+                reader.truncated += 1
+                return reader.unavailable(root_name, relative, "total_byte_budget", True)
+            # Detect an enlargement after the first fstat even if it occurs after read.
+            if os.fstat(stream.fileno()).st_size > MAX_FILE_BYTES:
+                return reader.unavailable(root_name, relative, "file_size_budget", required)
+            raw.decode("utf-8", errors="strict")
+            return raw, reader._state(root_name, relative, "OBSERVED", _sha(raw), bytes=len(raw))
+    except OSError as error:
+        reason = ("missing" if error.errno == errno.ENOENT else
+                  "symlink_path_refused" if error.errno in (errno.ELOOP, errno.ENOTDIR) else "read_error")
+        return reader.unavailable(root_name, relative, reason, required)
+    except UnicodeError:
+        return reader.unavailable(root_name, relative, "document_not_utf8", required)
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+
+
+def _document_registry(reader):
+    raw, state = _read_registered_file(reader, "library", ".library/registry.yaml", required=True)
+    if raw is None:
+        return None, state
+    try:
+        value = yaml.load(raw, Loader=_UniqueRegistryLoader)
+        if not isinstance(value, dict) or not isinstance(value.get("documents"), list):
+            reader.invalid(state, "schema_invalid_documents", required=True)
+            return None, state
+        return value, state
+    except (yaml.YAMLError, TypeError, UnicodeError):
+        reader.invalid(state, "yaml_parse_error", required=True)
+        return None, state
+
 def _now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -405,11 +533,11 @@ def _git_head(reader):
 
 
 def _collect_runs(reader):
-    paths = reader.discover("workspace", ".omo/_delivery/agent-workflows/runs", "*.yaml", required=True)
+    paths = reader.discover("state", ".omo/_delivery/agent-workflows/runs", "*.yaml", required=True)
     selected = list(reversed(paths))[:MAX_RUN_FILES]
     records = []
     for relative in selected:
-        document, state = reader.yaml("workspace", relative)
+        document, state = reader.yaml("state", relative)
         if not isinstance(document, dict):
             continue
         run_id = _safe_text(document.get("run_id") or relative.stem)
@@ -603,7 +731,7 @@ def _collect_inventory(reader):
 
 
 def _collect_documents(reader, model=None):
-    registry, registry_state = reader.yaml("library", ".library/registry.yaml", required=True)
+    registry, registry_state = _document_registry(reader)
     if not isinstance(registry, dict) or not isinstance(registry.get("documents"), list):
         if registry is not None:
             reader.invalid(registry_state, "schema_invalid_documents", required=True)
@@ -612,8 +740,9 @@ def _collect_documents(reader, model=None):
                                                "headings_truncated": 0}
         return []
     result = []
-    registry_dir = reader.roots["library"] / ".library"
     candidates = [entry for entry in registry["documents"] if isinstance(entry, dict)]
+    identities = [entry.get("document_id") for entry in candidates]
+    duplicate_ids = {identity for identity in identities if isinstance(identity, str) and identities.count(identity) > 1}
     prioritized = candidates
     source_documents = _mapping(_mapping(model).get("source_documents"))
     key_to_document = {key: _mapping(row).get("document_id") for key, row in source_documents.items()}
@@ -636,45 +765,49 @@ def _collect_documents(reader, model=None):
     for index, entry in enumerate(prioritized[:MAX_DOCUMENTS]):
         if not isinstance(entry, dict):
             continue
-        raw_path = entry.get("path")
-        if not isinstance(raw_path, str):
-            reader.unavailable("library", "registry-entry-" + str(index), "invalid_document_path")
+        if isinstance(entry.get("document_id"), str) and entry["document_id"] in duplicate_ids:
+            reader.unavailable("library", "registry-entry-" + str(index), "duplicate_identity", True)
             continue
-        absolute = (registry_dir / raw_path).resolve()
-        root_name = "library"
-        if not absolute.is_relative_to(reader.roots["library"]):
-            external_root = reader.roots["documents_root"]
-            if absolute.parent == external_root and absolute.name in EXTERNAL_DOCUMENT_NAMES:
-                root_name = "documents_root"
-            else:
-                reader.unavailable("library", raw_path, "outside_allowlisted_root")
-                continue
+        try:
+            root_name, relative = _registered_target(reader, entry)
+        except ValueError as error:
+            reader.unavailable("library", "registry-entry-" + str(index), str(error))
+            continue
         root = reader.roots[root_name]
-        relative = absolute.relative_to(root)
-        identity = _safe_text(entry.get("document_id"))
-        if not identity:
-            reader.unavailable(root_name, relative, "schema_missing_document_id")
+        absolute = root / relative
+        identity = entry["document_id"]
+        declared_sha = entry.get("content_sha256")
+        if identity in V21_DOCUMENT_PATHS and (
+                not isinstance(declared_sha, str) or not re.fullmatch(r"[a-f0-9]{64}", declared_sha)):
+            reader.unavailable(root_name, relative, "schema_missing_document_digest", True)
             continue
         is_text = absolute.suffix.lower() in {".md", ".yaml", ".yml", ".json", ".txt"}
         if is_text:
-            raw, state = reader.read(root_name, relative)
+            raw, state = _read_registered_file(reader, root_name, relative)
             if raw is not None:
                 sections, section_total = _heading_index(raw, required_lines.get(identity), required_titles.get(identity))
                 digest = state.get("sha256")
                 observation_scope = "content_hash_and_heading_index"
+                if isinstance(declared_sha, str) and re.fullmatch(r"[a-f0-9]{64}", declared_sha) and digest != declared_sha:
+                    reader.invalid(state, "document_hash_mismatch")
             else:
                 sections, section_total = [], 0
-                digest = _safe_text(entry.get("content_sha256"))
+                digest = None
                 observation_scope = "registry_metadata_source_unavailable"
         else:
-            _unused, state = reader.metadata(root_name, relative, entry.get("content_sha256"))
+            _unused, state = _read_registered_file(reader, root_name, relative, metadata=True, declared_sha=declared_sha)
             sections, section_total = [], 0
             digest = state.get("sha256")
             observation_scope = "registry_metadata_only"
         result.append({"id": identity, "title": _safe_text(entry.get("title")) or identity,
                        "path": str(absolute), "sha256": digest,
+                       "declared_sha256": _safe_text(declared_sha),
+                       "observed_sha256": state.get("sha256") if is_text else None,
+                       "source_status": state["status"], "source_reason": state.get("reason"),
                        "observed_at": state["observed_at"],
                        "document_type": _safe_text(entry.get("document_type")),
+                       "owner": _safe_text(entry.get("owner")),
+                       "authority_scope": _safe_text(entry.get("authority_scope")),
                        "approval_state": _safe_text(entry.get("approval_state")) or "unknown",
                        "authority_class": _safe_text(entry.get("authority_class")) or "unknown",
                        "observation_scope": observation_scope,
@@ -790,10 +923,25 @@ def _collect_metric_observations(reader):
     return result
 
 
-def _collect_strategy_sources(workspace, library, app, observed_at=None):
+def collect_registered_documents(library, observed_at=None):
+    """Shared registry policy for the strategy and legacy Documents probe."""
+    stamp = observed_at or _now()
+    reader = BoundedReader({"library": library, "documents_root": Path(library).parent}, stamp)
+    documents = _collect_documents(reader)
+    registry_state = next((row for row in reader.source_states if row["path"] == "library:.library/registry.yaml"), {})
+    return {"documents": documents, "state": "PARTIAL" if reader.errors else "OBSERVED",
+            "registry_sha256": registry_state.get("sha256"), "observed_at": stamp,
+            "source_states": reader.source_states, "errors": reader.errors,
+            "budgets": {"max_files": MAX_FILES, "max_file_bytes": MAX_FILE_BYTES,
+                        "max_total_bytes": MAX_TOTAL_BYTES, "files_read": reader.files_read,
+                        "bytes_read": reader.total_bytes}}
+
+
+def _collect_strategy_sources(workspace, library, app, observed_at=None, state_root=None):
     observed_at = observed_at or _now()
     reader = BoundedReader({"workspace": workspace, "library": library,
-                            "documents_root": Path(library).parent, "app": app}, observed_at)
+                            "documents_root": Path(library).parent, "app": app,
+                            "state": state_root if state_root is not None else workspace}, observed_at)
     provenance = {"workspace": _git_head(reader)}
     knowledge, memory_records = _collect_memory(reader)
     inventory, inventory_records = _collect_inventory(reader)
@@ -855,10 +1003,14 @@ def collect_strategy_sources(
     workspace: Path | None = None,
     library: Path | None = None,
     app: Path | None = None,
+    state_root: Path | None = None,
 ):
-    """Collect the fixed local strategic metadata allowlist without side effects."""
+    """Trusted callers supply roots; this reader neither imports nor runs Workspace code."""
+    if workspace is None:
+        raise ValueError("trusted caller must provide the resolved workspace code root")
     return _collect_strategy_sources(
-        workspace or WORKSPACE,
+        workspace,
         library or LIBRARY,
         app or APP,
+        state_root=state_root,
     )
