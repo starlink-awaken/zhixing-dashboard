@@ -388,11 +388,8 @@ def probe_workflow():
     # The Dashboard needs the read-only observer plane, not the full status
     # command's Git/claim/health work. The latter is a write-admission check and
     # can exceed the collector budget in a busy shared Workspace.
-    obj = run_cmd([PYTHON, "-B", "bin/agent-workflow.py", "observe", "--json"], timeout=20)
-    if (obj.get("ok") is not True or obj.get("decision") not in {"continue", "halt"}
-            or not all(isinstance(obj.get(k), int) for k in ("run_count", "lock_count"))
-            or not isinstance(obj.get("findings"), list)):
-        raise ValueError("Workflow observe schema changed")
+    from collectors.workflow import _run_cmd
+    obj = json.loads(_run_cmd([PYTHON, "-B", "bin/agent-workflow.py", "observe", "--json"], timeout=20, cwd=WORKSPACE))
     run_dir = WORKSPACE / ".omo/_delivery/agent-workflows/runs"
     run_files = sorted(run_dir.glob("*.yaml")) if run_dir.is_dir() else []
     if len(run_files) > 2000:
@@ -435,7 +432,8 @@ def probe_workflow():
             value, kind = {}, "zombie_parse_error"
         locks.append({k: value.get(k) for k in ("run_id", "actor", "scope", "last_heartbeat", "expires_at")} | {"kind": kind})
     stale = sum(item["kind"] != "live" for item in locks)
-    return {"active_runs": runs, "live_locks": len(locks) - stale, "stale_locks": stale,
+    return {**obj, "state": "OBSERVED" if obj["ok"] else "DEGRADED",
+            "active_runs": runs, "live_locks": len(locks) - stale, "stale_locks": stale,
             "compliance_ok": obj.get("decision") == "continue", "locks": locks,
             "inventory_counts": {"runs_reported": obj["run_count"], "runs_read": len(run_files),
                                  "locks_reported": obj["lock_count"], "locks_read": len(lock_files)},
@@ -523,12 +521,12 @@ def probe_resident():
             "observed_at": now(), "proof_scope": "mode=ro canonical chain; watermark point observation; no sustained-health claim"}
 
 def probe_scheduler():
-    obj = run_cmd([PYTHON, "-B", "bin/scheduler-compile.py", "--check"], allow_nonzero=True)
-    if not all(k in obj for k in ("ok", "drift_count", "orphan_count")):
-        raise ValueError("scheduler schema changed")
+    from collectors.scheduler import _run_cmd
+    obj = json.loads(_run_cmd([PYTHON, "-B", "bin/scheduler-compile.py", "--check", "--json"], timeout=15, cwd=WORKSPACE))
     source = (WORKSPACE / "bin/scheduler-compile.py").read_text()
     root_defect = "WORKSPACE = Path(__file__).resolve().parents[2]" in source
-    return {k: obj[k] for k in ("ok", "drift_count", "orphan_count")} | {"observed_at": now(), "known_root_resolution_defect": root_defect}
+    return {**obj, "state": "OBSERVED" if obj["ok"] else "DEGRADED", "observed_at": now(),
+            "known_root_resolution_defect": root_defect}
 
 def probe_references():
     obj = run_cmd([PYTHON, "-B", "bin/gac/meta-doctor.py", "--workspace", ".", "--refs-only"], timeout=25, allow_nonzero=True)
@@ -1049,6 +1047,38 @@ def bounded_probe(name):
                 return name, None, type(retry_exc).__name__
         return name, None, type(exc).__name__
 
+HEALTH_SEMANTICS = "diagnostic-health/v1"
+NONHEALTHY = {"PARTIAL", "DEGRADED", "UNAVAILABLE", "STALE_UNAVAILABLE", "STALE_PARTIAL", "ERROR", "FAIL", "FAILED", "UNPROVABLE", "UNKNOWN"}
+
+
+def source_health(value):
+    """Observation transport success never overrides explicit source failure."""
+    if not isinstance(value, dict):
+        return "UNKNOWN"
+    if value.get("available") is False:
+        return "UNAVAILABLE"
+    for key in ("state", "status"):
+        reported = str(value.get(key) or "").upper()
+        if reported in NONHEALTHY:
+            return reported
+    if value.get("ok") is False:
+        return "DEGRADED"
+    return "OK"
+
+
+def prior_healthy_success(state, cached):
+    stamp = state.get("last_success_at")
+    if state.get("health_semantics") == HEALTH_SEMANTICS:
+        return stamp
+    # Old merge timestamps may describe failed observations. Only retain one
+    # that is independently traceable to an explicitly healthy cached body.
+    if (isinstance(cached, dict) and stamp == cached.get("observed_at")
+            and (cached.get("ok") is True or cached.get("state") in {"OBSERVED", "OK"})
+            and source_health(cached) == "OK"):
+        return stamp
+    return None
+
+
 def apply_results(previous, results, attempted_at):
     data = copy.deepcopy(previous)
     states = data.setdefault("source_states", {})
@@ -1057,6 +1087,9 @@ def apply_results(previous, results, attempted_at):
         if data.get("source_aliases", {}).get(name) == "/" + name and isinstance(data.get(name), dict):
             values.setdefault(name, data[name])
     for name, value, error in results:
+        old = states.get(name, {})
+        old = dict(old, last_success_at=prior_healthy_success(old, values.get(name)))
+        states[name] = old
         if not error and name == "documents" and isinstance(value, dict) and value.get("state") == "PARTIAL":
             old = states.get(name, {})
             values[name] = value
@@ -1094,11 +1127,17 @@ def apply_results(previous, results, attempted_at):
             retained = name in values or (name == "strategy" and isinstance(previous.get("strategic"), dict))
             states[name] = {"status": "STALE_UNAVAILABLE" if retained else "UNAVAILABLE",
                             "last_success_at": old.get("last_success_at"), "last_attempt_at": attempted_at,
-                            "error_class": error}
+                            "observed_at": old.get("observed_at") or old.get("last_observed_at") or (values.get(name) or {}).get("observed_at"),
+                            "health_semantics": HEALTH_SEMANTICS, "error_class": error}
         else:
             values[name] = value
-            states[name] = {"status": "OK", "last_success_at": value.get("observed_at", attempted_at),
-                            "last_attempt_at": attempted_at}
+            status = source_health(value)
+            observed = value.get("observed_at")
+            success = observed if status == "OK" else old.get("last_success_at")
+            states[name] = {"status": status, "observed_at": observed,
+                            "last_observed_at": observed, "last_success_at": success,
+                            "last_success_status": "KNOWN" if success else "UNKNOWN",
+                            "health_semantics": HEALTH_SEMANTICS, "last_attempt_at": attempted_at}
     if "portfolio" in values:
         data["portfolio"] = values["portfolio"]
         data["metadata"]["source_digests"]["ledger"] = values["portfolio"]["ledger_sha256"]
@@ -1126,8 +1165,8 @@ def apply_results(previous, results, attempted_at):
                        "failed_sources": [k for k,v in states.items() if v["status"] != "OK"]}
     data["presentation"]["refresh"] = "Every 5 minutes planned; page reloads every 60 seconds; delayed/stale sources remain visible."
     runtime = data.setdefault("runtime", {})
-    runtime["observed_at"] = max((v["last_success_at"] for k,v in states.items() if k not in ("portfolio", "documents") and v.get("last_success_at")), default=data["observed_at"])
-    data["observed_at"] = max((v["last_success_at"] for v in states.values() if v.get("last_success_at")), default=data["observed_at"])
+    runtime["observed_at"] = max((v.get("observed_at") or v.get("last_observed_at") for k,v in states.items() if k not in ("portfolio", "documents") and (v.get("observed_at") or v.get("last_observed_at"))), default=data["observed_at"])
+    data["observed_at"] = max((v.get("observed_at") or v.get("last_observed_at") for v in states.values() if (v.get("observed_at") or v.get("last_observed_at"))), default=data["observed_at"])
     data["metadata"]["current_as_of"] = data["observed_at"]
     gates = {g["id"]: g for g in runtime.get("gates", [])}
 

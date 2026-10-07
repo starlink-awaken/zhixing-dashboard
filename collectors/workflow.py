@@ -25,6 +25,8 @@ def _now() -> str:
 
 
 def _run_cmd(argv: list[str], timeout: int = 20, cwd: Path | None = None) -> str:
+    if len(argv) < 3 or Path(argv[-3]).name != "agent-workflow.py" or argv[-2:] != ["observe", "--json"]:
+        raise CollectionError("workflow", "unsupported diagnostic command")
     result = subprocess.run(
         argv,
         capture_output=True,
@@ -32,9 +34,27 @@ def _run_cmd(argv: list[str], timeout: int = 20, cwd: Path | None = None) -> str
         timeout=timeout,
         cwd=cwd,
     )
-    if result.returncode != 0:
-        raise RuntimeError(f"Command failed: {' '.join(argv)}: {result.stderr[:200]}")
-    return result.stdout.strip()
+    obj = parse_diagnostic(result.stdout, result.returncode)
+    return json.dumps(obj)
+
+
+def parse_diagnostic(raw: str | bytes, returncode: int) -> dict:
+    """Accept only this read-only command's structured health diagnostics."""
+    if returncode not in (0, 1):
+        raise CollectionError("workflow", f"diagnostic command exit {returncode}")
+    obj = json.loads(raw)
+    if not isinstance(obj, dict) or type(obj.get("ok")) is not bool:
+        raise CollectionError("workflow", "diagnostic schema invalid")
+    if (obj.get("decision") not in {"continue", "halt", "escalate"}
+            or obj["ok"] != (obj["decision"] == "continue")
+            or any(type(obj.get(k)) is not int or obj[k] < 0 for k in ("run_count", "lock_count"))
+            or not isinstance(obj.get("findings"), list)
+            or any(not isinstance(item, dict) for item in obj["findings"])):
+        raise CollectionError("workflow", "workflow observe schema invalid")
+    if obj["ok"] != (returncode == 0):
+        raise CollectionError("workflow", "diagnostic exit/health contradiction")
+    return {**obj, "command_exit_code": returncode}
+
 
 
 @register("workflow", timeout=48)
@@ -60,22 +80,14 @@ class WorkflowCollector(DataCollector):
                 timeout=20,
                 cwd=root,
             )
-            obj = json.loads(raw)
+            decoded = json.loads(raw)
+            obj = parse_diagnostic(raw, decoded.get("command_exit_code", 0) if isinstance(decoded, dict) else 0)
         except Exception as exc:
             raise CollectionError("workflow", f"workflow observe failed: {exc}")
 
-        if not isinstance(obj, dict):
-            raise CollectionError("workflow", "workflow observe returned non-dict")
-        if obj.get("ok") is not True:
-            raise CollectionError("workflow", f"workflow observe ok={obj.get('ok')}")
-
-        run_count = obj.get("run_count")
-        lock_count = obj.get("lock_count")
-        findings = obj.get("findings", [])
-        if not isinstance(run_count, int) or not isinstance(lock_count, int):
-            raise CollectionError(
-                "workflow", "workflow observe schema changed (run_count/lock_count)"
-            )
+        run_count = obj["run_count"]
+        lock_count = obj["lock_count"]
+        findings = obj["findings"]
 
         run_dir = root / ".omo/_delivery/agent-workflows/runs"
         runs = []
@@ -100,7 +112,8 @@ class WorkflowCollector(DataCollector):
                     continue
 
         return {
-            "state": "OBSERVED",
+            **obj,
+            "state": "OBSERVED" if obj["ok"] else "DEGRADED",
             "run_count": run_count,
             "lock_count": lock_count,
             "findings": findings if isinstance(findings, list) else [],
