@@ -24,6 +24,7 @@ def diagnostic(name, healthy=False):
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch, tmp_path):
     monkeypatch.setenv("ZX_DASHBOARD_WORKSPACE_ROOT", str(tmp_path))
+    monkeypatch.setattr("collectors.workflow._select_managed_python", lambda root: Path("/opt/homebrew/bin/python3"))
     (tmp_path / "bin").mkdir()
     (tmp_path / "bin/scheduler-compile.py").write_text("# scheduler fixture\n")
     monkeypatch.setattr(refresh, "WORKSPACE", tmp_path)
