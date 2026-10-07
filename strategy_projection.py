@@ -100,7 +100,7 @@ def _source(path=None, sha256=None, observed_at=None, line=None):
 
 def _portfolio_source(portfolio, observed_at):
     return _source(portfolio.get("source"), portfolio.get("ledger_sha256"),
-                   portfolio.get("observed_at") or observed_at)
+                   portfolio.get("observed_at"))
 
 
 def _spec_view_key(spec_ref, content_digest, spec_version):
@@ -1128,6 +1128,9 @@ def build_strategy(snapshot, supplemental):
     portfolio = _mapping(snapshot.get("portfolio"))
     portfolio_observation = _mapping(_mapping(snapshot.get("source_states")).get("portfolio"))
     portfolio_status = _text(portfolio_observation.get("status")) or _text(portfolio.get("state")) or "UNAVAILABLE"
+    portfolio_source_clock = _text(portfolio.get("observed_at"))
+    if not portfolio_source_clock:
+        portfolio_status = "UNAVAILABLE"
     portfolio_fresh = portfolio_status in ("OK", "OBSERVED")
     builder = TraceBuilder(observed_at)
     if portfolio:
@@ -1173,7 +1176,7 @@ def build_strategy(snapshot, supplemental):
         source_states.insert(0, {"id": "source:remote-portfolio", "path": _text(portfolio.get("source")) or "remote:portfolio",
                                  "status": portfolio_status,
                                  "sha256": _text(portfolio.get("ledger_sha256")),
-                                 "observed_at": _text(portfolio_observation.get("last_success_at") or portfolio.get("observed_at") or observed_at),
+                                 "observed_at": portfolio_source_clock,
                                  "reason": _text(portfolio_observation.get("error_class"))})
     grouped_source_errors = {}
     for row in source_states:
