@@ -123,6 +123,17 @@ class RefreshOrchestrator:
             # Reload the hash/schema-bound publication each round. Its code pin
             # is not the current HEAD and remains guarded after producer FF.
             revision = ProjectionRevisionStore(STATE_ROOT).load()
+            producer_collector = producer_root / "bin/panorama/panorama-collect.py"
+            if hashlib.sha256(producer_collector.read_bytes()).hexdigest() != revision.collector_sha256:
+                raise ValueError("managed_collector_digest_mismatch")
+            cleanliness = subprocess.run(
+                ["git", "-C", str(producer_root), "status", "--porcelain", "--untracked-files=no"],
+                capture_output=True, text=True, timeout=10, check=False,
+            )
+            if cleanliness.returncode != 0:
+                raise ValueError("managed_code_cleanliness_unavailable")
+            if cleanliness.stdout.strip():
+                raise ValueError("managed_code_root_dirty")
             meter = producer_root / "bin/bc-os/north_star_meter_v2.py"
             if hashlib.sha256(meter.read_bytes()).hexdigest() != revision.value_meter_sha256:
                 raise ValueError("managed_value_meter_digest_mismatch")

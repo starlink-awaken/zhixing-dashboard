@@ -129,6 +129,8 @@ def bound_fixture(tmp_path, monkeypatch):
     meter = code / "bin/bc-os/north_star_meter_v2.py"
     meter.parent.mkdir(parents=True); meter.write_text("# fixture meter\n")
     (code / "projects/omo").mkdir(parents=True)
+    collector = code / "bin/panorama/panorama-collect.py"
+    collector.parent.mkdir(parents=True); collector.write_text("# fixture collector\n")
     (ledger_root / "runtime/omo").mkdir(parents=True)
     (ledger_root / "runtime/omo/event-ledger.sqlite3").write_bytes(b"fixture ledger")
     monkeypatch.setenv("PANORAMA_CODE_ROOT", str(code))
@@ -164,7 +166,7 @@ def bound_fixture(tmp_path, monkeypatch):
         manifest = {"schema_version": "zhixing-projection-manifest/v1", "revision_id": revision_id,
                     "generated_at": stamp.isoformat(), "fresh_until": (stamp + timedelta(minutes=10)).isoformat(),
                     "producer": {"root_oid": pin, "root_tree_sha256": "e" * 64, "omo_gitlink_oid": "b" * 40,
-                                 "ecos_gitlink_oid": "c" * 40, "collector_sha256": "f" * 64,
+                                 "ecos_gitlink_oid": "c" * 40, "collector_sha256": hashlib.sha256(collector.read_bytes()).hexdigest(),
                                  "value_meter_sha256": hashlib.sha256(meter.read_bytes()).hexdigest(), "process_identity": "sha256:" + "e" * 64},
                     "dashboard": {"code_oid": "d" * 40, "tree_sha256": "e" * 64, "code_bundle_sha256": "f" * 64},
                     "state_root": {"identity": "sha256:" + hashlib.sha256(str(state.resolve()).encode()).hexdigest()},
@@ -194,7 +196,7 @@ def test_personal_value_reloads_real_bound_pin_each_round(tmp_path, monkeypatch)
     assert updated["observed_at"] == updated["value_truth"]["observed_at"]
 
 
-@pytest.mark.parametrize("failure,reason", [("dirty", "managed_code_root_dirty"), ("meter", "managed_value_meter_digest_mismatch"), ("omo", "managed_omo_gitlink_mismatch"), ("manifest", "projection_manifest_hash_mismatch"), ("schema", "projection_pointer_invalid")])
+@pytest.mark.parametrize("failure,reason", [("dirty", "managed_code_root_dirty"), ("meter", "managed_value_meter_digest_mismatch"), ("omo", "managed_omo_gitlink_mismatch"), ("manifest", "projection_manifest_hash_mismatch"), ("schema", "projection_pointer_invalid"), ("collector", "managed_collector_digest_mismatch")])
 def test_personal_value_binding_guards_remain_closed(tmp_path, monkeypatch, failure, reason):
     from collectors.personal_value import PersonalValueCollector
     actual, _, directory, meter, state = bound_fixture(tmp_path, monkeypatch)
@@ -202,6 +204,7 @@ def test_personal_value_binding_guards_remain_closed(tmp_path, monkeypatch, fail
     elif failure == "meter": meter.write_text("# dirty meter\n")
     elif failure == "omo": actual["omo"] = "e" * 40
     elif failure == "manifest": (directory / "manifest.json").write_text("{}")
+    elif failure == "collector": (meter.parents[2] / "bin/panorama/panorama-collect.py").write_text("# mismatch\n")
     else: (state / "current-revision.json").write_text("{}")
     report = orchestrator.RefreshOrchestrator._run_collector(PersonalValueCollector())[1]
     assert report["available"] is False and report["reason"] == reason
@@ -223,3 +226,16 @@ def test_personal_unavailable_preserves_historical_episodes_and_observation():
     assert current["panel_value"]["samples"]["qualifying"] == 0
     assert current["panel_value"]["state"] == "not_proven"
     assert data["source_states"]["personal_value_truth"]["status"] == "UNAVAILABLE"
+
+
+def test_legacy_fresh_negative_gate_and_card_keep_observation():
+    data = previous_data()
+    data["runtime"]["gates"] = [{"id": "A1"}, {"id": "A4"}]
+    body = {"state": "DEGRADED", "ok": False, "orphan_count": 6,
+            "observed_at": "2026-01-03T00:00:00Z", "active_runs": [], "live_locks": 0, "stale_locks": 1}
+    result = refresh.apply_results(data, [("scheduler", body, None), ("workflow", body, None)], "2026-01-04T00:00:00Z")
+    gate = next(x for x in result["runtime"]["gates"] if x["id"] == "A4")
+    card = next(x for x in result["runtime"]["runtime_cards"] if x["source"] == "workflow")
+    assert gate["observed_at"] == body["observed_at"] and gate["verdict"].startswith("FAIL")
+    assert card["observed_at"] == body["observed_at"] and card["status"].startswith("DEGRADED")
+    assert result["source_states"]["workflow"]["last_success_at"] is None
