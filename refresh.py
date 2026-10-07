@@ -849,7 +849,11 @@ def generate_dynamic_gantt(portfolio):
         try:
             if not isinstance(value, str):
                 raise ValueError("date must be a string")
-            return date.fromisoformat(value[:10]).isoformat()
+            if len(value) == 10:
+                return date.fromisoformat(value).isoformat()
+            if len(value) <= 10 or value[10] not in ("T", "t", " "):
+                raise ValueError("invalid ISO date/datetime")
+            return datetime.fromisoformat(value.replace("Z", "+00:00")).date().isoformat()
         except ValueError:
             diagnostics.append("invalid_" + key)
             return None

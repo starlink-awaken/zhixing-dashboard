@@ -97,3 +97,11 @@ def test_source_failure_retains_previous_coherent_gantt_and_clock(monkeypatch):
     assert data["source_states"]["gantt"]["status"] == "STALE_UNAVAILABLE"
     assert data["gantt"]["state"] == "STALE_UNAVAILABLE"
     assert data["gantt"]["first_100_days"] == old["gantt"]["first_100_days"]
+
+
+@pytest.mark.parametrize("value", ["2026-01-01INVALID", "2026-01-01T99:99:99Z", "2026-01-01T00:00:00garbage"])
+def test_complete_iso_value_is_required_not_only_valid_date_prefix(value):
+    p = portfolio([refresh.project_bet({"id": "B", "started_at": value, "done_at": "2026-01-02"})])
+    item = refresh.generate_dynamic_gantt(p)["first_100_days"]["lanes"][0]["items"][0]
+    assert item["start"] is None and item["end"] == "2026-01-02"
+    assert item["date_diagnostics"] == ["invalid_started_at"]
