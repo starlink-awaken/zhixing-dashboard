@@ -1,4 +1,4 @@
-"""Agent Brief collector — extracts authoritative governance facts for dashboard (BET-Y2Q2-T8-03).
+"""Agent Brief collector — reads the previous bound publication as advisory feedback.
 
 Provides:
 - agent_visibility: Gate pass ratios and system health
@@ -9,49 +9,42 @@ Provides:
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 from collectors.base import DataCollector, CollectionError
 from collectors.registry import register
 
-WORKSPACE = Path("/Users/xiamingxing/Workspace")
-BRIEF_PATH = WORKSPACE / "runtime" / "dashboard" / "agent-brief.json"
-
-
 @register("agent_brief", timeout=10)
 class AgentBriefCollector(DataCollector):
-    """Collects authoritative agent brief facts from workspace runtime."""
+    """Collects hash-verified previous publication feedback, not current authority."""
 
     name = "agent_brief"
 
     def collect(self) -> dict:
-        if not BRIEF_PATH.is_file():
-            return {
-                "available": False,
-                "agent_visibility": {"gates_passing": 0, "gates_total": 0},
-                "next_actions": [],
-                "safety_boundaries": [
-                    "主工作区只读，凡改动必 worktree",
-                    "未经授权禁止修改生产环境",
-                ],
-                "observed_at": None,
-            }
-
+        # A previous bound output is an advisory read, never this round's
+        # Ledger facts. The native publisher derives the current Brief after
+        # assembling its coherent Portfolio and final value binding.
+        from runtime_paths import ProjectionRevisionStore, resolve_state_root
+        import hashlib
         try:
-            raw = json.loads(BRIEF_PATH.read_text(encoding="utf-8"))
+            revision = ProjectionRevisionStore(resolve_state_root()).load(require_fresh=True)
+            body = revision.artifact_bodies["agent_brief"]
+            raw = json.loads(body)
+            if not isinstance(raw, dict) or raw.get("schema") != "panorama-agent-brief/v1":
+                raise ValueError("bound Agent Brief schema unavailable")
         except Exception as exc:
-            raise CollectionError("agent_brief", f"Failed to parse agent-brief.json: {exc}")
-
-        health = raw.get("health") if isinstance(raw.get("health"), dict) else {}
-        actions = raw.get("next_actions") if isinstance(raw.get("next_actions"), list) else []
-        boundaries = raw.get("safety_boundaries") if isinstance(raw.get("safety_boundaries"), list) else []
-
+            raise CollectionError("agent_brief", "Bound previous Agent Brief unavailable: " + str(exc)) from exc
         return {
-            "available": True,
-            "agent_visibility": health,
-            "next_actions": actions,
-            "safety_boundaries": boundaries,
+            "available": raw.get("available") is True,
+            "agent_visibility": raw.get("health") if isinstance(raw.get("health"), dict) else {},
+            "next_actions": raw.get("next_actions") if isinstance(raw.get("next_actions"), list) else [],
+            "safety_boundaries": raw.get("safety_boundaries") if isinstance(raw.get("safety_boundaries"), list) else [],
             "observed_at": raw.get("generated_at") or raw.get("observed_at"),
+            "proof_scope": "previous-bound-publication-advisory-only",
+            "current_action_authority": False,
+            "source": "projection://" + revision.revision_id + "/agent_brief",
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "revision_id": revision.revision_id,
+            "producer_root_oid": revision.producer_root_oid,
         }
 
     def validate(self, data: dict) -> bool:

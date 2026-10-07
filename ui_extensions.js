@@ -433,7 +433,7 @@
         const hasSpec = rows(bet.accepted_specifications).length > 0;
         const hasEvidence = Boolean(bet.completion_evidence);
         const isGate = Boolean(bet.human_gate);
-        return '<button type="button" class="ext-task ext-task-modern state-' + state + '" data-bet-index="' + allBets.indexOf(bet) + '"><div class="ext-task-top"><span class="ext-track-pill">' + text(bet.track || 'Track 未声明') + '</span><span class="ext-prio-pill prio-' + plain(bet.priority).toLowerCase() + '">' + text(bet.priority || 'P?') + '</span>' + (deps.length ? '<span class="ext-dep-pill" title="依赖: ' + text(deps.join(', ')) + '">⚡ ' + deps.length + ' 依赖</span>' : '<span class="ext-dep-pill root">✓ 根节点</span>') + '</div><b class="ext-task-title">' + text(bet.title || bet.id) + '</b><div class="ext-task-foot"><small class="mono ext-task-id">' + text(bet.id) + '</small><div class="ext-proof-lights" title="三维凭据: S=Spec规范, E=Evidence证据, G=HumanGate"><i class="proof-dot ' + (hasSpec ? 'on' : '') + '" title="Spec 规范: ' + (hasSpec ? '已绑定' : '未绑定') + '">S</i><i class="proof-dot ' + (hasEvidence ? 'on' : '') + '" title="Evidence 证据: ' + (hasEvidence ? '已关联' : '待补充') + '">E</i><i class="proof-dot ' + (isGate ? 'gate' : '') + '" title="Human Gate: ' + (isGate ? '需人工确认' : '自动放行') + '">G</i></div></div><div class="ext-task-assignee"><span class="agent-icon">🤖</span><small>' + text(assigned.label) + '</small></div></button>';
+        return '<button type="button" class="ext-task ext-task-modern state-' + state + '" data-bet-index="' + allBets.indexOf(bet) + '"><div class="ext-task-top"><span class="ext-track-pill">' + text(bet.track || 'Track 未声明') + '</span><span class="ext-prio-pill prio-' + plain(bet.priority).toLowerCase() + '">' + text(bet.priority || 'P?') + '</span>' + (deps.length ? '<span class="ext-dep-pill" title="依赖: ' + text(deps.join(', ')) + '">⚡ ' + deps.length + ' 依赖</span>' : '<span class="ext-dep-pill root">✓ 根节点</span>') + '</div><b class="ext-task-title">' + text(bet.title || bet.id) + '</b><div class="ext-task-foot"><small class="mono ext-task-id">' + text(bet.id) + '</small><div class="ext-proof-lights" title="三维凭据: S=Spec规范, E=Evidence证据, G=HumanGate"><i class="proof-dot ' + (hasSpec ? 'on' : '') + '" title="Spec 规范: ' + (hasSpec ? '已绑定' : '未绑定') + '">S</i><i class="proof-dot ' + (hasEvidence ? 'on' : '') + '" title="Evidence 证据: ' + (hasEvidence ? '已关联' : '待补充') + '">E</i><i class="proof-dot ' + (isGate ? 'gate' : '') + '" title="Human Gate: ' + (isGate ? '声明需人工确认' : '准入未验证') + '">G</i></div></div><div class="ext-task-assignee"><span class="agent-icon">🤖</span><small>' + text(assigned.label) + '</small></div></button>';
       }).join('') || '<p class="small muted">' + (total > 0 ? '本快照未包含明细。' : (total === 0 ? '本次台账无此状态记录。' : '未取得状态计数。')) + '</p>') + '<button class="ext-link small" type="button" data-bet-state="' + state + '">在完整清单中查看 →</button></div>';
     }).join('');
     board.addEventListener('click', event => {
@@ -442,8 +442,9 @@
     });
     const betCard = byId('bet-search')?.closest('.card');
     if (betCard) {
-      betCard.querySelector('h2').textContent = hasFullBets ? '完整 BET 清单' : 'BET 清单 · 当前快照仅非终态';
-      byId('bet-status').innerHTML = options(allBets.map(x => x.status), '全部状态');
+      betCard.querySelector('h2').textContent = 'BET 清单 · 默认当前非终态';
+      byId('bet-status').innerHTML = '<option value="__nonterminal__">当前非终态</option>' + options(allBets.map(x => x.status), '全部状态（含已记完成）');
+      byId('bet-status').value = '__nonterminal__';
       byId('bet-search').placeholder = '全文搜索：BET、目标、责任人、依赖…';
       const track = document.createElement('select'); track.id = 'ext-bet-track'; track.setAttribute('aria-label', '按 Track 筛选 BET'); track.innerHTML = options(allBets.map(x => x.track), '全部 Track'); byId('bet-status').after(track);
       const pager = document.createElement('div'); pager.id = 'ext-bet-pager'; pager.className = 'ext-pager'; betCard.appendChild(pager);
@@ -463,7 +464,7 @@
   function renderBets() {
     if (!byId('ext-bet-track')) return;
     const query = searchText(byId('bet-search').value.trim()), state = byId('bet-status').value, track = byId('ext-bet-track').value;
-    const selected = allBets.filter(b => (!state || b.status === state) && (!track || plain(b.track) === track) && searchText(b).includes(query));
+    const selected = allBets.filter(b => (state === '__nonterminal__' ? !['done', 'failed'].includes(b.status) : (!state || b.status === state)) && (!track || plain(b.track) === track) && searchText(b).includes(query));
     const pageSize = 20; taskPage = Math.min(taskPage, Math.max(0, Math.ceil(selected.length / pageSize) - 1));
     byId('bet-count').textContent = selected.length + ' / ' + allBets.length + ' 个快照 BET · 来源 ' + (portfolio.sha || 'UNAVAILABLE').slice(0, 12) + ' · ' + sourceTime(portfolio.observed_at);
     byId('bet-rows').innerHTML = selected.slice(taskPage * pageSize, (taskPage + 1) * pageSize).map(b => '<tr><td><button type="button" class="ext-link" data-bet-index="' + allBets.indexOf(b) + '"><strong>' + text(b.title || b.id) + '</strong></button><div class="mono">' + text(b.id) + '</div><div class="small muted">' + text(b.goal) + '</div></td><td>' + chip(b.status || '未记录', b.status === 'blocked' ? 'bad' : 'neutral') + '<div class="small muted">' + text(b.track || 'Track 未声明') + '</div></td><td>' + text(assignment(b).label) + '<div class="mono">' + text(rows(b.depends_on).join(' · ') || '未声明依赖') + '</div></td></tr>').join('') || '<tr><td colspan="3" class="empty">没有符合筛选条件的 BET。</td></tr>';
@@ -473,27 +474,28 @@
 
   const ganttWindow = D.gantt?.first_100_days?.window || {};
   const lanes = rows(D.gantt?.first_100_days?.lanes);
-  const ganttItems = lanes.flatMap(lane => rows(lane.items).map(item => ({ ...item, lane_id: lane.lane_id, owner_role: lane.owner_role })));
+  const ganttItems = lanes.flatMap(lane => rows(lane.items).map(item => ({ ...item, lane_id: lane.lane_id })));
   if (byId('gantt')) {
-    const controls = document.createElement('div'); controls.className = 'ext-toolbar'; controls.innerHTML = '<label for="ext-gantt-lane">责任泳道<select id="ext-gantt-lane">' + options(lanes.map(lane => lane.lane_id), '全部泳道') + '</select></label><span class="small muted">点击条形查看原计划、负责人和退出门</span>';
+    const controls = document.createElement('div'); controls.className = 'ext-toolbar'; controls.innerHTML = '<label for="ext-gantt-lane">Track 分类<select id="ext-gantt-lane">' + options(lanes.map(lane => lane.lane_id), '全部 Track') + '</select></label><span class="small muted">点击 BET 查看台账日期、声明与未知项</span>';
     byId('gantt').closest('.timeline').before(controls);
     byId('ext-gantt-lane').onchange = renderGantt;
     byId('gantt').onclick = event => {
       const button = event.target.closest('[data-gantt]'); if (!button) return; const item = ganttItems[Number(button.dataset.gantt)];
-      detail(item.key + ' · ' + item.title, [['原计划开始', item.start], ['原计划结束', item.end], ['计划责任角色', item.owner_role], ['实际 Agent', '未关联；在 WorkPacket start 时绑定'], ['泳道', item.lane_id], ['计划状态', item.status], ['前置依赖', rows(item.depends_on).join('\n') || '未声明'], ['进入门', item.readiness_gate], ['退出条件', item.exit], ['模式', item.execution_mode], ['来源文档', documentById('ZX-DOC-GANTT-PLAN-001')?.path], ['原稿日期', sourceTime(D.gantt?.current_as_of)]], '这是旧容量计划中的条件性日期，不是实际排期或完成率。前置门未通过时顺延，实际执行日期缺失时保持未知。');
+      detail(item.key + ' · ' + item.title, [['台账开始记录', item.start || '未知'], ['台账完成记录', item.end || '未知'], ['日期诊断', rows(item.date_diagnostics).join('\n') || '无'], ['责任人声明', item.owner || '未声明'], ['实际 Agent', '未关联；需原生 Run 与 Claim 核对'], ['Track 分类', item.lane_id], ['台账状态', item.status], ['前置依赖', item.depends_on_declared ? (rows(item.depends_on).join('\n') || '已声明为空') : '未声明'], ['准入', item.readiness_gate], ['目标声明', item.exit || '未声明'], ['完成条件条数', item.done_when_count == null ? '未声明' : item.done_when_count], ['验证条数', item.verify_count == null ? '未声明' : item.verify_count], ['组合绑定', item.portfolio_binding || '未声明'], ['来源 OID', D.gantt?.sha], ['Ledger 原字节 SHA-256', D.gantt?.ledger_sha256], ['Portfolio 观测时间', sourceTime(D.gantt?.observed_at)]], '日期是台账记录，Track 是分类。缺失项保持未知；done 不代表愿景达成，操作仍需原生 Workflow 准入与精确 Claim。');
     };
     renderGantt();
   }
   function renderGantt() {
     const root = byId('gantt'); if (!root) return;
-    const start = Date.parse(ganttWindow.start), end = Date.parse(ganttWindow.end), span = end - start + 864e5;
-    if (!Number.isFinite(span) || span <= 0) { root.innerHTML = empty('UNAVAILABLE：未取得有效的原容量计划时间窗。'); return; }
+    const start = Date.parse(ganttWindow.start || ''), end = Date.parse(ganttWindow.end || ''), span = end - start + 864e5;
+    const windowValid = Number.isFinite(start) && Number.isFinite(end) && span > 0;
     const lane = byId('ext-gantt-lane')?.value || '';
-    root.innerHTML = '<div class="gantt-axis"><span class="small muted">计划角色 / 条件性窗口</span><div class="months"><span>' + text(ganttWindow.start) + '</span><span>前置条件未通过则顺延</span><span>' + text(ganttWindow.end) + '</span></div></div>' + ganttItems.filter(item => !lane || item.lane_id === lane).map(item => {
-      const rawLeft = (Date.parse(item.start) - start) / span * 100, rawRight = (Date.parse(item.end) + 864e5 - start) / span * 100;
-      const valid = Number.isFinite(rawLeft) && Number.isFinite(rawRight) && rawRight >= rawLeft;
-      const left = valid ? Math.min(100, Math.max(0, rawLeft)) : 0, width = valid ? Math.max(0, Math.min(100, rawRight) - left) : 0;
-      return '<div class="gantt-row"><div class="gantt-label" title="' + text(item.owner_role + ' / ' + item.title) + '">' + text(item.key) + '<div class="gantt-date">' + text(item.start) + ' → ' + text(item.end) + '</div><div class="small muted">' + text(item.lane_id) + '</div></div><div class="gantt-track"><button type="button" class="bar ext-gantt-bar ' + (item.status === 'evidence-window' ? 'evidence' : '') + '" data-gantt="' + ganttItems.indexOf(item) + '" style="left:' + left + '%;width:' + width + '%" aria-label="查看 ' + text(item.key + ' ' + item.title) + ' 原计划详情"></button></div></div>';
+    root.innerHTML = '<div class="gantt-axis"><span class="small muted">Track / 台账日期声明</span><div class="months"><span>' + text(ganttWindow.start || '日期未声明') + '</span><span>来源 ' + text((D.gantt?.sha || 'UNPROVABLE').slice(0, 12)) + ' · ' + sourceTime(D.gantt?.observed_at) + '</span><span>' + text(ganttWindow.end || '日期未声明') + '</span></div></div>' + ganttItems.filter(item => !lane || item.lane_id === lane).map(item => {
+      const a = Date.parse(item.start || ''), b = Date.parse(item.end || '');
+      const valid = windowValid && Number.isFinite(a) && Number.isFinite(b) && b >= a && !rows(item.date_diagnostics).length;
+      const left = valid ? Math.max(0, (a - start) / span * 100) : 0, width = valid ? Math.max(0, Math.min(100 - left, (b - a + 864e5) / span * 100)) : 0;
+      const index = ganttItems.indexOf(item), dateLabel = (item.start || '开始未知') + ' → ' + (item.end || '结束未知');
+      return '<div class="gantt-row"><div class="gantt-label"><button type="button" class="ext-link" data-gantt="' + index + '">' + text(item.key) + '</button><div class="gantt-date">' + text(dateLabel) + '</div><div class="small muted">' + text(item.lane_id) + ' · ' + text(item.owner || '责任人未声明') + '</div></div><div class="gantt-track">' + (valid ? '<button type="button" class="bar ext-gantt-bar" data-gantt="' + index + '" style="left:' + left + '%;width:' + width + '%" aria-label="查看 ' + text(item.key) + ' 台账详情"></button>' : '<span class="small muted">' + text(rows(item.date_diagnostics).join(' · ') || '无完整日期声明') + '</span>') + '</div></div>';
     }).join('');
   }
 
