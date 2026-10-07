@@ -7,10 +7,12 @@ import json
 import os
 import re
 import stat
+import threading
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import MappingProxyType
 
 CODE_ROOT = Path(__file__).resolve().parent
 STATE_ROOT_ENV = "ZHIXING_DASHBOARD_STATE_ROOT"
@@ -31,6 +33,7 @@ _MAX_CONTROL_BYTES = 256 * 1024
 _MAX_ARTIFACT_BYTES = 16 * 1024 * 1024
 _MAX_FRESHNESS = timedelta(minutes=15)
 _MAX_CLOCK_SKEW = timedelta(seconds=60)
+_LOAD_LOCK_TIMEOUT_SECONDS = 2.0
 _SOURCE_HASH_KEYS = {
     "claims_store_sha256",
     "claims_high_water_sha256",
@@ -79,23 +82,68 @@ class ProjectionRevision:
     artifact_bodies: dict[str, bytes]
 
 
-def _read_regular(path: Path, *, maximum: int, unavailable: str) -> bytes:
+_FileIdentity = tuple[int, int, int, int, int]
+
+
+@dataclass(frozen=True)
+class _ProjectionArtifactCache:
+    revision_id: str
+    manifest_sha256: str
+    identities: Mapping[str, _FileIdentity]
+    bodies: Mapping[str, bytes]
+
+
+def _identity(metadata: os.stat_result) -> _FileIdentity:
+    return (
+        metadata.st_dev,
+        metadata.st_ino,
+        metadata.st_size,
+        metadata.st_mtime_ns,
+        metadata.st_ctime_ns,
+    )
+
+
+def _regular_file_identity(path: Path, *, unavailable: str) -> _FileIdentity:
     try:
-        if path.is_symlink():
-            raise OSError("symlink")
+        metadata = path.lstat()
+    except OSError as exc:
+        raise ProjectionStateError(unavailable, f"projection_{unavailable.lower()}") from exc
+    if not stat.S_ISREG(metadata.st_mode):
+        raise ProjectionStateError(unavailable, f"projection_{unavailable.lower()}")
+    return _identity(metadata)
+
+
+def _read_regular(
+    path: Path,
+    *,
+    maximum: int,
+    unavailable: str,
+    with_identity: bool = False,
+) -> bytes | tuple[bytes, _FileIdentity]:
+    before = _regular_file_identity(path, unavailable=unavailable)
+    try:
         descriptor = os.open(
             path,
             os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0),
         )
         with os.fdopen(descriptor, "rb") as stream:
-            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            opened = os.fstat(stream.fileno())
+            if not stat.S_ISREG(opened.st_mode):
                 raise OSError("not regular")
+            opened_identity = _identity(opened)
+            if opened_identity != before:
+                raise OSError("replaced before open")
             body = stream.read(maximum + 1)
         if len(body) > maximum:
             raise OSError("too large")
-        return body
     except OSError as exc:
         raise ProjectionStateError(unavailable, f"projection_{unavailable.lower()}") from exc
+    after = _regular_file_identity(path, unavailable=unavailable)
+    if after != opened_identity:
+        raise ProjectionStateError(unavailable, f"projection_{unavailable.lower()}")
+    if with_identity:
+        return body, after
+    return body
 
 
 def _json_object(body: bytes, *, status: str) -> dict:
@@ -160,8 +208,23 @@ class ProjectionRevisionStore:
         self.state_root = Path(state_root).resolve()
         self.pointer_path = self.state_root / PROJECTION_POINTER_NAME
         self.revisions_root = self.state_root / PROJECTION_REVISIONS_NAME
+        self._load_lock = threading.Lock()
+        self._artifact_cache: _ProjectionArtifactCache | None = None
 
     def load(self, *, require_fresh: bool = True) -> ProjectionRevision:
+        """Validate current controls and reuse only identity-stable artifacts."""
+        if not self._load_lock.acquire(timeout=_LOAD_LOCK_TIMEOUT_SECONDS):
+            raise ProjectionStateError("VALIDATION_BUSY", "projection_validation_busy")
+        try:
+            try:
+                return self._load_locked(require_fresh=require_fresh)
+            except Exception:
+                self._artifact_cache = None
+                raise
+        finally:
+            self._load_lock.release()
+
+    def _load_locked(self, *, require_fresh: bool = True) -> ProjectionRevision:
         pointer_body = _read_regular(
             self.pointer_path,
             maximum=_MAX_CONTROL_BYTES,
@@ -317,7 +380,7 @@ class ProjectionRevisionStore:
             raise ProjectionStateError("MANIFEST_INVALID", "projection_manifest_invalid")
 
         artifact_paths: dict[str, Path] = {}
-        artifact_bodies: dict[str, bytes] = {}
+        artifact_hashes: dict[str, str] = {}
         artifacts = manifest.get("artifacts")
         if not isinstance(artifacts, dict) or set(artifacts) != set(_ARTIFACT_FILENAMES):
             raise ProjectionStateError("MANIFEST_INVALID", "projection_manifest_invalid")
@@ -329,57 +392,91 @@ class ProjectionRevisionStore:
             if not isinstance(expected_sha, str) or not _HEX_64.fullmatch(expected_sha):
                 raise ProjectionStateError("MANIFEST_INVALID", "projection_manifest_invalid")
             artifact_path = revision_root / expected_filename
-            artifact_body = _read_regular(
-                artifact_path,
-                maximum=_MAX_ARTIFACT_BYTES,
-                unavailable="ARTIFACT_UNAVAILABLE",
-            )
-            if hashlib.sha256(artifact_body).hexdigest() != expected_sha:
-                raise ProjectionStateError(
-                    "ARTIFACT_HASH_MISMATCH", "projection_artifact_hash_mismatch"
-                )
             artifact_paths[name] = artifact_path
-            artifact_bodies[name] = artifact_body
+            artifact_hashes[name] = expected_sha
+
+        cache = self._artifact_cache
+        artifact_cache_miss = (
+            cache is None
+            or cache.revision_id != revision_id
+            or cache.manifest_sha256 != manifest_sha256
+        )
+        if not artifact_cache_miss:
+            current_identities = {
+                name: _regular_file_identity(path, unavailable="ARTIFACT_UNAVAILABLE")
+                for name, path in artifact_paths.items()
+            }
+            if current_identities != cache.identities:
+                artifact_cache_miss = True
+                self._artifact_cache = None
+
+        if artifact_cache_miss:
+            artifact_bodies: dict[str, bytes] = {}
+            artifact_identities: dict[str, _FileIdentity] = {}
+            for name, artifact_path in artifact_paths.items():
+                artifact_body, artifact_identity = _read_regular(
+                    artifact_path,
+                    maximum=_MAX_ARTIFACT_BYTES,
+                    unavailable="ARTIFACT_UNAVAILABLE",
+                    with_identity=True,
+                )
+                if hashlib.sha256(artifact_body).hexdigest() != artifact_hashes[name]:
+                    raise ProjectionStateError(
+                        "ARTIFACT_HASH_MISMATCH", "projection_artifact_hash_mismatch"
+                    )
+                artifact_bodies[name] = artifact_body
+                artifact_identities[name] = artifact_identity
+        else:
+            artifact_bodies = dict(cache.bodies)
 
         # JSON artifacts are part of the control contract, not opaque files.
         # Validate the exact bytes retained below so request handlers never need
         # to reopen a path after its digest has been checked.
-        data_artifact = _json_object(
-            artifact_bodies["data"], status="ARTIFACT_INVALID"
-        )
-        brief_artifact = _json_object(
-            artifact_bodies["agent_brief"], status="ARTIFACT_INVALID"
-        )
-        value_envelope = data_artifact.get("personal_value_truth")
-        value_truth = (
-            value_envelope.get("value_truth")
-            if isinstance(value_envelope, dict)
-            else None
-        )
-        if (
-            not isinstance(value_envelope, dict)
-            or value_envelope.get("available") is not True
-            or value_envelope.get("event_ledger_sha256")
-            != source_hashes["event_ledger_sha256"]
-            or not isinstance(value_truth, dict)
-            or value_truth.get("schema") != "value-truth-snapshot/v1"
-        ):
-            raise ProjectionStateError(
-                "SOURCE_DRIFT", "projection_source_drift"
+        if artifact_cache_miss:
+            data_artifact = _json_object(
+                artifact_bodies["data"], status="ARTIFACT_INVALID"
             )
-        brief_authority = brief_artifact.get("authority")
-        brief_readiness = (
-            brief_authority.get("value_proof_readiness")
-            if isinstance(brief_authority, dict)
-            else None
-        )
-        if brief_readiness != _ledger_bound_value_readiness(value_envelope):
-            raise ProjectionStateError(
-                "SOURCE_DRIFT", "projection_source_drift"
+            brief_artifact = _json_object(
+                artifact_bodies["agent_brief"], status="ARTIFACT_INVALID"
             )
+            value_envelope = data_artifact.get("personal_value_truth")
+            value_truth = (
+                value_envelope.get("value_truth")
+                if isinstance(value_envelope, dict)
+                else None
+            )
+            if (
+                not isinstance(value_envelope, dict)
+                or value_envelope.get("available") is not True
+                or value_envelope.get("event_ledger_sha256")
+                != source_hashes["event_ledger_sha256"]
+                or not isinstance(value_truth, dict)
+                or value_truth.get("schema") != "value-truth-snapshot/v1"
+            ):
+                raise ProjectionStateError(
+                    "SOURCE_DRIFT", "projection_source_drift"
+                )
+            brief_authority = brief_artifact.get("authority")
+            brief_readiness = (
+                brief_authority.get("value_proof_readiness")
+                if isinstance(brief_authority, dict)
+                else None
+            )
+            if brief_readiness != _ledger_bound_value_readiness(value_envelope):
+                raise ProjectionStateError(
+                    "SOURCE_DRIFT", "projection_source_drift"
+                )
 
         if require_fresh and current_time > fresh_time:
             raise ProjectionStateError("STALE", "projection_stale")
+
+        if artifact_cache_miss:
+            self._artifact_cache = _ProjectionArtifactCache(
+                revision_id=revision_id,
+                manifest_sha256=manifest_sha256,
+                identities=MappingProxyType(dict(artifact_identities)),
+                bodies=MappingProxyType(dict(artifact_bodies)),
+            )
 
         return ProjectionRevision(
             revision_id=revision_id,
