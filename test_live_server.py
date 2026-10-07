@@ -2,14 +2,19 @@
 import hashlib
 import importlib.util
 import json
+import os
 import subprocess
 import tempfile
 import threading
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+
+import runtime_paths
 
 MODULE_PATH = Path(__file__).with_name("live_server.py")
 
@@ -142,9 +147,373 @@ class LiveServerContract(unittest.TestCase):
         self.assertEqual(identity["tree_sha256"], hashlib.sha256(tree_listing).hexdigest())
         self.assertEqual(identity["code_bundle_sha256"], self.mod.CODE_BUNDLE_SHA256)
 
+        probe = self.mod.probe_dashboard_code_identity(code_root)
+        self.assertEqual(probe["code_oid"], identity["code_oid"])
+
+        (code_root / "untracked.txt").write_text("drift\n", encoding="utf-8")
+        with self.assertRaisesRegex(self.mod.ProjectionStateError, "CODE_DRIFT"):
+            self.mod.probe_dashboard_code_identity(code_root)
+
         (code_root / "tracked-static.txt").write_text("drift\n", encoding="utf-8")
         with self.assertRaisesRegex(self.mod.ProjectionStateError, "CODE_DRIFT"):
             self.mod.resolve_dashboard_code_identity(code_root)
+
+    def test_code_identity_cache_hits_for_same_revision_and_clean_probe(self):
+        calls = 0
+
+        def resolver():
+            nonlocal calls
+            calls += 1
+            return {
+                "code_oid": "b" * 40,
+                "tree_sha256": "6" * 64,
+                "code_bundle_sha256": self.mod.CODE_BUNDLE_SHA256,
+            }
+
+        cache = self.mod.DashboardCodeIdentityCache(
+            resolver=resolver,
+            probe=lambda: {"code_oid": "b" * 40},
+        )
+        binding = ("revision-a", "pointer-a", "manifest-a", "b" * 40)
+
+        first = cache.resolve(binding)
+        second = cache.resolve(binding)
+
+        self.assertEqual(first, second)
+        self.assertEqual(calls, 1)
+
+    def test_code_identity_cache_invalidates_for_control_or_head_change(self):
+        calls = 0
+        probe_oid = "b" * 40
+
+        def resolver():
+            nonlocal calls
+            calls += 1
+            return {
+                "code_oid": probe_oid,
+                "tree_sha256": str(calls) * 64,
+                "code_bundle_sha256": self.mod.CODE_BUNDLE_SHA256,
+            }
+
+        cache = self.mod.DashboardCodeIdentityCache(
+            resolver=resolver,
+            probe=lambda: {"code_oid": probe_oid},
+        )
+        binding_a = ("revision-a", "pointer-a", "manifest-a", "b" * 40)
+        binding_b = ("revision-a", "pointer-b", "manifest-a", "b" * 40)
+        cache.resolve(binding_a)
+        cache.resolve(binding_b)
+        probe_oid = "c" * 40
+        binding_c = ("revision-c", "pointer-c", "manifest-c", "c" * 40)
+        identity = cache.resolve(binding_c)
+
+        self.assertEqual(calls, 3)
+        self.assertEqual(identity["code_oid"], "c" * 40)
+
+    def test_code_identity_cache_discards_success_after_any_error(self):
+        calls = 0
+        probe_error = None
+        resolver_error = False
+
+        def resolver():
+            nonlocal calls, resolver_error
+            calls += 1
+            if resolver_error:
+                raise subprocess.TimeoutExpired("git", 10)
+            return {
+                "code_oid": "b" * 40,
+                "tree_sha256": "6" * 64,
+                "code_bundle_sha256": self.mod.CODE_BUNDLE_SHA256,
+            }
+
+        def probe():
+            if probe_error is not None:
+                raise probe_error
+            return {"code_oid": "b" * 40}
+
+        cache = self.mod.DashboardCodeIdentityCache(resolver=resolver, probe=probe)
+        binding = ("revision-a", "pointer-a", "manifest-a", "b" * 40)
+        cache.resolve(binding)
+        probe_error = self.mod.ProjectionStateError(
+            "IDENTITY_UNBOUND", "projection_identity_unbound"
+        )
+        with self.assertRaisesRegex(self.mod.ProjectionStateError, "IDENTITY_UNBOUND"):
+            cache.resolve(binding)
+        probe_error = None
+        cache.resolve(binding)
+        resolver_error = True
+        with self.assertRaises(subprocess.TimeoutExpired):
+            cache.resolve(("revision-b", "pointer-b", "manifest-b", "b" * 40))
+        resolver_error = False
+        cache.resolve(binding)
+
+        self.assertEqual(calls, 4)
+
+    def test_code_identity_cache_single_flights_concurrent_first_load(self):
+        calls = 0
+        start = threading.Barrier(8)
+
+        def resolver():
+            nonlocal calls
+            calls += 1
+            time.sleep(0.05)
+            return {
+                "code_oid": "b" * 40,
+                "tree_sha256": "6" * 64,
+                "code_bundle_sha256": self.mod.CODE_BUNDLE_SHA256,
+            }
+
+        cache = self.mod.DashboardCodeIdentityCache(
+            resolver=resolver,
+            probe=lambda: {"code_oid": "b" * 40},
+        )
+        binding = ("revision-a", "pointer-a", "manifest-a", "b" * 40)
+
+        def worker(_):
+            start.wait(timeout=1)
+            return cache.resolve(binding)
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(worker, range(8)))
+
+        self.assertEqual(len(results), 8)
+        self.assertEqual(calls, 1)
+
+    def test_code_identity_probe_timeout_fails_closed(self):
+        original_run = self.mod.subprocess.run
+
+        def timeout(*args, **kwargs):
+            raise subprocess.TimeoutExpired(args[0], kwargs.get("timeout"))
+
+        self.mod.subprocess.run = timeout
+        self.addCleanup(setattr, self.mod.subprocess, "run", original_run)
+
+        with self.assertRaisesRegex(self.mod.ProjectionStateError, "IDENTITY_UNBOUND"):
+            self.mod.probe_dashboard_code_identity(self.root)
+
+    def test_projection_identity_binding_changes_when_controls_are_rewritten(self):
+        state_root, _ = self.write_projection_revision()
+        store = self.mod.ProjectionRevisionStore(state_root)
+        revision = store.load()
+        original = self.mod.projection_code_identity_binding(store, revision)
+
+        pointer_body = store.pointer_path.read_bytes()
+        store.pointer_path.write_bytes(pointer_body)
+        pointer_changed = self.mod.projection_code_identity_binding(store, revision)
+
+        manifest_body = revision.manifest_path.read_bytes()
+        revision.manifest_path.write_bytes(manifest_body)
+        manifest_changed = self.mod.projection_code_identity_binding(store, revision)
+
+        self.assertNotEqual(original, pointer_changed)
+        self.assertNotEqual(pointer_changed, manifest_changed)
+
+    def test_projection_lease_is_reloaded_while_identity_cache_hits(self):
+        state_root, _ = self.write_projection_revision()
+        server = self.start_projection_server(state_root)
+        original_load = server.projection_store.load
+        lease_loads = 0
+        identity_loads = 0
+        probes = 0
+
+        def load(*, require_fresh=True):
+            nonlocal lease_loads
+            lease_loads += 1
+            return original_load(require_fresh=require_fresh)
+
+        def resolver():
+            nonlocal identity_loads
+            identity_loads += 1
+            return {
+                "code_oid": "b" * 40,
+                "tree_sha256": "6" * 64,
+                "code_bundle_sha256": self.mod.CODE_BUNDLE_SHA256,
+            }
+
+        def probe():
+            nonlocal probes
+            probes += 1
+            return {"code_oid": "b" * 40}
+
+        server.projection_store.load = load
+        server.dashboard_identity_cache = self.mod.DashboardCodeIdentityCache(
+            resolver=resolver,
+            probe=probe,
+        )
+        server.projection_revision()
+        server.projection_revision()
+
+        self.assertEqual(lease_loads, 2)
+        self.assertEqual(probes, 2)
+        self.assertEqual(identity_loads, 1)
+
+    def test_projection_store_reuses_unchanged_artifact_bodies_without_rehash_or_reparse(self):
+        state_root, revision_root = self.write_projection_revision()
+        store = self.mod.ProjectionRevisionStore(state_root)
+        artifact_bodies = {
+            (revision_root / filename).read_bytes()
+            for filename in ("index.html", "data.json", "agent-brief.json")
+        }
+        artifact_reads = 0
+        artifact_hashes = 0
+        artifact_json_parses = 0
+        original_read = runtime_paths._read_regular
+        original_hash = runtime_paths.hashlib.sha256
+        original_loads = runtime_paths.json.loads
+
+        def read(path, **kwargs):
+            nonlocal artifact_reads
+            if Path(path).name in {"index.html", "data.json", "agent-brief.json"}:
+                artifact_reads += 1
+            return original_read(path, **kwargs)
+
+        def sha256(body=b""):
+            nonlocal artifact_hashes
+            if body in artifact_bodies:
+                artifact_hashes += 1
+            return original_hash(body)
+
+        def loads(value, *args, **kwargs):
+            nonlocal artifact_json_parses
+            if value in artifact_bodies:
+                artifact_json_parses += 1
+            return original_loads(value, *args, **kwargs)
+
+        runtime_paths._read_regular = read
+        runtime_paths.hashlib.sha256 = sha256
+        runtime_paths.json.loads = loads
+        try:
+            first = store.load()
+            second = store.load()
+        finally:
+            runtime_paths._read_regular = original_read
+            runtime_paths.hashlib.sha256 = original_hash
+            runtime_paths.json.loads = original_loads
+
+        self.assertEqual(first.revision_id, second.revision_id)
+        self.assertEqual(artifact_reads, 3)
+        self.assertEqual(artifact_hashes, 3)
+        self.assertEqual(artifact_json_parses, 2)
+
+    def test_projection_store_invalidates_same_size_mutation_with_restored_mtime(self):
+        state_root, revision_root = self.write_projection_revision()
+        store = self.mod.ProjectionRevisionStore(state_root)
+        store.load()
+        page_path = revision_root / "index.html"
+        original = page_path.read_bytes()
+        original_stat = page_path.stat()
+        page_path.write_bytes(original.replace(b"revision", b"tampered", 1))
+        os.utime(page_path, ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns))
+
+        with self.assertRaisesRegex(self.mod.ProjectionStateError, "ARTIFACT_HASH_MISMATCH"):
+            store.load()
+
+        self.assertIsNone(store._artifact_cache)
+
+    def test_projection_store_invalidates_inode_replacement_and_revalidates_all_artifacts(self):
+        state_root, revision_root = self.write_projection_revision()
+        store = self.mod.ProjectionRevisionStore(state_root)
+        store.load()
+        page_path = revision_root / "index.html"
+        replacement = revision_root / "replacement.html"
+        replacement.write_bytes(page_path.read_bytes())
+        original_read = runtime_paths._read_regular
+        artifact_reads = 0
+
+        def read(path, **kwargs):
+            nonlocal artifact_reads
+            if Path(path).name in {"index.html", "data.json", "agent-brief.json"}:
+                artifact_reads += 1
+            return original_read(path, **kwargs)
+
+        runtime_paths._read_regular = read
+        try:
+            os.replace(replacement, page_path)
+            revision = store.load()
+        finally:
+            runtime_paths._read_regular = original_read
+
+        self.assertEqual(revision.revision_id, "a" * 64)
+        self.assertEqual(artifact_reads, 3)
+
+    def test_projection_store_pointer_switch_discards_prior_artifact_cache(self):
+        state_root, _ = self.write_projection_revision(
+            revision_id="a" * 64, data={"generation_id": "first"}
+        )
+        store = self.mod.ProjectionRevisionStore(state_root)
+        self.assertEqual(json.loads(store.load().artifact_bodies["data"])["generation_id"], "first")
+
+        self.write_projection_revision(
+            revision_id="e" * 64, data={"generation_id": "second"}
+        )
+        revision = store.load()
+
+        self.assertEqual(revision.revision_id, "e" * 64)
+        self.assertEqual(json.loads(revision.artifact_bodies["data"])["generation_id"], "second")
+
+    def test_projection_store_checks_expiry_on_cached_artifact_hit(self):
+        now = datetime.now(timezone.utc)
+        state_root, _ = self.write_projection_revision(
+            generated_at=(now - timedelta(minutes=2)).isoformat().replace("+00:00", "Z"),
+            fresh_until=(now - timedelta(minutes=1)).isoformat().replace("+00:00", "Z"),
+        )
+        store = self.mod.ProjectionRevisionStore(state_root)
+        store.load(require_fresh=False)
+
+        with self.assertRaisesRegex(self.mod.ProjectionStateError, "STALE"):
+            store.load(require_fresh=True)
+
+        self.assertIsNone(store._artifact_cache)
+
+    def test_projection_store_single_flights_concurrent_first_artifact_load(self):
+        state_root, _ = self.write_projection_revision()
+        store = self.mod.ProjectionRevisionStore(state_root)
+        barrier = threading.Barrier(8)
+        artifact_reads = 0
+        original_read = runtime_paths._read_regular
+
+        def read(path, **kwargs):
+            nonlocal artifact_reads
+            if Path(path).name in {"index.html", "data.json", "agent-brief.json"}:
+                artifact_reads += 1
+                time.sleep(0.02)
+            return original_read(path, **kwargs)
+
+        def load(_):
+            barrier.wait(timeout=2)
+            return store.load().revision_id
+
+        runtime_paths._read_regular = read
+        try:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                revisions = list(pool.map(load, range(8)))
+        finally:
+            runtime_paths._read_regular = original_read
+
+        self.assertEqual(revisions, ["a" * 64] * 8)
+        self.assertEqual(artifact_reads, 3)
+
+    def test_projection_store_malformed_artifact_fails_closed_and_clears_cache(self):
+        state_root, revision_root = self.write_projection_revision()
+        store = self.mod.ProjectionRevisionStore(state_root)
+        store.load()
+        malformed = b"{not-json}"
+        data_path = revision_root / "data.json"
+        data_path.write_bytes(malformed)
+        manifest_path = revision_root / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["artifacts"]["data"]["sha256"] = hashlib.sha256(malformed).hexdigest()
+        manifest_body = json.dumps(manifest, sort_keys=True).encode()
+        manifest_path.write_bytes(manifest_body)
+        pointer_path = state_root / "current-revision.json"
+        pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
+        pointer["manifest_sha256"] = hashlib.sha256(manifest_body).hexdigest()
+        pointer_path.write_text(json.dumps(pointer), encoding="utf-8")
+
+        with self.assertRaisesRegex(self.mod.ProjectionStateError, "ARTIFACT_INVALID"):
+            store.load()
+
+        self.assertIsNone(store._artifact_cache)
 
     def write_projection_revision(
         self,
@@ -474,7 +843,7 @@ class LiveServerContract(unittest.TestCase):
         )
         self.start_projection_server(state_root)
 
-        with urlopen(self.origin + "/events/stream", timeout=4) as response:
+        with urlopen(self.origin + "/events/stream", timeout=12) as response:
             self.assertEqual(response.readline().decode().strip(), "event: connected")
             initial = json.loads(response.readline().decode().removeprefix("data: "))
             self.assertEqual(initial["state_revision"], "a" * 64)
@@ -491,6 +860,18 @@ class LiveServerContract(unittest.TestCase):
             updated = json.loads(response.readline().decode().removeprefix("data: "))
             self.assertEqual(updated["state_revision"], "e" * 64)
             self.assertEqual(updated["generation_id"], "second")
+            response.readline()
+            self.assertEqual(response.readline().decode().strip(), "event: pulse")
+            first_pulse = json.loads(
+                response.readline().decode().removeprefix("data: ")
+            )
+            self.assertEqual(first_pulse["cycle"], 1)
+            response.readline()
+            self.assertEqual(response.readline().decode().strip(), "event: pulse")
+            second_pulse = json.loads(
+                response.readline().decode().removeprefix("data: ")
+            )
+            self.assertEqual(second_pulse["cycle"], 2)
 
     def test_event_stream_reports_stale_after_revision_revalidation_fails(self):
         state_root, _ = self.write_projection_revision(data={"generation_id": "first"})
@@ -507,7 +888,7 @@ class LiveServerContract(unittest.TestCase):
 
         server.projection_revision = stale_after_initial_binding
 
-        with urlopen(self.origin + "/events/stream", timeout=6) as response:
+        with urlopen(self.origin + "/events/stream", timeout=7) as response:
             self.assertEqual(response.readline().decode().strip(), "event: connected")
             response.readline()
             response.readline()
