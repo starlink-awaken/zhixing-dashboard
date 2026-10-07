@@ -1185,7 +1185,7 @@ def apply_results(previous, results, attempted_at):
                                 "orca": "orca status --json", "multica": "multica runtime / agent / squad list --output json"}[source_name]
         gates[id]["observed_at"] = source_state.get("observed_at") or source_state.get("last_observed_at")
         if source_state.get("status") == "DEGRADED":
-            gates[id]["verdict"] = "DEGRADED · 新鲜诊断存在异常"
+            gates[id]["verdict"] = "FAIL · 新鲜 DEGRADED 诊断；准入未通过"
         elif source_state.get("status") != "OK":
             gates[id]["verdict"] = "STALE · 本次采集失败"
         else:
@@ -1220,7 +1220,7 @@ def apply_results(previous, results, attempted_at):
     gates["RF0"] = {"id": "RF0", "verdict": "已安装 · RF0 未准入" if ruflo.get("installed") else "安装状态待确认",
                    "summary": f"Ruflo {ruflo.get('version', '未知')}；Workspace initialized={ruflo.get('workspace_initialized', '未知')}；运行 inventory={ruflo.get('inventory', 'UNPROVABLE')}。",
                    "source": "installed package.json and wrapper file reads; no Ruflo CLI initialization",
-                   "observed_at": states.get("ruflo", {}).get("last_success_at"),
+                   "observed_at": states.get("ruflo", {}).get("observed_at"),
                    "next": "建立无副作用 observer；先 RF0，再绑定 OMO driver，普通 status/list 暂不采集。"}
     if states.get("ruflo", {}).get("status") != "OK":
         gates["RF0"]["verdict"] = "STALE · 本次采集失败"
@@ -1258,20 +1258,23 @@ def apply_results(previous, results, attempted_at):
         {"title": "Resident 常驻守护",
          "status": f"在线 · {resident.get('oldest_role_tick_age_seconds', 0)}s tick" if resident.get("chain_ok") else "STALE",
          "summary": f"integrity={resident.get('integrity', '未知')} · events={resident.get('total', '未知')} · 账本哈希链完整",
-         "source": "resident", "observed_at": states.get("resident", {}).get("last_success_at")},
+         "source": "resident", "observed_at": states.get("resident", {}).get("observed_at")},
         {"title": "AetherForge 主权算力",
          "status": f"{compute.get('loaded_count', 0)} loaded / {compute.get('model_count', 0)} models" if compute.get("status") == "healthy" else "STANDBY",
          "summary": f"显存={compute.get('current_model_memory_gb', 0)}G/{compute.get('final_ceiling_gb', 0)}G · 默认模型={compute.get('default_model', '无')}",
-         "source": "compute", "observed_at": states.get("compute", {}).get("last_success_at")},
-        {"title": "OMO / Workflow", "status": f"{active_count} active", "summary": f"{workflow.get('live_locks', '未知')} live locks · {workflow.get('stale_locks', '未知')} stale locks", "source": "workflow", "observed_at": states.get("workflow", {}).get("last_success_at")},
-        {"title": "GaC 自动化治理门禁", "status": "57 项本地门禁", "summary": "工作树隔离 + 防篡改 + 架构合规全链路守门", "source": "references", "observed_at": states.get("references", {}).get("last_success_at")},
+         "source": "compute", "observed_at": states.get("compute", {}).get("observed_at")},
+        {"title": "OMO / Workflow", "status": f"{active_count} active", "summary": f"{workflow.get('live_locks', '未知')} live locks · {workflow.get('stale_locks', '未知')} stale locks", "source": "workflow", "observed_at": states.get("workflow", {}).get("observed_at")},
+        {"title": "GaC 自动化治理门禁", "status": "57 项本地门禁", "summary": "工作树隔离 + 防篡改 + 架构合规全链路守门", "source": "references", "observed_at": states.get("references", {}).get("observed_at")},
         {"title": "Direct Local Reference Cell", "status": "R0 CANARY" if reference_cell.get("latest", {}).get("result") == "PASS" else "NOT-RUN",
          "summary": "三角色 + Mesh receipt 已在 attempt-local canary 验证；正式 Ledger 交付未完成" if reference_cell.get("latest", {}).get("result") == "PASS" else "尚无 digest-bound canary",
-         "source": "reference_cell", "observed_at": states.get("reference_cell", {}).get("last_success_at")},
-        {"title": "Multica runtime", "status": f"{online}/{runtime_count} online", "summary": f"{squad_count} squads · {agent_count} agents；AS0 单独验收", "source": "multica", "observed_at": states.get("multica", {}).get("last_success_at")},
-        {"title": "Orca / Ruflo", "status": "RF0/R0 未准入", "summary": f"Orca running={orca.get('running', '未知')} · Ruflo installed={ruflo.get('installed', '未知')}", "source": "ruflo", "observed_at": states.get("ruflo", {}).get("last_success_at")}]
+         "source": "reference_cell", "observed_at": states.get("reference_cell", {}).get("observed_at")},
+        {"title": "Multica runtime", "status": f"{online}/{runtime_count} online", "summary": f"{squad_count} squads · {agent_count} agents；AS0 单独验收", "source": "multica", "observed_at": states.get("multica", {}).get("observed_at")},
+        {"title": "Orca / Ruflo", "status": "RF0/R0 未准入", "summary": f"Orca running={orca.get('running', '未知')} · Ruflo installed={ruflo.get('installed', '未知')}", "source": "ruflo", "observed_at": states.get("ruflo", {}).get("observed_at")}]
     for card in runtime["runtime_cards"]:
-        if states.get(card["source"], {}).get("status") != "OK":
+        health = states.get(card["source"], {}).get("status")
+        if health == "DEGRADED":
+            card["status"] = "DEGRADED · 新鲜诊断异常"
+        elif health != "OK":
             card["status"] = "STALE / UNAVAILABLE"
     p = data.get("portfolio", {})
     data["current_team"] = [
@@ -1286,8 +1289,10 @@ def apply_results(previous, results, attempted_at):
         for a in agents:
             item = dict(a, source="Multica" if source_name == "multica" else "OMO Workflow",
                         role="原生记录 / 准入另验", source_state=status,
-                        observed_at=states.get(source_name, {}).get("last_success_at"))
-            if status != "OK":
+                        observed_at=states.get(source_name, {}).get("observed_at"))
+            if status == "DEGRADED":
+                item["status"] = "DEGRADED（观测记录：" + str(a.get("status", "unknown")) + "）"
+            elif status != "OK":
                 item["status"] = "STALE（上次记录：" + str(a.get("status", "unknown")) + "）"
             data["live_agents"].append(item)
     p = data["portfolio"]
