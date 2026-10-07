@@ -25,7 +25,6 @@ def _now() -> str:
 
 
 READ_ONLY_PROFILE = '(version 1) (allow default) (deny file-write*) (allow file-write* (literal "/dev/null")) (deny network*)'
-READ_ONLY_BOOTSTRAP = 'import os, sys\nos.execv("/usr/bin/sandbox-exec", ["/usr/bin/sandbox-exec", "-p", \'(version 1) (allow default) (deny file-write*) (allow file-write* (literal "/dev/null")) (deny network*)\', sys.executable, "-B", "-c", sys.argv[1], sys.argv[2]])\n'
 READ_ONLY_OBSERVER = r"""import importlib, json, os, sys
 from pathlib import Path
 root = Path(sys.argv[1])
@@ -64,23 +63,48 @@ sys.exit(diagnostics.observe(registry, run_id=None, as_json=True))
 """
 
 
+def _select_managed_python(root: Path) -> Path:
+    """Probe the trusted selector without loading the business observer."""
+    receipt = subprocess.run(
+        [str(root / "bin/gac/managed-python"), "probe", "--profile", "pyyaml", "--json"],
+        capture_output=True, text=True, timeout=10, cwd=root,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "GIT_OPTIONAL_LOCKS": "0"},
+    )
+    if receipt.returncode != 0:
+        raise CollectionError("workflow", "managed observer runtime probe failed")
+    obj = json.loads(receipt.stdout)
+    if (not isinstance(obj, dict) or obj.get("schema") != "managed-python-runtime-receipt/v1"
+            or obj.get("profile") != "pyyaml" or not isinstance(obj.get("provider"), str)
+            or not obj["provider"] or not isinstance(obj.get("capabilities"), list)
+            or not {"stdlib", "pyyaml"}.issubset(obj["capabilities"])
+            or not isinstance(obj.get("python_version"), list) or len(obj["python_version"]) != 3
+            or any(type(v) is not int for v in obj["python_version"])
+            or obj["python_version"][:2] < [3, 11]
+            or not isinstance(obj.get("executable"), str)):
+        raise CollectionError("workflow", "managed observer runtime receipt invalid")
+    executable = Path(obj["executable"])
+    if not executable.is_absolute() or not executable.is_file() or not os.access(executable, os.X_OK):
+        raise CollectionError("workflow", "managed observer executable unprovable")
+    return executable.resolve(strict=True)
+
+
 def readonly_observe_argv(root: Path) -> list[str]:
-    """Native observation with child-only no-heal and OS deny-write/network."""
+    """Resolve managed Python, then isolate only the actual native observer."""
     sandbox = Path("/usr/bin/sandbox-exec")
     if not sandbox.is_file():
         raise CollectionError("workflow", "read-only sandbox unavailable")
     root = root.expanduser().resolve(strict=True)
-    return [str(root / "bin/gac/managed-python"), "run", "--profile", "pyyaml", "--",
-            "-B", "-c", READ_ONLY_BOOTSTRAP, READ_ONLY_OBSERVER, str(root)]
+    executable = _select_managed_python(root)
+    return [str(sandbox), "-p", READ_ONLY_PROFILE, str(executable),
+            "-B", "-c", READ_ONLY_OBSERVER, str(root)]
 
 
 def _run_cmd(argv: list[str], timeout: int = 20, cwd: Path | None = None) -> str:
-    if (len(argv) < 5 or argv[-4:-1] != ["-c", READ_ONLY_BOOTSTRAP, READ_ONLY_OBSERVER]
-            or Path(argv[0]).name != "managed-python"):
+    if (len(argv) != 8 or argv[:3] != ["/usr/bin/sandbox-exec", "-p", READ_ONLY_PROFILE]
+            or argv[4:7] != ["-B", "-c", READ_ONLY_OBSERVER]
+            or not Path(argv[3]).is_absolute()
+            or cwd is None or Path(argv[7]).resolve() != cwd.resolve()):
         raise CollectionError("workflow", "unsupported diagnostic command")
-    # Resolve the managed interpreter first; the fixed bootstrap immediately
-    # execs the native read inside OS deny-write/network. This keeps Bash's
-    # capability-probe here-doc outside the business observer boundary.
     result = subprocess.run(
         argv, capture_output=True, text=True, timeout=timeout, cwd=cwd,
         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "GIT_OPTIONAL_LOCKS": "0"},
