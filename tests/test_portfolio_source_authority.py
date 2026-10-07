@@ -123,11 +123,9 @@ def test_remote_raw_bytes_and_fixed_oid_both_shapes(monkeypatch, suffix, entry):
     assert result["coverage"]["sha256"] == result["ledger_sha256"]
     assert result["actual"] == 3 and result["counts"] == {"pending": 2, "done": 1}
     assert result["declared"] == 999 and len(result["bet_records"]) == 3
-    if entry == refresh.probe_portfolio:
-        assert "portfolio_binding" in result["bet_records"][0]
-        assert "fixturesecret" not in json.dumps(result["bet_records"])
-    else:
-        assert set(result["bet_records"][0]) == {"id", "title", "status", "track", "appetite"}
+    assert {"id", "title", "status", "track", "appetite", "owner", "started_at", "done_at",
+            "depends_on", "depends_on_declared", "portfolio_binding", "done_when_count", "verify_count"} <= set(result["bet_records"][0])
+    assert "fixturesecret" not in json.dumps(result["bet_records"])
 
 
 @pytest.mark.parametrize("kind", ["raw_bytes", None])
