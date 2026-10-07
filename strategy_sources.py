@@ -800,7 +800,7 @@ def _collect_documents(reader, model=None):
             digest = state.get("sha256")
             observation_scope = "registry_metadata_only"
         result.append({"id": identity, "title": _safe_text(entry.get("title")) or identity,
-                       "path": str(absolute), "sha256": digest,
+                       "path": str(absolute), "raw_path": _safe_text(entry.get("path")), "sha256": digest,
                        "declared_sha256": _safe_text(declared_sha),
                        "observed_sha256": state.get("sha256") if is_text else None,
                        "source_status": state["status"], "source_reason": state.get("reason"),
