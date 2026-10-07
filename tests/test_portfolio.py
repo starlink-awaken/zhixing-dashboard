@@ -3,7 +3,7 @@
 import sys
 import os
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -47,23 +47,15 @@ class TestPortfolioCollector(unittest.TestCase):
         data = {"actual": 1, "bet_records": "not a list"}
         self.assertFalse(c.validate(data))
 
-    @patch("collectors.portfolio._run_cmd")
-    @patch("collectors.portfolio.yaml")
-    def test_collect_local_fallback(self, mock_yaml, mock_run_cmd):
-        """collect() falls back to local file when GitHub fails."""
-        mock_run_cmd.side_effect = RuntimeError("GitHub API unavailable")
-        mock_yaml.safe_load.return_value = {
-            "meta": {"total_bets": 2},
-            "bets": [
-                {"id": "bet-1", "title": "Test BET", "status": "in_progress"},
-                {"id": "bet-2", "title": "Done BET", "status": "done"},
-            ],
-        }
-
-        c = PortfolioCollector()
-        with patch("pathlib.Path.is_file", return_value=True):
-            with patch("pathlib.Path.read_text", return_value="fake yaml"):
-                data = c.collect()
+    @patch.dict(os.environ, {}, clear=True)
+    @patch("collectors.portfolio._read_cmd", side_effect=RuntimeError("GitHub API unavailable"))
+    def test_remote_failure_without_trusted_binding_never_reads_working_ledger(self, command):
+        """A reachable working file cannot manufacture a fixed-main identity."""
+        with patch("pathlib.Path.read_text", side_effect=AssertionError("working file read")):
+            with self.assertRaises(CollectionError) as error:
+                PortfolioCollector().collect()
+        self.assertIn("bound_configuration", error.exception.reason)
+        self.assertIn("remote_main_oid", error.exception.reason)
 
     def test_project_bet(self):
         """_project_bet extracts core fields."""
