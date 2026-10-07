@@ -388,8 +388,8 @@ def probe_workflow():
     # The Dashboard needs the read-only observer plane, not the full status
     # command's Git/claim/health work. The latter is a write-admission check and
     # can exceed the collector budget in a busy shared Workspace.
-    from collectors.workflow import _run_cmd
-    obj = json.loads(_run_cmd([PYTHON, "-B", "bin/agent-workflow.py", "observe", "--json"], timeout=20, cwd=WORKSPACE))
+    from collectors.workflow import _run_cmd, readonly_observe_argv
+    obj = json.loads(_run_cmd(readonly_observe_argv(WORKSPACE), timeout=20, cwd=WORKSPACE))
     run_dir = WORKSPACE / ".omo/_delivery/agent-workflows/runs"
     run_files = sorted(run_dir.glob("*.yaml")) if run_dir.is_dir() else []
     if len(run_files) > 2000:
@@ -437,7 +437,8 @@ def probe_workflow():
             "compliance_ok": obj.get("decision") == "continue", "locks": locks,
             "inventory_counts": {"runs_reported": obj["run_count"], "runs_read": len(run_files),
                                  "locks_reported": obj["lock_count"], "locks_read": len(lock_files)},
-            "proof_scope": "OMO observe plus bounded run/lock metadata; not write admission",
+            "observer_mode": "native-report-no-heal-deny-write",
+            "proof_scope": "single-declared-workspace-storage; native no-heal report; no process liveness or global idle proof",
             "observed_at": now()}
 
 def probe_resident():
@@ -1128,6 +1129,7 @@ def apply_results(previous, results, attempted_at):
             states[name] = {"status": "STALE_UNAVAILABLE" if retained else "UNAVAILABLE",
                             "last_success_at": old.get("last_success_at"), "last_attempt_at": attempted_at,
                             "observed_at": old.get("observed_at") or old.get("last_observed_at") or (values.get(name) or {}).get("observed_at"),
+                            "last_success_status": "KNOWN" if old.get("last_success_at") else "UNKNOWN",
                             "health_semantics": HEALTH_SEMANTICS, "error_class": error}
         else:
             values[name] = value
@@ -1181,8 +1183,10 @@ def apply_results(previous, results, attempted_at):
         gates[id]["source"] = {"workflow": "bin/agent-workflow.py status --json", "resident": "watermark files + SQLite mode=ro LedgerBroker.verify_chain only",
                                 "scheduler": "bin/scheduler-compile.py --check (known root defect reported)", "references": "bin/gac/meta-doctor.py --workspace . --refs-only",
                                 "orca": "orca status --json", "multica": "multica runtime / agent / squad list --output json"}[source_name]
-        gates[id]["observed_at"] = source_state.get("last_success_at")
-        if source_state.get("status") != "OK":
+        gates[id]["observed_at"] = source_state.get("observed_at") or source_state.get("last_observed_at")
+        if source_state.get("status") == "DEGRADED":
+            gates[id]["verdict"] = "DEGRADED · 新鲜诊断存在异常"
+        elif source_state.get("status") != "OK":
             gates[id]["verdict"] = "STALE · 本次采集失败"
         else:
             gates[id]["verdict"] = "已观测 · 准入另验"

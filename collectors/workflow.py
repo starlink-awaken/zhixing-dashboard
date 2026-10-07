@@ -24,15 +24,66 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+READ_ONLY_PROFILE = '(version 1) (allow default) (deny file-write*) (allow file-write* (literal "/dev/null")) (deny network*)'
+READ_ONLY_BOOTSTRAP = 'import os, sys\nos.execv("/usr/bin/sandbox-exec", ["/usr/bin/sandbox-exec", "-p", \'(version 1) (allow default) (deny file-write*) (allow file-write* (literal "/dev/null")) (deny network*)\', sys.executable, "-B", "-c", sys.argv[1], sys.argv[2]])\n'
+READ_ONLY_OBSERVER = r"""import importlib, json, os, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+if not root.is_absolute():
+    raise ValueError("workspace root must be absolute")
+root = root.resolve(strict=True)
+kernel = (root / "projects/omo/src").resolve(strict=True)
+sys.path.insert(0, str(kernel))
+from omo.workflow import core, diagnostics
+if Path(diagnostics.__file__).resolve().parent != kernel / "omo/workflow":
+    raise ValueError("observer kernel identity mismatch")
+registry = core.load_registry(root / ".omo/_truth/registry/agent-workflows")
+runner = dict(registry.get("runner") or {})
+owner = Path(str(runner.get("workspace_root") or root)).expanduser()
+if not owner.is_absolute():
+    owner = root / owner
+if owner.resolve(strict=True) != root:
+    raise ValueError("registry workspace identity mismatch")
+runner["workspace_root"] = str(root)
+for key, default in (("run_state_dir", ".omo/_delivery/agent-workflows/runs"),
+                     ("lock_state_dir", ".omo/_delivery/agent-workflows/locks"),
+                     ("ledger_path", ".omo/_delivery/agent-workflows/events.jsonl")):
+    declared = Path(str(runner.get(key) or default)).expanduser()
+    if not declared.is_absolute():
+        declared = root / declared
+    physical = declared.resolve(strict=True)
+    if (key == "ledger_path" and not physical.is_file()) or (key != "ledger_path" and not physical.is_dir()):
+        raise ValueError("unprovable observer path: " + key)
+    # Keep declared absolute paths, including genuine physical aliases, so
+    # native lock refs and reported source scopes retain their original meaning.
+    runner[key] = str(declared)
+registry["runner"] = runner
+# Temporary child-local seam: missing events remain truthful WARN, never healed.
+diagnostics.heal_ledger_for_run = lambda *args, **kwargs: False
+sys.exit(diagnostics.observe(registry, run_id=None, as_json=True))
+"""
+
+
+def readonly_observe_argv(root: Path) -> list[str]:
+    """Native observation with child-only no-heal and OS deny-write/network."""
+    sandbox = Path("/usr/bin/sandbox-exec")
+    if not sandbox.is_file():
+        raise CollectionError("workflow", "read-only sandbox unavailable")
+    root = root.expanduser().resolve(strict=True)
+    return [str(root / "bin/gac/managed-python"), "run", "--profile", "pyyaml", "--",
+            "-B", "-c", READ_ONLY_BOOTSTRAP, READ_ONLY_OBSERVER, str(root)]
+
+
 def _run_cmd(argv: list[str], timeout: int = 20, cwd: Path | None = None) -> str:
-    if len(argv) < 3 or Path(argv[-3]).name != "agent-workflow.py" or argv[-2:] != ["observe", "--json"]:
+    if (len(argv) < 5 or argv[-4:-1] != ["-c", READ_ONLY_BOOTSTRAP, READ_ONLY_OBSERVER]
+            or Path(argv[0]).name != "managed-python"):
         raise CollectionError("workflow", "unsupported diagnostic command")
+    # Resolve the managed interpreter first; the fixed bootstrap immediately
+    # execs the native read inside OS deny-write/network. This keeps Bash's
+    # capability-probe here-doc outside the business observer boundary.
     result = subprocess.run(
-        argv,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        cwd=cwd,
+        argv, capture_output=True, text=True, timeout=timeout, cwd=cwd,
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "GIT_OPTIONAL_LOCKS": "0"},
     )
     obj = parse_diagnostic(result.stdout, result.returncode)
     return json.dumps(obj)
@@ -67,16 +118,7 @@ class WorkflowCollector(DataCollector):
         root = workspace_root()
         try:
             raw = _run_cmd(
-                [
-                    str(root / "bin/gac/managed-python"),
-                    "run",
-                    "--profile",
-                    "pyyaml",
-                    "--",
-                    "bin/agent-workflow.py",
-                    "observe",
-                    "--json",
-                ],
+                readonly_observe_argv(root),
                 timeout=20,
                 cwd=root,
             )
@@ -118,6 +160,8 @@ class WorkflowCollector(DataCollector):
             "lock_count": lock_count,
             "findings": findings if isinstance(findings, list) else [],
             "runs": runs,
+            "observer_mode": "native-report-no-heal-deny-write",
+            "proof_scope": "single-declared-workspace-storage; process liveness and global worktrees unproved",
             "observed_at": _now(),
         }
 

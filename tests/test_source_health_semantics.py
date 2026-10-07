@@ -206,3 +206,20 @@ def test_personal_value_binding_guards_remain_closed(tmp_path, monkeypatch, fail
     report = orchestrator.RefreshOrchestrator._run_collector(PersonalValueCollector())[1]
     assert report["available"] is False and report["reason"] == reason
     assert report["panel_value"]["state"] == "unprovable"
+
+
+def test_personal_unavailable_preserves_historical_episodes_and_observation():
+    cached = {"available": True, "observed_at": "2026-01-01T00:00:00Z", "value_truth": {
+        "schema": "value-truth-snapshot/v1", "status": "not_ready", "observed_at": "2026-01-01T00:00:00Z",
+        "truth_axes": {"personal_value": "not_ready"}, "metrics": {"total_episodes": 65, "weekly_samples": [], "gate_gaps": []}}}
+    previous = {"live_sources": {"personal_value_truth": cached}, "source_states": {}}
+    value = orchestrator.personal_value.unavailable_projection("old pin mismatch")
+    data = orchestrator.RefreshOrchestrator().merge_results(previous, [("personal_value_truth", value, None)])
+    current = data["personal_value_truth"]
+    assert current["available"] is False and current["retained_value_truth"] is True
+    assert current["value_truth"] == cached["value_truth"]
+    assert current["observed_at"] == cached["observed_at"]
+    assert current["panel_value"]["samples"]["records"] == 65
+    assert current["panel_value"]["samples"]["qualifying"] == 0
+    assert current["panel_value"]["state"] == "not_proven"
+    assert data["source_states"]["personal_value_truth"]["status"] == "UNAVAILABLE"
