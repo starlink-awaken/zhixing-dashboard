@@ -5,6 +5,7 @@ from __future__ import annotations
 import subprocess
 from datetime import datetime, timezone
 
+from collectors._script_paths import resolve_script
 from collectors.base import DataCollector
 from collectors.registry import register
 
@@ -19,9 +20,13 @@ class RufloCollector(DataCollector):
     name = "ruflo"
 
     def collect(self) -> dict:
+        script = resolve_script(
+            "bin/gac/ruflo-rf0-verify.py",
+            "/Users/xiamingxing/Workspace/bin/gac/ruflo-rf0-verify.py",
+        )
         try:
             proc = subprocess.run(
-                ["python3", "-B", "bin/gac/ruflo-rf0-verify.py", "--json"],
+                ["python3", "-B", script, "--json"],
                 capture_output=True, text=True, timeout=25,
             )
             ok = proc.returncode == 0
@@ -31,6 +36,7 @@ class RufloCollector(DataCollector):
 
         return {
             "status": "OK" if ok else "FAIL",
+            "verifier": script,
             "output": output[:1000],
             "observed_at": _now(),
         }

@@ -7,6 +7,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+from collectors._script_paths import resolve_script
 from collectors.base import DataCollector
 from collectors.registry import register
 
@@ -31,17 +32,25 @@ class ReferenceCellCollector(DataCollector):
             except Exception:
                 pass
 
+        # 解析不到时保持 FAIL —— 但把原因带出来, 否则只看到一个恒 FAIL 的源。
+        script = resolve_script(
+            "bin/gac/reference-cell-dl-verify.py",
+            "/Users/xiamingxing/Workspace/bin/gac/reference-cell-dl-verify.py",
+        )
         try:
             proc = subprocess.run(
-                ["python3", "-B", "bin/gac/reference-cell-dl-verify.py", "--json"],
+                ["python3", "-B", script, "--json"],
                 capture_output=True, text=True, timeout=25,
             )
             ok = proc.returncode == 0
-        except Exception:
+        except Exception as exc:
+            self._last_error = str(exc)
             ok = False
 
         return {
             "status": "OK" if ok else "FAIL",
+            "verifier": script,
+            "error": None if ok else getattr(self, "_last_error", "verifier exited non-zero"),
             "cached_sources": cached if isinstance(cached, dict) else {},
             "observed_at": _now(),
         }
