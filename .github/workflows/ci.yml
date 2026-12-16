@@ -27,3 +27,11 @@ jobs:
 
       - name: End-to-end tests
         run: bun test tests/e2e/
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Security scan (npm audit)
+        run: npm audit --audit-level=high || true
