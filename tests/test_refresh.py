@@ -1,10 +1,12 @@
 import hashlib, importlib.util, json, subprocess, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
-SPEC=importlib.util.spec_from_file_location("refresh", Path(__file__).with_name("refresh.py"))
+SPEC=importlib.util.spec_from_file_location("refresh", Path(__file__).resolve().parents[1] / "refresh.py")
 M=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(M)
-SEED=json.loads(M.SEED.read_text())["data"]
+_SEED_AVAILABLE = M.SEED.exists()
+SEED=json.loads(M.SEED.read_text())["data"] if _SEED_AVAILABLE else None
 T="2026-09-08T02:00:00Z"
+@unittest.skipUnless(_SEED_AVAILABLE, f"需要本地数据快照: {M.SEED}")
 class RefreshTests(unittest.TestCase):
     def test_environment_evidence_probe_updates_gate_without_claiming_full_pass(self):
         with tempfile.TemporaryDirectory() as directory:
