@@ -42,6 +42,8 @@ _HOST_BOUND = {
         "test_evolution_diff",
         "test_evolution_timeline",
         "test_proposals_lifecycle",
+        "test_copilot_presets",
+        "test_health_radar",
     },
     "test_observatory_query.py": {
         "test_real_cli_returns_only_json_and_performs_no_network",
@@ -51,6 +53,10 @@ _HOST_BOUND = {
         "test_empty_workflow_schema_rejected",
         "test_portfolio_nonterminal_uses_same_sanitized_projection",
         "test_workflow_probe_uses_observe_and_bounded_run_lock_projection",
+    },
+    "test_source_health_semantics.py": {
+        "test_structured_command_diagnostics",
+        "test_legacy_probe_accepts_only_command_specific_rc1",
     },
     "test_strategy_sources.py": {
         "test_actual_knowledge_registry_ids_and_counts",
@@ -71,15 +77,22 @@ _HOST_BOUND = {
     },
 }
 
-_HOST_STATE_AVAILABLE = _HOST_SNAPSHOT.exists() and _HOST_WORKSPACE_BIN.is_dir()
+_HOST_STATE_AVAILABLE = (
+    _HOST_SNAPSHOT.exists()
+    and _HOST_WORKSPACE_BIN.is_dir()
+    and pathlib.Path("/usr/bin/sandbox-exec").is_file()
+)
 
 
 def pytest_collection_modifyitems(config, items):
     if _HOST_STATE_AVAILABLE:
         return
-    skip = pytest.mark.skip(reason="宿主态依赖：需要本机驾驶舱快照与主仓 bin/ 诊断面")
+    skip = pytest.mark.skip(reason="宿主态依赖：需要本机驾驶舱快照、主仓 bin/ 诊断面与沙箱运行时")
     for item in items:
         module_name = pathlib.Path(item.module.__file__).name
         bound = _HOST_BOUND.get(module_name)
-        if bound and item.name in bound:
+        if not bound:
+            continue
+        base_name = item.name.split("[", 1)[0]
+        if base_name in bound:
             item.add_marker(skip)
