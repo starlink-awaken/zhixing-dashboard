@@ -21,7 +21,7 @@ URL="http://127.0.0.1:${PORT}/"
 LABEL="com.omostation.zhixing-dashboard"
 REPUBLISHER_LABEL="com.omostation.zhixing-projection-republisher"
 STATE="${ZHIXING_WATCHDOG_STATE:-/tmp/zhixing-watchdog.state}"
-LOG="${ZHIXING_WATCHDOG_LOG:- /Users/<user>/Workspace/runtime/dashboard/watchdog.log}"
+LOG="${ZHIXING_WATCHDOG_LOG:- $HOME/Workspace/runtime/dashboard/watchdog.log}"
 DRY_RUN="${ZHIXING_WATCHDOG_DRY_RUN:-0}"
 UID_N=$(id -u)
 

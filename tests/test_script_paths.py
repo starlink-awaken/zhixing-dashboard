@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from collectors._script_paths import resolve_script
 
 REL = "bin/gac/reference-cell-dl-verify.py"
-CANDIDATE = " /Users/<user>/Workspace/bin/gac/reference-cell-dl-verify.py"
+CANDIDATE = str(Path.home()) + "/Workspace/bin/gac/reference-cell-dl-verify.py"
 
 
 class ResolveScriptTests(unittest.TestCase):

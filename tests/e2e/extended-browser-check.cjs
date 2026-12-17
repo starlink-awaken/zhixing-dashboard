@@ -1,7 +1,7 @@
 // Diagnostic first-click reproduction; maintained full acceptance is playwright-extended-check.cjs.
 const fs = require('fs');
 const {spawnSync} = require('child_process');
-const root = ' /Users/<user>/.local/share/zhixing-dashboard';
+const root = require('os').homedir() + '/.local/share/zhixing-dashboard';
 const session = 'zhixing-dashboard-qa-20260908';
 const checks = [];
 function cmd(...args) {

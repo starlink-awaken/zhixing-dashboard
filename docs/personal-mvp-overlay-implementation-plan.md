@@ -23,8 +23,8 @@
 ### Task 1: Personal default view with seven bounded panels
 
 **Files:**
-- Modify: ` /Users/<user>/.local/share/zhixing-dashboard/workbench_ui.js`
-- Test: ` /Users/<user>/.local/share/zhixing-dashboard/test_workbench_ui.cjs`
+- Modify: `~/.local/share/zhixing-dashboard/workbench_ui.js`
+- Test: `~/.local/share/zhixing-dashboard/test_workbench_ui.cjs`
 
 **Interfaces:**
 - Consumes: global snapshot `D`, existing `/api/v1/summary`, existing `/api/logs`, existing `go(view)`.

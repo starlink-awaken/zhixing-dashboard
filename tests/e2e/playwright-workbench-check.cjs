@@ -1,7 +1,7 @@
 'use strict';
 // Live observation-only verification. Writes exact-time QA artifacts, no source facts.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), assert = require('assert/strict');
-const {chromium} = require(' /Users/<user>/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium} = require(require('os').homedir() + '/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const root = __dirname, base = 'http://127.0.0.1:43191/', workbenchUrl = base + '#workbench';
 const out = fs.mkdtempSync(path.join(root, 'workbench-live-qa-'));
 const report = {kind: 'live-observer-qa-not-operational-admission', at: new Date().toISOString(), checks: [], errors: [], files: []};

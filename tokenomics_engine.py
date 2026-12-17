@@ -20,7 +20,7 @@ import urllib.error
 
 logger = logging.getLogger("tokenomics_engine")
 
-STATE_FILE = Path(" /Users/<user>/.local/share/zhixing-dashboard/tokenomics_state.json")
+STATE_FILE = Path.home() / ".local/share/zhixing-dashboard/tokenomics_state.json"
 AETHERFORGE_MODELS_URL = "http://127.0.0.1:8000/v1/models"
 
 # 商业云对标价格 (每 100 万 Token 美元)

@@ -26,8 +26,8 @@ import yaml
 
 logger = logging.getLogger("loop_engine")
 
-DASHBOARD_DIR = Path(" /Users/<user>/.local/share/zhixing-dashboard")
-WORKSPACE_ROOT = Path(" /Users/<user>/Workspace")
+DASHBOARD_DIR = Path.home() / ".local/share/zhixing-dashboard"
+WORKSPACE_ROOT = Path.home() / "Workspace"
 STATE_FILE = DASHBOARD_DIR / "loop_engine_state.json"
 LEDGER_FILE = WORKSPACE_ROOT / "docs/plans/3y-bet-ledger.yaml"
 RUNS_DIR = WORKSPACE_ROOT / ".omo/_delivery/agent-workflows/runs"

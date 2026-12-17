@@ -11,7 +11,7 @@ from pathlib import Path
 from collectors.base import DataCollector, CollectionError
 from collectors.registry import register
 
-DEFAULT_WORKSPACE_ROOT = Path(" /Users/<user>/Workspace")
+DEFAULT_WORKSPACE_ROOT = Path.home() / "Workspace"
 
 
 def workspace_root() -> Path:

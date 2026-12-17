@@ -5,9 +5,9 @@ const assert = require('assert/strict');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require(' /Users/<user>/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const { chromium } = require(require('os').homedir() + '/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 
-const ROOT = ' /Users/<user>/.local/share/zhixing-dashboard';
+const ROOT = require('os').homedir() + '/.local/share/zhixing-dashboard';
 const BASE = 'http://127.0.0.1:43191/';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const STAMP = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');

@@ -35,7 +35,7 @@ class ReferenceCellCollector(DataCollector):
         # 解析不到时保持 FAIL —— 但把原因带出来, 否则只看到一个恒 FAIL 的源。
         script = resolve_script(
             "bin/gac/reference-cell-dl-verify.py",
-            " /Users/<user>/Workspace/bin/gac/reference-cell-dl-verify.py",
+            str(Path.home()) + "/Workspace/bin/gac/reference-cell-dl-verify.py",
         )
         verifier_error = None
         try:

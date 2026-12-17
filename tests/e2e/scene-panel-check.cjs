@@ -1,5 +1,5 @@
 const fs=require('fs'),{pathToFileURL}=require('url');
-const {chromium}=require(' /Users/<user>/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium}=require(require('os').homedir() + '/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 (async()=>{
 const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 try {
@@ -28,7 +28,7 @@ try {
   const jcCount=await page.locator('#ss-journey-count').innerText();
   test('旅程计数非零', parseInt(jcCount)>0, 'count='+jcCount);
   test('无 JS 运行时错误', errors.length===0, errors.join('; ').slice(0,200));
-  await page.screenshot({path:' /Users/<user>/.local/share/zhixing-dashboard/scene-panel-qa.png',fullPage:false});
+  await page.screenshot({path:require('os').homedir() + '/.local/share/zhixing-dashboard/scene-panel-qa.png',fullPage:false});
   const report={checked_at:new Date().toISOString(),passed:checks.filter(x=>x.ok).length,total:checks.length,checks,errors};
   console.log(JSON.stringify(report,null,1));
   process.exit(checks.every(x=>x.ok)?0:1);

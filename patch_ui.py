@@ -1,6 +1,6 @@
 import sys
 
-with open(" /Users/<user>/.local/share/zhixing-dashboard/workbench_ui.js", "r", encoding="utf-8") as f:
+with open(str(Path.home()) + "/.local/share/zhixing-dashboard/workbench_ui.js", "r", encoding="utf-8") as f:
     code = f.read()
 
 # 1. Update Tab buttons in section.innerHTML
@@ -375,9 +375,8 @@ v6_funcs = """
 
 target_insert = "window.ZhixingRenderProposals = renderProposalsTab;"
 assert target_insert in code, "target_insert not found"
-code = code.replace(target_insert, v6_funcs + "
-  " + target_insert)
+code = code.replace(target_insert, v6_funcs + "\n  " + target_insert)
 
-with open(" /Users/<user>/.local/share/zhixing-dashboard/workbench_ui.js", "w", encoding="utf-8") as f:
+with open(str(Path.home()) + "/.local/share/zhixing-dashboard/workbench_ui.js", "w", encoding="utf-8") as f:
     f.write(code)
 print("workbench_ui.js patched successfully!")

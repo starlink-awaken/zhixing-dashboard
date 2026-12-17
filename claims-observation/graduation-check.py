@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-WS = Path(" /Users/<user>/Workspace")
+WS = Path.home() / "Workspace"
 sys.path.insert(0, str(WS / "projects/omo/src"))
 from omo.workflow.claims_authority import authority_status  # noqa: E402
 

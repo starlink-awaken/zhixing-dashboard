@@ -1,4 +1,4 @@
-const { chromium } = require(' /Users/<user>/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const { chromium } = require(require('os').homedir() + '/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const path = require('path');
 const fs = require('fs');
 
@@ -99,7 +99,7 @@ async function runTest() {
   }
   console.log('✅ 人类执掌者视界态势三问 (Executive HUD) 完整挂载！');
 
-  const artifactDir = ' /Users/<user>/.gemini/antigravity-cli/brain/ad7a0625-d03b-4b11-89c1-c1031729baf7';
+  const artifactDir = require('os').homedir() + '/.gemini/antigravity-cli/brain/ad7a0625-d03b-4b11-89c1-c1031729baf7';
   const screenshotHuman = path.join(artifactDir, 'screenshot_human_executive_hud_and_compact_health.png');
   await page.screenshot({ path: screenshotHuman, fullPage: false });
   console.log(`📸 人类视角降噪与态势三问截图已保存: ${screenshotHuman}`);

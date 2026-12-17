@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-WORKSPACE = Path(" /Users/<user>/Workspace")
+WORKSPACE = Path.home() / "Workspace"
 CANONICAL_RECORDER = WORKSPACE / "bin/ssot/value-recorder.py"
 DEFAULT_BASELINE = WORKSPACE / ".omo/state/value-baselines/value-recorder-baseline-20260919-unique-exec.json"
 DEFAULT_EVIDENCE = WORKSPACE / ".omo/_delivery/ingress/value-evidence.jsonl"

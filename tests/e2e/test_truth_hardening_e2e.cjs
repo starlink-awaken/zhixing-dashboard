@@ -1,4 +1,4 @@
-const { chromium } = require(' /Users/<user>/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const { chromium } = require(require('os').homedir() + '/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const assert = require('assert');
 const path = require('path');
 
@@ -82,7 +82,7 @@ const path = require('path');
   assert(pipelineText.includes('价值闭环流向雷达'), '价值流向雷达正常');
   console.log('  ✅ Orient 四大图表真值验证通过！');
 
-  const artifactDir = ' /Users/<user>/.gemini/antigravity-cli/brain/8c49409f-8d92-43d3-bee9-54b6a5c9bfdc';
+  const artifactDir = require('os').homedir() + '/.gemini/antigravity-cli/brain/8c49409f-8d92-43d3-bee9-54b6a5c9bfdc';
   await page.goto('http://127.0.0.1:43191/#workbench');
   await page.click('button[data-workbench-tab="workflows"]');
   await page.waitForTimeout(500);

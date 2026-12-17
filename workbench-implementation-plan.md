@@ -20,11 +20,11 @@ Architecture: pure queries over the existing published snapshot; one loopback GE
 
 Tech stack: Python stdlib/unittest, existing vanilla HTML/CSS/JavaScript, existing Playwright with installed Chrome.
 
-Design: ` /Users/<user>/Documents/<library>/10-纲领与架构/项目全景工作台与Agent读面设计-v2.md`.
+Design: `~/Documents/@学习进化/_archive/基建架构-织星系统文档库/织星主权智能操作系统文档库/10-纲领与架构/项目全景工作台与Agent读面设计-v2.md`.
 
 ## Global constraints
 
-- Application root: ` /Users/<user>/.local/share/zhixing-dashboard`; shared Workspace and its bindings/state are read-only.
+- Application root: `~/.local/share/zhixing-dashboard`; shared Workspace and its bindings/state are read-only.
 - Existing 16 panels remain. New workbench is an entry/interaction layer, not a parallel planning SSOT.
 - No POST/PUT/PATCH/DELETE, no command execution, no query-triggered refresh or service launch, no arbitrary file/URL fetch.
 - Role/lens is presentation only; `authorization_mode=single-user-loopback`, `role_is_authority=false`, `sufficient_for_write=false`.
@@ -132,7 +132,7 @@ Formal ASD/Cockpit registration, authenticated Role policies, ContextPack succes
 
 ## Current staging handoff
 
-- Working source: ` /Users/<user>/.local/share/zhixing-dashboard/.staging-workbench-v2.xYEweB/app`.
+- Working source: `~/.local/share/zhixing-dashboard/.staging-workbench-v2.xYEweB/app`.
 - Frozen previous source/page/JSON: sibling `previous/`; all SHA values in sibling `BASELINE.md`. Never run staging refresh.py as a producer: its APP constant still targets production.
 - Production modules remain unchanged; v2 design and its mutable Documents registration are authored. Production old-code snapshot was safely refreshed at `2026-09-08T06:56:37Z`; HTML `0cea45b3a8698db44bb6dec44e86fb87ee07a24f19ae8b073c5dd32ac8c58bc6`, 3023 nodes/3375 edges/24 gaps. Known invalid optional gap-registry YAML remains the only source error.
 - Staging W1: `observatory_query.py` and GET/CLI/pinned-document integration implemented. Query23 + HTTP8 + original server16 = 47 tests PASS. RED failures were observed before each feature/security correction.

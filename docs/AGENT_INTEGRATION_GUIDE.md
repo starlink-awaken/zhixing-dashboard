@@ -49,7 +49,7 @@
     "zhixing-observatory": {
       "command": "/opt/homebrew/bin/python3",
       "args": [
-        " /Users/<user>/.local/share/zhixing-dashboard/mcp_server.py"
+        "~/.local/share/zhixing-dashboard/mcp_server.py"
       ]
     }
   }
@@ -64,7 +64,7 @@
     "zhixing-observatory": {
       "command": "python3",
       "args": [
-        " /Users/<user>/.local/share/zhixing-dashboard/mcp_server.py"
+        "~/.local/share/zhixing-dashboard/mcp_server.py"
       ],
       "env": {
         "PYTHONUNBUFFERED": "1"
@@ -170,5 +170,5 @@ curl -s http://127.0.0.1:43191/api/v1/agent/quickstart | jq .
 curl -s http://127.0.0.1:43191/api/logs | jq .value_summary
 
 # 3. 命令行直接执行 MCP 工具
-echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"zhixing_get_value_summary","arguments":{}}}' | python3  /Users/<user>/.local/share/zhixing-dashboard/mcp_server.py
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"zhixing_get_value_summary","arguments":{}}}' | python3 ~/.local/share/zhixing-dashboard/mcp_server.py
 ```

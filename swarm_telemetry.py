@@ -21,7 +21,7 @@ from proposals_store import ProposalStore
 
 logger = logging.getLogger("swarm_telemetry")
 
-WORKSPACE_ROOT = Path(" /Users/<user>/Workspace")
+WORKSPACE_ROOT = Path.home() / "Workspace"
 RUNS_DIR = WORKSPACE_ROOT / ".omo/_delivery/agent-workflows/runs"
 LOCKS_DIR = WORKSPACE_ROOT / ".omo/_delivery/agent-workflows/locks"
 

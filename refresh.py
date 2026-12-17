@@ -14,19 +14,19 @@ from pathlib import Path
 
 import probe_utils
 
-WORKSPACE = Path(" /Users/<user>/Workspace")
-LIBRARY = Path(" /Users/<user>/Documents/<library>")
-APP = Path(" /Users/<user>/.local/share/zhixing-dashboard")
+WORKSPACE = Path.home() / "Workspace"
+LIBRARY = Path.home() / "Documents/@学习进化/_archive/基建架构-织星系统文档库/织星主权智能操作系统文档库"
+APP = Path.home() / ".local/share/zhixing-dashboard"
 PAGE = LIBRARY / "40-验收与运营/Agent体系全景总览-2026-09-08.html"
 CURRENT = APP / "current.json"
 SEED = LIBRARY / ".library/observations/2026-09-08-agent-os-dashboard-snapshot.json"
 PYTHON = "/opt/homebrew/bin/python3"
 GH = "/opt/homebrew/bin/gh"
-MULTICA = " /Users/<user>/.local/bin/multica"
+MULTICA = str(Path.home()) + "/.local/bin/multica"
 ORCA = "/usr/local/bin/orca"
 RUFLO_PACKAGE = Path("/opt/homebrew/lib/node_modules/ruflo/package.json")
-REFERENCE_CELL_ALLOWED_ROOT = Path(" /Users/<user>/agents/codex-agent-os-reference-cell/attempts")
-ENVIRONMENT_EVIDENCE_ALLOWED_ROOT = Path(" /Users/<user>/agents/codex-agent-os-recovery/attempts")
+REFERENCE_CELL_ALLOWED_ROOT = Path.home() / "agents/codex-agent-os-reference-cell/attempts"
+ENVIRONMENT_EVIDENCE_ALLOWED_ROOT = Path.home() / "agents/codex-agent-os-recovery/attempts"
 SOURCES = ("portfolio", "workflow", "resident", "scheduler", "references", "orca", "multica", "ruflo", "reference_cell", "environment_evidence", "documents", "catalog", "strategy", "compute")
 
 def now():
@@ -1620,16 +1620,16 @@ def refresh():
         # 添加 panorama 数据（知识记忆/技能清单）
         try:
             import importlib.util as _ilu, os as _os
-            _os.chdir(" /Users/<user>/Workspace")
+            _os.chdir(str(Path.home()) + "/Workspace")
             # 确保 panorama_helpers.py 可被导入
-            _panorama_dir = " /Users/<user>/.local/share/zhixing-dashboard"
+            _panorama_dir = str(Path.home()) + "/.local/share/zhixing-dashboard"
             if _panorama_dir not in sys.path:
                 sys.path.insert(0, _panorama_dir)
-            _spec = _ilu.spec_from_file_location("panorama_collect_main_20260919", " /Users/<user>/.local/share/zhixing-dashboard/panorama-collect-main.py")
+            _spec = _ilu.spec_from_file_location("panorama_collect_main_20260919", str(Path.home()) + "/.local/share/zhixing-dashboard/panorama-collect-main.py")
             _m = _ilu.module_from_spec(_spec)
             _spec.loader.exec_module(_m)
-            _m.ROOT = Path(" /Users/<user>/Workspace")
-            _m.CODE_ROOT = Path(" /Users/<user>/Workspace")
+            _m.ROOT = Path.home() / "Workspace"
+            _m.CODE_ROOT = Path.home() / "Workspace"
             _p = _m.build_payload()
             data["knowledge_health"] = _p.get("knowledge_health", {})
             data["knowledge_growth"] = _p.get("knowledge_growth", {})
@@ -1687,7 +1687,7 @@ def refresh():
             # and projected read-only so the human UI and Agent Brief share one state.
             _local_panorama_spec = _ilu.spec_from_file_location(
                 "local_panorama_collect",
-                " /Users/<user>/.local/share/zhixing-dashboard/panorama-collect-legacy-pending.py",
+                str(Path.home()) + "/.local/share/zhixing-dashboard/panorama-collect-legacy-pending.py",
             )
             _local_panorama = _ilu.module_from_spec(_local_panorama_spec)
             _local_panorama_spec.loader.exec_module(_local_panorama)
@@ -1721,7 +1721,7 @@ def refresh():
             data["unfinished_objectives"] = _p.get("unfinished_objectives", [])
             data["claims_activation_readiness"] = _p.get("claims_activation_readiness", {})
             data["claims_activation_request"] = _p.get("claims_activation_request", {})
-            _runtime_dashboard_path = Path(" /Users/<user>/Workspace/runtime/dashboard/data.json")
+            _runtime_dashboard_path = Path.home() / "Workspace/runtime/dashboard/data.json"
             if _runtime_dashboard_path.is_file():
                 _runtime_dashboard = json.loads(_runtime_dashboard_path.read_text(encoding="utf-8"))
                 if isinstance(_runtime_dashboard.get("unfinished_objectives"), list):
@@ -1749,7 +1749,7 @@ def refresh():
             }
             data["operator_tools"] = {
                 "schema": "agent-operator-tools/v1",
-                "value_operator_helper": " /Users/<user>/.local/share/zhixing-dashboard/bin/value-operator.py",
+                "value_operator_helper": str(Path.home()) + "/.local/share/zhixing-dashboard/bin/value-operator.py",
             }
             # Cache-backed admission evidence remains PASS, but is not a live probe.
             for _gate in (data.get("gates") or []):

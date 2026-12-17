@@ -35,7 +35,7 @@ RED was observed before `strategy_ui.js` existed. The initial test failed with `
 Command:
 
 ```text
-node --check  /Users/<user>/.local/share/zhixing-dashboard/strategy_ui.js && node  /Users/<user>/.local/share/zhixing-dashboard/test_strategy_ui.cjs
+node --check ~/.local/share/zhixing-dashboard/strategy_ui.js && node ~/.local/share/zhixing-dashboard/test_strategy_ui.cjs
 ```
 
 Result: exit 0, 23 browser contract checks passed.

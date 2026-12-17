@@ -11,7 +11,7 @@ from collectors.base import DataCollector
 from collectors.registry import register
 
 APP = Path(__file__).resolve().parent.parent
-WORKSPACE = Path(" /Users/<user>/Workspace")
+WORKSPACE = Path.home() / "Workspace"
 
 
 def _now() -> str:

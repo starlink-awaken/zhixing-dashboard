@@ -78,7 +78,7 @@ SOVEREIGN_PLANES = [
 ]
 
 
-WORKSPACE_ROOT = Path(" /Users/<user>/Workspace")
+WORKSPACE_ROOT = Path.home() / "Workspace"
 
 
 class HealthRadarEngine:

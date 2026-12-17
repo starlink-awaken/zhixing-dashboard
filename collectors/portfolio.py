@@ -7,6 +7,7 @@ import json
 import os
 import re
 import selectors
+import shutil
 import subprocess
 import time
 from collections import Counter
@@ -18,8 +19,8 @@ import yaml
 from collectors.base import DataCollector, CollectionError
 from collectors.registry import register
 
-GH = "/opt/homebrew/bin/gh"
-GIT = "/Library/Developer/CommandLineTools/usr/bin/git"
+GH = shutil.which("gh") or "/usr/bin/gh"
+GIT = shutil.which("git") or "/usr/bin/git"
 REPOSITORY = "starlink-awaken/omostation"
 LEDGER_PATH = "docs/plans/3y-bet-ledger.yaml"
 MAX_LEDGER_BYTES = 8 * 1024 * 1024

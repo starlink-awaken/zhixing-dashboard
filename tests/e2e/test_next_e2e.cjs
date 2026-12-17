@@ -1,4 +1,4 @@
-const { chromium } = require(' /Users/<user>/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const { chromium } = require(require('os').homedir() + '/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const assert = require('assert/strict');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
@@ -120,7 +120,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   assert.ok(scrollWidth <= 390, `Page scrollWidth (${scrollWidth}px) must not exceed viewport width (390px)`);
 
   // Take screenshot for visual evidence
-  await page.screenshot({ path: ' /Users/<user>/.local/share/zhixing-dashboard/next-hub-390px.png', fullPage: false });
+  await page.screenshot({ path: require('os').homedir() + '/.local/share/zhixing-dashboard/next-hub-390px.png', fullPage: false });
   console.log('Mobile screenshot saved to next-hub-390px.png');
 
   await browser.close();

@@ -28,10 +28,10 @@ If a required governing source, digest, identity, binding or authority is missin
 ## Small CLI example
 
 ```sh
-/opt/homebrew/bin/python3 -B  /Users/<user>/.local/share/zhixing-dashboard/observatory_query.py manifest
-/opt/homebrew/bin/python3 -B  /Users/<user>/.local/share/zhixing-dashboard/observatory_query.py search --q 'BET-Y1Q3-T1-12' --kind bet --limit 5
-/opt/homebrew/bin/python3 -B  /Users/<user>/.local/share/zhixing-dashboard/observatory_query.py search --q 'direct-local-r0' --kind reference_cell_canary --limit 5
-/opt/homebrew/bin/python3 -B  /Users/<user>/.local/share/zhixing-dashboard/observatory_query.py search --q 'a1-managed-clone' --kind gate_evidence --limit 5
+/opt/homebrew/bin/python3 -B ~/.local/share/zhixing-dashboard/observatory_query.py manifest
+/opt/homebrew/bin/python3 -B ~/.local/share/zhixing-dashboard/observatory_query.py search --q 'BET-Y1Q3-T1-12' --kind bet --limit 5
+/opt/homebrew/bin/python3 -B ~/.local/share/zhixing-dashboard/observatory_query.py search --q 'direct-local-r0' --kind reference_cell_canary --limit 5
+/opt/homebrew/bin/python3 -B ~/.local/share/zhixing-dashboard/observatory_query.py search --q 'a1-managed-clone' --kind gate_evidence --limit 5
 ```
 
 Take the exact ID and generation from those outputs for subsequent entity/brief requests. See `API.md` for parameter and error contracts. Avoid downloading the complete multi-megabyte site JSON as the default startup context.

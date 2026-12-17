@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-MODULE = Path(__file__).with_name('strategy_reports.py')
+MODULE = Path(__file__).resolve().parents[1] / "strategy_reports.py"
 STAMP = '2026-09-08T03:00:00Z'
 
 

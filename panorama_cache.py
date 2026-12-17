@@ -6,11 +6,11 @@ import os
 import time
 from pathlib import Path
 
-OUT = Path(" /Users/<user>/.local/share/zhixing-dashboard/panorama_cache.json")
+OUT = Path.home() / ".local/share/zhixing-dashboard/panorama_cache.json"
 
 def compute():
-    os.chdir(" /Users/<user>/Workspace")
-    spec = importlib.util.spec_from_file_location("pc", " /Users/<user>/Workspace/bin/panorama/panorama-collect.py")
+    os.chdir(str(Path.home()) + "/Workspace")
+    spec = importlib.util.spec_from_file_location("pc", str(Path.home()) + "/Workspace/bin/panorama/panorama-collect.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     p = m.build_payload()

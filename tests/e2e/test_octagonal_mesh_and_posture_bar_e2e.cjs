@@ -1,4 +1,4 @@
-const { chromium } = require(' /Users/<user>/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const { chromium } = require(require('os').homedir() + '/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const assert = require('assert/strict');
 
 (async () => {
@@ -110,14 +110,14 @@ const assert = require('assert/strict');
   assert(scrollWidth <= 390, `Mobile viewport has horizontal overflow: ${scrollWidth}px > 390px`);
 
   // Take Mobile Screenshot
-  await page.screenshot({ path: ' /Users/<user>/.local/share/zhixing-dashboard/screenshot_mobile_390_octagonal.png', fullPage: false });
+  await page.screenshot({ path: require('os').homedir() + '/.local/share/zhixing-dashboard/screenshot_mobile_390_octagonal.png', fullPage: false });
   console.log('  Saved screenshot_mobile_390_octagonal.png');
 
   // Desktop Screenshot of Topline + Posture Bar + Mesh
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('http://127.0.0.1:43191/#arch', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: ' /Users/<user>/.local/share/zhixing-dashboard/screenshot_desktop_octagonal_arch.png', fullPage: false });
+  await page.screenshot({ path: require('os').homedir() + '/.local/share/zhixing-dashboard/screenshot_desktop_octagonal_arch.png', fullPage: false });
   console.log('  Saved screenshot_desktop_octagonal_arch.png');
 
   await browser.close();

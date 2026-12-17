@@ -23,8 +23,8 @@ from collectors.workflow import _run_cmd as workflow_run_cmd
 
 class WorkspaceRootContractTests(unittest.TestCase):
     def test_default_is_single_omo_control_plane(self) -> None:
-        self.assertEqual(WORKFLOW_DEFAULT_ROOT, Path(" /Users/<user>/Workspace"))
-        self.assertEqual(SCHEDULER_DEFAULT_ROOT, Path(" /Users/<user>/Workspace"))
+        self.assertEqual(WORKFLOW_DEFAULT_ROOT, Path.home() / "Workspace")
+        self.assertEqual(SCHEDULER_DEFAULT_ROOT, Path.home() / "Workspace")
 
     def test_override_is_resolved(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

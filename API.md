@@ -7,7 +7,7 @@ This is the local Dashboard's observer transport, not an OMO execution API or an
 ```sh
 curl --fail --silent 'http://127.0.0.1:43191/api/v1/manifest'
 curl --fail --silent 'http://127.0.0.1:43191/api/v1/summary'
-/opt/homebrew/bin/python3 -B  /Users/<user>/.local/share/zhixing-dashboard/observatory_query.py search --q 'BET-Y1Q3-T1-12' --kind bet --limit 5
+/opt/homebrew/bin/python3 -B ~/.local/share/zhixing-dashboard/observatory_query.py search --q 'BET-Y1Q3-T1-12' --kind bet --limit 5
 ```
 
 The CLI supports the same projection operations as the HTTP query module. Pinned original-document reads use the HTTP document operation; the CLI does not accept arbitrary source-file arguments.

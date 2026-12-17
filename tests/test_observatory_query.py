@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-MODULE = Path(__file__).with_name('observatory_query.py')
+MODULE = Path(__file__).resolve().parents[1] / "observatory_query.py"
 STAMP = '2026-09-08T06:00:00Z'
 
 

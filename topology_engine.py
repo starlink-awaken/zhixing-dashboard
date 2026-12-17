@@ -15,7 +15,7 @@ import time
 from typing import Any, Dict, List, Optional, Set
 import yaml
 
-WORKSPACE_ROOT = Path(" /Users/<user>/Workspace")
+WORKSPACE_ROOT = Path.home() / "Workspace"
 
 LAYER_CONFIG = {
     "L4": {"name": "L4 自我层", "role": "主权自我面 · 28 域统一注册 · KEMS 状态机", "color": "#8b5cf6", "order": 1},

@@ -1,4 +1,4 @@
-const { chromium } = require(' /Users/<user>/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const { chromium } = require(require('os').homedir() + '/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const assert = require('assert');
 const path = require('path');
 
@@ -10,7 +10,7 @@ const path = require('path');
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
 
-  const artifactDir = ' /Users/<user>/.gemini/antigravity-cli/brain/8c49409f-8d92-43d3-bee9-54b6a5c9bfdc';
+  const artifactDir = require('os').homedir() + '/.gemini/antigravity-cli/brain/8c49409f-8d92-43d3-bee9-54b6a5c9bfdc';
 
   console.log('🚀 启动「要素深度联锁、多跳因果全链路血缘溯源与双向穿透交付」E2E 验证...');
   await page.goto('http://127.0.0.1:43191/#workbench');

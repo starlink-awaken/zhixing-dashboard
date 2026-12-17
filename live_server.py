@@ -240,7 +240,7 @@ _IDENTITY_PROOF_TIMEOUT_SECONDS = 3.0
 _MAX_CODE_FILE_BYTES = 2 * 1024 * 1024
 REPO_DIST_PAGE = STATE_ROOT / "dist" / "index.html"
 REPO_ROOT_PAGE = STATE_ROOT / "index.html"
-LEGACY_DOC_PAGE = Path(" /Users/<user>/Documents/<library>/40-验收与运营/Agent体系全景总览-2026-09-08.html")
+LEGACY_DOC_PAGE = Path.home() / "Documents/@学习进化/_archive/基建架构-织星系统文档库/织星主权智能操作系统文档库/40-验收与运营/Agent体系全景总览-2026-09-08.html"
 
 def resolve_default_page_path() -> Path:
     if STATE_ROOT != CODE_ROOT:
@@ -253,20 +253,20 @@ def resolve_default_page_path() -> Path:
 
 PAGE_PATH = resolve_default_page_path()
 SNAPSHOT_PATH = STATE_ROOT / "current.json"
-DOCUMENT_ROOT = Path(" /Users/<user>/ Documents/<library>")
+DOCUMENT_ROOT = Path.home() / "Documents/@学习进化/_archive/基建架构-织星系统文档库/织星主权智能操作系统文档库"
 DEFAULT_SOURCES = {
-    "resident_heartbeats": Path(" /Users/<user>/Workspace/.omo/state/resident-heartbeat.jsonl"),
-    "rule_vitality": Path(" /Users/<user>/Workspace/.omo/state/rule-vitality.jsonl"),
-    "signal_poller_state": Path(" /Users/<user>/Workspace/.omo/state/signal-poller-state.json"),
-    "value_evidence": Path(" /Users/<user>/Workspace/.omo/_delivery/ingress/value-evidence.jsonl"),
-    "adjudications": Path(" /Users/<user>/Workspace/.omo/_delivery/outcomes/adjudications.jsonl"),
-    "pr_harvest": Path(" /Users/<user>/Workspace/.omo/_delivery/outcomes/pr-harvest.jsonl"),
-    "signal_poller": Path(" /Users/<user>/Workspace/.omo/_delivery/signal-poller/poll-log.jsonl"),
-    "swarm_conflicts": Path(" /Users/<user>/Workspace/.omo/_delivery/swarm-conflicts/events.jsonl"),
-    "workflow_mesh": Path(" /Users/<user>/Workspace/.omo/_knowledge/workflow-mesh/events.jsonl"),
-    "workflows_workspace": Path(" /Users/<user>/Workspace/.omo/_delivery/agent-workflows/events.jsonl"),
+    "resident_heartbeats": Path.home() / "Workspace/.omo/state/resident-heartbeat.jsonl",
+    "rule_vitality": Path.home() / "Workspace/.omo/state/rule-vitality.jsonl",
+    "signal_poller_state": Path.home() / "Workspace/.omo/state/signal-poller-state.json",
+    "value_evidence": Path.home() / "Workspace/.omo/_delivery/ingress/value-evidence.jsonl",
+    "adjudications": Path.home() / "Workspace/.omo/_delivery/outcomes/adjudications.jsonl",
+    "pr_harvest": Path.home() / "Workspace/.omo/_delivery/outcomes/pr-harvest.jsonl",
+    "signal_poller": Path.home() / "Workspace/.omo/_delivery/signal-poller/poll-log.jsonl",
+    "swarm_conflicts": Path.home() / "Workspace/.omo/_delivery/swarm-conflicts/events.jsonl",
+    "workflow_mesh": Path.home() / "Workspace/.omo/_knowledge/workflow-mesh/events.jsonl",
+    "workflows_workspace": Path.home() / "Workspace/.omo/_delivery/agent-workflows/events.jsonl",
     "dashboard_refresh": STATE_ROOT / "refresh.jsonl",
-    "workflows_recovery": Path(" /Users/<user>/agents/codex-agent-os-recovery/attempts/readiness-20260908-01/ws/.omo/_delivery/agent-workflows/events.jsonl"),
+    "workflows_recovery": Path.home() / "agents/codex-agent-os-recovery/attempts/readiness-20260908-01/ws/.omo/_delivery/agent-workflows/events.jsonl",
 }
 ALIASES = {
     "event": ("event", "event_type", "type", "action", "kind"),
@@ -1428,7 +1428,7 @@ def pinned_document(index, document_root, params):
 
 
 def compute_value_metrics():
-    workspace = Path(" /Users/<user>/Workspace")
+    workspace = Path.home() / "Workspace"
     
     # 1. 规则生命力事实
     rule_vitality_file = workspace / ".omo/state/rule-vitality.jsonl"

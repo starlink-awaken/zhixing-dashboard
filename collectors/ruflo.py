@@ -22,7 +22,7 @@ class RufloCollector(DataCollector):
     def collect(self) -> dict:
         script = resolve_script(
             "bin/gac/ruflo-rf0-verify.py",
-            " /Users/<user>/Workspace/bin/gac/ruflo-rf0-verify.py",
+            str(Path.home()) + "/Workspace/bin/gac/ruflo-rf0-verify.py",
         )
         try:
             proc = subprocess.run(

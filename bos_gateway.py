@@ -21,7 +21,7 @@ import urllib.error
 
 logger = logging.getLogger("bos_gateway")
 
-WORKSPACE_ROOT = Path(" /Users/<user>/Workspace")
+WORKSPACE_ROOT = Path.home() / "Workspace"
 AGORA_SERVICES_PATH = WORKSPACE_ROOT / "projects/agora/etc/bos-services.yaml"
 CAPABILITY_PROVIDERS_PATH = WORKSPACE_ROOT / ".omo/_truth/registry/capability-providers.yaml"
 

@@ -71,7 +71,7 @@
     "minimum_samples": 1440,
     "maximum_gap_seconds": 120,
     "carrier": "launchd:com.omostation.claims-observation-r0",
-    "evidence_dir": " /Users/<user>/.local/share/zhixing-dashboard/claims-observation",
+    "evidence_dir": "~/.local/share/zhixing-dashboard/claims-observation",
     "authorization_record": "claims-activation-authorization-20260919.json"
   }
 }

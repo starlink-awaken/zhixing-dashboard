@@ -3505,7 +3505,7 @@ def collect_agent_visibility(payload: dict) -> dict:
             "agent_brief_json": "/agent-brief.json",
             "agent_brief_api": "/api/v1/agent/brief",
             "pending_authorizations_api": "/api/v1/agent/pending-authorizations",
-            "value_operator_helper": " /Users/<user>/.local/share/zhixing-dashboard/bin/value-operator.py",
+            "value_operator_helper": str(Path.home()) + "/.local/share/zhixing-dashboard/bin/value-operator.py",
             "filesystem": {
                 "data": "runtime/dashboard/data.json",
                 "brief": "runtime/dashboard/agent-brief.json",

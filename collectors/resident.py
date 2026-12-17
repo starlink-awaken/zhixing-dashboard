@@ -9,7 +9,7 @@ from pathlib import Path
 from collectors.base import DataCollector, CollectionError
 from collectors.registry import register
 
-WORKSPACE = Path(" /Users/<user>/Workspace")
+WORKSPACE = Path.home() / "Workspace"
 
 
 def _now() -> str:

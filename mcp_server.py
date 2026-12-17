@@ -164,7 +164,7 @@ def handle_read_governed_document(arguments: Dict[str, Any]) -> Dict[str, Any]:
     start_line = int(arguments.get("start_line", 1))
     max_lines = min(200, max(1, int(arguments.get("max_lines", 80))))
     try:
-        lib_root = Path(" /Users/<user>/Documents/<library>")
+        lib_root = Path.home() / "Documents/@学习进化/_archive/基建架构-织星系统文档库/织星主权智能操作系统文档库"
         matched_file = None
         for p in lib_root.glob(f"**/*{document_id}*"):
             if p.is_file():

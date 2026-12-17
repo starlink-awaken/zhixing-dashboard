@@ -4,9 +4,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const assert = require('assert/strict');
-const { chromium } = require(' /Users/<user>/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const { chromium } = require(require('os').homedir() + '/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 
-const root = ' /Users/<user>/.local/share/zhixing-dashboard';
+const root = require('os').homedir() + '/.local/share/zhixing-dashboard';
 const base = 'http://127.0.0.1:43191/';
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 const artifacts = path.join(root, 'playwright-qa-' + stamp);

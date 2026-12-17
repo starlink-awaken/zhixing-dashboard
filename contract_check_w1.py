@@ -8,8 +8,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
-APP = Path(" /Users/<user>/.local/share/zhixing-dashboard")
-PAGE = Path(" /Users/<user>/Documents/<library>/40-验收与运营/Agent体系全景总览-2026-09-08.html")
+APP = Path.home() / ".local/share/zhixing-dashboard"
+PAGE = Path.home() / "Documents/@学习进化/_archive/基建架构-织星系统文档库/织星主权智能操作系统文档库/40-验收与运营/Agent体系全景总览-2026-09-08.html"
 BASE = "http://127.0.0.1:43191"
 
 

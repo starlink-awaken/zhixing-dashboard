@@ -16,7 +16,7 @@ import yaml
 
 import probe_utils
 
-WORKSPACE = Path(" /Users/<user>/Workspace")
+WORKSPACE = Path.home() / "Workspace"
 MOF = "projects/ecos/src/ecos/ssot/mof"
 MAX_FILE_BYTES = 4 * 1024 * 1024
 MAX_TOTAL_BYTES = 16 * 1024 * 1024
