@@ -17,6 +17,9 @@ last-reviewed: 2026-12-16
 
 > L3 入口层 · 织星·体系全景 —— loopback-only、只读的本地驾驶舱（Python `http.server` + 原生 JS）。
 
+
+> 📖 **上手**：[`docs/GUIDE.md`](docs/GUIDE.md) · ▶️ **可运行示例**：[`examples/`](examples/)
+
 ## What It Owns
 
 只读全景驾驶舱：单页 dashboard 渲染体系全景、治理台账、观测索引与自愈提案。**不执行命令、不改动运行态、无写 API**。
